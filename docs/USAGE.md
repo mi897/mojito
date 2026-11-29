@@ -23,6 +23,13 @@ To regenerate everything in dependency order, `just results` (about 75 min on a 
 physics, the sweeps and the design sweeps, then `site_sweep.py` and `build_site.py`. `just results-fast` keeps the
 current weights and skips the slow sweeps; `just results-from-weights` re-runs only what reads `weights/ik_leg.npz`.
 
+## Locomotion policy (work package 7)
+
+`uv run --extra sim python scripts/locomotion/train_policy.py --iterations 150 --workers 4 --seed 0` trains the residual foot-offset
+policy (NumPy evolution strategies, CPU worker processes, about 15 min on 4 CPUs) and compares it with the scripted trot on 40
+held-out episodes; it writes `weights/loco_policy.npz` and `results/locomotion/`. It does not use a GPU (see `docs/STAGE2.md`,
+"Next steps for package 7"). The code is in `mojito/locomotion/`.
+
 ## One leg
 
 Link lengths are never constants inside the maths. Every function takes them
