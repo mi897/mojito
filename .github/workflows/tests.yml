@@ -37,7 +37,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - uses: astral-sh/setup-uv@v5
       - name: Install dependencies
-        run: uv sync --locked --extra sim ${{ matrix.backend == 'torch' && '--extra torch-cpu' || '' }}
+        # the torch job also installs MuJoCo Warp, so tests/gpusim runs there on Warp's CPU device (no GPU on the runners)
+        run: uv sync --locked --extra sim ${{ matrix.backend == 'torch' && '--extra torch-cpu --extra gpu-sim' || '' }}
       - name: Unit tests
         run: uv run python -m unittest discover tests -v
       - name: Short training run and scripts on this backend

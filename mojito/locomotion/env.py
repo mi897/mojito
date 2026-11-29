@@ -106,8 +106,10 @@ class LocomotionEnv:
         self.domain = randomisation.sample(rng)
         masses = {role: mass * self.domain["mass_scale"] for role, mass in SIM_QUADRUPED.masses.items()}
         self.physics = SimRobot(SIM_QUADRUPED, TROT_STANCE_HEIGHT, masses, config.timestep)
-        floor_id = self.physics.model.geom("floor").id
-        self.physics.model.geom_friction[floor_id, 0] = self.domain["friction"]
+        # MuJoCo gives a contact the larger of the two geoms' frictions, so setting only the floor (as this did until the GPU
+        # port found it) leaves every foot-floor contact at the pads' 1.0 for any draw below 1.0: set the pads too.
+        for geom_id in [self.physics.model.geom("floor").id, *self.physics.pad_legs]:
+            self.physics.model.geom_friction[geom_id, 0] = self.domain["friction"]
         self.kinematics = self.physics.kinematics
         self.home = self.kinematics.stance(TROT_STANCE_HEIGHT)
         self.servo = actuators.Servo(actuators.ServoParams(**TROT_SERVO, torque_scale=self.domain["torque_scale"],
@@ -134,6 +136,9 @@ class LocomotionEnv:
         joint_targets = self.kinematics.solve(self.home).ravel()
         for _ in range(n_stand):
             self._physics_step(joint_targets)
+        # the first policy step's velocity estimate differences against the end of the stand, not the reading at reset
+        # (which spread the whole stand's settling over one 0.02 s control period until the GPU port found it)
+        self.previous_measured = self.measured.copy()
 
     # ----- stepping -----
     def scripted_feet(self, time: float) -> np.ndarray:

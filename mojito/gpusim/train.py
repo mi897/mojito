@@ -1,0 +1,155 @@
+"""PPO on `BatchedLocomotionEnv`: environments, rollout buffer, network and updates all on the GPU.
+
+The same algorithm as `locomotion/ppo.py` (GAE, clipped surrogate, value loss; equations there) with the same policy
+(`TorchMLPPolicy`, saved in `MLPPolicy`'s layout) and value network. What changes is the scale and the validity mask: a step
+taken while a world stands after a reset is not a sample (`StepResult.valid` False). For GAE such a step counts as an
+episode end with reward 0, so no advantage flows across it, and it is left out of the loss and the advantage statistics.
+`tests/gpusim/test_train.py` checks the masked GAE against `locomotion.ppo.gae` on the valid steps.
+"""
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+
+import torch
+
+from ..locomotion.env import N_ACTIONS, N_OBSERVATIONS, EnvConfig
+from ..locomotion.ppo import clipped_surrogate_loss
+from ..locomotion.torch_policy import TorchMLPPolicy, ValueNetwork
+from .env import BatchedLocomotionEnv
+
+
+@dataclass
+class GPUPPOSettings:
+    n_worlds: int = 4096
+    steps_per_world: int = 24       # control steps per world per iteration: a batch of n_worlds x 24 (98 304 at 4096 worlds)
+    gamma: float = 0.99
+    gae_lambda: float = 0.95
+    clip_range: float = 0.2
+    epochs: int = 5
+    n_minibatches: int = 4
+    learning_rate: float = 3e-4
+    value_weight: float = 0.5
+    entropy_weight: float = 0.0
+    max_gradient_norm: float = 0.5
+    initial_log_std: float = -1.0
+    hidden: tuple = (64, 64)
+
+
+def gae(rewards, values, next_values, terminated, done, gamma: float, gae_lambda: float):
+    """`locomotion.ppo.gae` on tensors (T, n): delta_t = r_t + gamma (1 - terminated_t) V'_t - V_t,
+    advantage_t = delta_t + gamma lambda (1 - done_t) advantage_{t+1}."""
+    deltas = rewards + gamma * (~terminated).to(rewards.dtype) * next_values - values
+    not_done = (~done).to(rewards.dtype)
+    advantages = torch.zeros_like(deltas)
+    running = torch.zeros_like(deltas[0])
+    for step in reversed(range(deltas.shape[0])):
+        running = deltas[step] + gamma * gae_lambda * not_done[step] * running
+        advantages[step] = running
+    return advantages
+
+
+def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = None, iterations: int = 500, seed: int = 0,
+          device: str = "cuda", log=print):
+    """Returns (policy, history). history has, per iteration, the episodes that ended in it (count, mean return, falls,
+    tracking error, peak torque fraction), losses, exploration std, samples so far and the time spent stepping and updating."""
+    settings = settings or GPUPPOSettings()
+    torch.manual_seed(seed)
+    env = BatchedLocomotionEnv(settings.n_worlds, config, seed=seed, device=device, stagger_first_episodes=True)
+    policy = TorchMLPPolicy(N_OBSERVATIONS, N_ACTIONS, hidden=settings.hidden, seed=seed, device=device, initial_log_std=settings.initial_log_std)
+    value_network = ValueNetwork(N_OBSERVATIONS, hidden=settings.hidden, seed=seed + 1, device=device)
+    parameters = [*policy.parameters(), *value_network.parameters()]
+    optimiser = torch.optim.Adam(parameters, lr=settings.learning_rate)
+    n_steps, n_worlds = settings.steps_per_world, settings.n_worlds
+
+    def buffer(*shape, dtype=torch.float32):
+        return torch.zeros((n_steps, n_worlds) + shape, dtype=dtype, device=device)
+
+    observations_buffer, actions_buffer = buffer(N_OBSERVATIONS), buffer(N_ACTIONS)
+    log_probs, values, next_values, rewards = buffer(), buffer(), buffer(), buffer()
+    valid, terminated, done = buffer(dtype=torch.bool), buffer(dtype=torch.bool), buffer(dtype=torch.bool)
+    episode_return = torch.zeros(n_worlds, device=device)
+    episode_error = torch.zeros(n_worlds, device=device)
+    episode_peak = torch.zeros(n_worlds, device=device)
+    episode_steps = torch.zeros(n_worlds, device=device)
+    observations = env.observation()
+    history, samples = [], 0
+    for iteration in range(iterations):
+        started = time.perf_counter()
+        finished = []
+        for step in range(n_steps):
+            with torch.no_grad():
+                distribution = policy.distribution(observations)
+                actions = distribution.sample()
+                log_probs[step] = distribution.log_prob(actions).sum(-1)
+                values[step] = value_network(observations)
+                result = env.step(actions)
+                next_values[step] = value_network(result.final_observations)
+            observations_buffer[step], actions_buffer[step] = observations, actions
+            rewards[step], valid[step] = result.rewards, result.valid
+            terminated[step] = result.terminated | ~result.valid
+            done[step] = result.terminated | result.truncated | ~result.valid
+            # episode statistics of the valid steps; read out when an episode ends
+            weight = result.valid.to(torch.float32)
+            episode_return += result.rewards
+            episode_error += weight * torch.linalg.norm(result.velocity_body[:, :2] - result.commands[:, :2], dim=-1)
+            episode_peak = torch.maximum(episode_peak, weight * result.peak_torque_fraction)
+            episode_steps += weight
+            ended = result.terminated | result.truncated
+            finished.append(torch.stack([episode_return, episode_error / episode_steps.clamp(min=1), episode_peak, episode_steps,
+                                         result.terminated.to(torch.float32)], dim=-1)[ended])
+            for tensor in (episode_return, episode_error, episode_peak, episode_steps):
+                tensor.masked_fill_(ended, 0.0)
+            observations = result.observations
+        if torch.device(device).type == "cuda":
+            torch.cuda.synchronize(device)  # so the collect time is the stepping, not queued work
+        collected = time.perf_counter()
+
+        advantages = gae(rewards, values, next_values, terminated, done, settings.gamma, settings.gae_lambda)
+        returns = advantages + values
+        mask = valid.reshape(-1)
+        flat_observations = observations_buffer.reshape(-1, N_OBSERVATIONS)[mask]
+        flat_actions = actions_buffer.reshape(-1, N_ACTIONS)[mask]
+        flat_log_probs, flat_advantages, flat_returns = log_probs.reshape(-1)[mask], advantages.reshape(-1)[mask], returns.reshape(-1)[mask]
+        n_samples = flat_observations.shape[0]
+        samples += n_samples
+        minibatch_size = max(n_samples // settings.n_minibatches, 1)
+        losses = torch.zeros(3, device=device)
+        n_updates = 0
+        for _ in range(settings.epochs):
+            order = torch.randperm(n_samples, device=device)
+            for start in range(0, n_samples - minibatch_size + 1, minibatch_size):
+                index = order[start:start + minibatch_size]
+                advantage = flat_advantages[index]
+                advantage = (advantage - advantage.mean()) / (advantage.std() + 1e-8)
+                distribution = policy.distribution(flat_observations[index])
+                new_log_probs = distribution.log_prob(flat_actions[index]).sum(-1)
+                policy_loss = clipped_surrogate_loss(new_log_probs, flat_log_probs[index], advantage, settings.clip_range)
+                value_loss = torch.mean((value_network(flat_observations[index]) - flat_returns[index]) ** 2)
+                entropy = distribution.entropy().sum(-1).mean()
+                loss = policy_loss + settings.value_weight * value_loss - settings.entropy_weight * entropy
+                optimiser.zero_grad()
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(parameters, settings.max_gradient_norm)
+                optimiser.step()
+                losses += torch.stack([policy_loss.detach(), value_loss.detach(), entropy.detach()])
+                n_updates += 1
+        episodes = torch.cat(finished).cpu().numpy()  # (episodes, 5): return, tracking error, peak torque, steps, fell
+        losses = (losses / max(n_updates, 1)).cpu().numpy()
+        updated = time.perf_counter()
+        row = {"iteration": iteration, "samples": samples, "episodes": int(len(episodes)),
+               "mean_return": float(episodes[:, 0].mean()) if len(episodes) else None,
+               "mean_tracking_error_m_s": float(episodes[:, 1].mean()) if len(episodes) else None,
+               "mean_peak_torque_fraction": float(episodes[:, 2].mean()) if len(episodes) else None,
+               "mean_steps": float(episodes[:, 3].mean()) if len(episodes) else None,
+               "fell_fraction": float(episodes[:, 4].mean()) if len(episodes) else None,
+               "policy_loss": float(losses[0]), "value_loss": float(losses[1]), "entropy": float(losses[2]),
+               "action_std": float(policy.log_std.exp().mean().item()),
+               "collect_seconds": collected - started, "update_seconds": updated - collected}
+        history.append(row)
+        shown = "    -   " if row["mean_return"] is None else f"{row['mean_return']:8.2f}"
+        fell = "  -  " if row["fell_fraction"] is None else f"{row['fell_fraction']:.3f}"
+        log(f"iteration {iteration:4d}  samples {samples:10d}  episodes {row['episodes']:5d}  return {shown}  fell {fell}  "
+            f"std {row['action_std']:.3f}  collect {row['collect_seconds']:5.2f} s  update {row['update_seconds']:5.2f} s")
+    return policy, history
+

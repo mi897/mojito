@@ -16,6 +16,9 @@ dependencies = [
 sim = ["mujoco"]
 # PyTorch backend (the NumPy backend is the default and needs nothing extra). Pick one build:
 # CPU-only wheel, or the CUDA wheel. scripts/setup.sh chooses for you (--cpu, --gpu, or detects).
+# GPU physics for locomotion learning (mojito/gpusim): MuJoCo Warp, pinned to the same MuJoCo version as `sim`
+# (and the browser port), and the Warp version it was benchmarked with. Needs an NVIDIA GPU to be useful.
+gpu-sim = ["mujoco==3.16.0", "mujoco-warp==3.16.0", "warp-lang==1.18.0"]
 torch-cpu = ["torch"]
 torch-gpu = ["torch"]
 

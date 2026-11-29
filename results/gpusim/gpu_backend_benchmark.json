@@ -1,0 +1,193 @@
+{
+ "what": "Physics throughput of MuJoCo backends on the placeholder quadruped standing under a PD torque (docs/STAGE2.md, GPU physics)",
+ "gpu": "NVIDIA GeForce RTX 5070",
+ "substeps_per_control_period": 10,
+ "periods": 25,
+ "repeats": 3,
+ "note": "seconds is the median of the repeats; the GPU also drove the desktop during the run",
+ "timestep_s": 0.002,
+ "servo_kp": 50.0,
+ "servo_kd": 0.9,
+ "stall_torque_n_m": 1.8632635,
+ "not_included": "gait, servo latency and torque-speed line, sensors, IK, policy, resets",
+ "runs": [
+  {
+   "backend": "cpu",
+   "nworld": 1,
+   "seconds_each": [
+    0.029957592952996492,
+    0.029881464783102274,
+    0.028584992047399282
+   ],
+   "seconds": 0.029881464783102274,
+   "physics_steps_per_s": 8366.390396677374,
+   "control_steps_per_s": 836.6390396677374,
+   "physics_steps_per_s_slowest": 8345.129743642969,
+   "first_call_seconds": null,
+   "body_height_after_m": 0.22221079541859065
+  },
+  {
+   "backend": "mjwarp",
+   "nworld": 1024,
+   "seconds_each": [
+    1.9045284851454198,
+    1.8861931208521128,
+    2.0616318760439754
+   ],
+   "seconds": 1.9045284851454198,
+   "physics_steps_per_s": 134416.4721067184,
+   "control_steps_per_s": 13441.647210671841,
+   "physics_steps_per_s_slowest": 124173.47780401676,
+   "first_call_seconds": 0.8953760731965303,
+   "body_height_after_m": 0.2222108542919159
+  },
+  {
+   "backend": "mjwarp",
+   "nworld": 4096,
+   "seconds_each": [
+    3.860347487963736,
+    3.86881585419178,
+    4.338941860944033
+   ],
+   "seconds": 3.86881585419178,
+   "physics_steps_per_s": 264680.4703538727,
+   "control_steps_per_s": 26468.047035387266,
+   "physics_steps_per_s_slowest": 236002.24036585874,
+   "first_call_seconds": 0.15596602810546756,
+   "body_height_after_m": 0.2222108542919159
+  },
+  {
+   "backend": "mjwarp",
+   "nworld": 16384,
+   "seconds_each": [
+    13.55511901434511,
+    13.555596265010536,
+    13.606894184835255
+   ],
+   "seconds": 13.555596265010536,
+   "physics_steps_per_s": 302163.02698336646,
+   "control_steps_per_s": 30216.302698336644,
+   "physics_steps_per_s_slowest": 301023.87395390717,
+   "first_call_seconds": 0.5327394800260663,
+   "body_height_after_m": 0.2222108542919159
+  },
+  {
+   "backend": "mjwarp",
+   "nworld": 65536,
+   "seconds_each": [
+    51.18638207297772,
+    50.67825564183295,
+    42.455636302009225
+   ],
+   "seconds": 50.67825564183295,
+   "physics_steps_per_s": 323294.4739809797,
+   "control_steps_per_s": 32329.44739809797,
+   "physics_steps_per_s_slowest": 320085.13468759943,
+   "first_call_seconds": 2.042846352327615,
+   "body_height_after_m": 0.2222108542919159
+  },
+  {
+   "backend": "mjx_jax",
+   "nworld": 1024,
+   "seconds_each": [
+    8.457353672012687,
+    9.3775904760696,
+    9.328396087978035
+   ],
+   "seconds": 9.328396087978035,
+   "physics_steps_per_s": 27443.08856373711,
+   "control_steps_per_s": 2744.308856373711,
+   "physics_steps_per_s_slowest": 27299.123442560107,
+   "first_call_seconds": 44.83868269715458,
+   "body_height_after_m": 0.22221042215824127
+  },
+  {
+   "backend": "mjx_jax",
+   "nworld": 4096,
+   "seconds_each": [
+    23.950832618400455,
+    30.097242055926472,
+    32.192269574385136
+   ],
+   "seconds": 30.097242055926472,
+   "physics_steps_per_s": 34023.050952549434,
+   "control_steps_per_s": 3402.3050952549434,
+   "physics_steps_per_s_slowest": 31808.87876307982,
+   "first_call_seconds": 55.67500236118212,
+   "body_height_after_m": 0.22221088409423828
+  },
+  {
+   "backend": "mjx_jax",
+   "nworld": 16384,
+   "seconds_each": [
+    103.18391048768535,
+    96.76581156812608,
+    97.92593415267766
+   ],
+   "seconds": 97.92593415267766,
+   "physics_steps_per_s": 41827.53052540577,
+   "control_steps_per_s": 4182.753052540577,
+   "physics_steps_per_s_slowest": 39696.11134760049,
+   "first_call_seconds": 70.7751614251174,
+   "body_height_after_m": 0.22221064567565918
+  },
+  {
+   "backend": "mjx_warp",
+   "nworld": 1024,
+   "seconds_each": [
+    2.331074168905616,
+    2.339859005063772,
+    2.3337649409659207
+   ],
+   "seconds": 2.3337649409659207,
+   "physics_steps_per_s": 109693.99510048528,
+   "control_steps_per_s": 10969.399510048526,
+   "physics_steps_per_s_slowest": 109408.30171646296,
+   "first_call_seconds": 2.814814215991646,
+   "body_height_after_m": 0.2222108542919159
+  },
+  {
+   "backend": "mjx_warp",
+   "nworld": 4096,
+   "seconds_each": [
+    4.834635983221233,
+    4.841169285122305,
+    4.859092691913247
+   ],
+   "seconds": 4.841169285122305,
+   "physics_steps_per_s": 211519.14748094376,
+   "control_steps_per_s": 21151.914748094376,
+   "physics_steps_per_s_slowest": 210738.93109802034,
+   "first_call_seconds": 2.9463393171317875,
+   "body_height_after_m": 0.2222108542919159
+  },
+  {
+   "backend": "mjx_warp",
+   "nworld": 16384,
+   "seconds_each": [
+    15.462075470015407,
+    15.475914407987148,
+    15.430617079138756
+   ],
+   "seconds": 15.462075470015407,
+   "physics_steps_per_s": 264906.2221913937,
+   "control_steps_per_s": 26490.62221913937,
+   "physics_steps_per_s_slowest": 264669.33662324,
+   "first_call_seconds": 2.5780616756528616,
+   "body_height_after_m": 0.2222108691930771
+  }
+ ],
+ "provenance": {
+  "git_commit": "306fc504588876377ccbef6876391fd6c2d0327b",
+  "git_dirty": true,
+  "script": "scripts/gpusim/benchmark_backends.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-11-29T15:36:27Z",
+  "mujoco": "3.16.0",
+  "warp": "1.18.0",
+  "mujoco_warp": "3.16.0",
+  "jax": "0.12.1"
+ }
+}

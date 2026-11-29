@@ -7,7 +7,7 @@ Every script that writes `results/**/*.json` goes through `write_result`, which 
 
 `git_dirty` is true when, at the time of the run, a tracked file outside results/ differed from the commit or an
 untracked file sat under mojito/ or scripts/: then the commit alone does not reproduce the numbers. results/ itself does
-not count, so a run of `just results` does not call every file after the first dirty. `mujoco` and `torch` are recorded
+not count, so a run of `just results` does not call every file after the first dirty. `mujoco`, `torch`, `warp`, `mujoco_warp` and `jax` are recorded
 only when the run imported them. Paths in `script` and `argv` are written relative to the repository root (or with the
 home folder as ~), so no machine's folders reach committed files.
 
@@ -114,9 +114,10 @@ def provenance() -> dict:
         "numpy": _version("numpy"),
         "utc": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
     }
-    for package in ("mujoco", "torch"):  # only reported when the run used it
-        if package in sys.modules:
-            record[package] = _version(package)
+    # only reported when the run used it: module name -> distribution name
+    for module, package in (("mujoco", "mujoco"), ("torch", "torch"), ("warp", "warp-lang"), ("mujoco_warp", "mujoco-warp"), ("jax", "jax")):
+        if module in sys.modules:
+            record[module] = _version(package)
     return record
 
 
