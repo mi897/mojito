@@ -39,7 +39,7 @@ class StepResult:
     truncated: torch.Tensor           # (n,) bool: reached the episode length
     final_observations: torch.Tensor  # (n, N_OBSERVATIONS): the observation after this step, before any reset
     velocity_body: torch.Tensor       # (n, 3) ground-truth body velocity in the body frame (evaluation only)
-    peak_torque_fraction: torch.Tensor  # (n,) |last torque| max / the world's stall torque
+    peak_torque_fraction: torch.Tensor  # (n,) largest |torque| over joints and the period's physics steps / the world's stall
     commands: torch.Tensor            # (n, 3) the command the step was taken under
 
 
@@ -197,7 +197,8 @@ class BatchedLocomotionEnv:
         rotation = self.physics.body_rotation()
         velocity_body = torch.einsum("nji,nj->ni", rotation, self.physics.qvel[:, 0:3])
         stall = self.unit_stall_torque * self.torque_scales
-        rewards = torch.where(in_policy, self._reward(actions, velocity_body, rotation, stall), torch.zeros_like(stall))
+        peak = self.physics.torque_peak.amax(dim=-1) / stall
+        rewards = torch.where(in_policy, self._reward(actions, velocity_body, rotation, stall, peak), torch.zeros_like(stall))
         self.previous_action = torch.where(in_policy[:, None], actions, self.previous_action)
         tilt_deg = torch.rad2deg(torch.arccos(torch.clamp(rotation[:, 2, 2], -1.0, 1.0)))
         height = self.physics.origin()[:, 2]
@@ -205,15 +206,14 @@ class BatchedLocomotionEnv:
         terminated = in_policy & fell
         truncated = in_policy & ~fell & (self.step_in_episode >= self.n_stand_steps + self.episode_limit)
         final_observations = self.observation()
-        peak = self.physics.last_torque.abs().amax(dim=-1) / stall
         commands = self.commands.clone()
         done = terminated | truncated
         self.episode_limit = torch.where(done, torch.full_like(self.episode_limit, self.n_episode_steps), self.episode_limit)
         observations = self.reset(done)
         return StepResult(observations, rewards, in_policy, terminated, truncated, final_observations, velocity_body, peak, commands)
 
-    def _reward(self, actions, velocity_body, rotation, stall):
-        """LocomotionEnv.reward_terms per world: tracking, yaw tracking, upright, torque, smoothness, alive."""
+    def _reward(self, actions, velocity_body, rotation, stall, peak_torque_fraction):
+        """LocomotionEnv.reward_terms per world: tracking, yaw tracking, upright, torque, smoothness, torque margin, alive."""
         weights = self.config.reward
         yaw_rate = torch.einsum("nij,nj->ni", rotation, self.physics.qvel[:, 3:6])[:, 2]
         planar_error = torch.sum((velocity_body[:, :2] - self.commands[:, :2]) ** 2, dim=-1)
@@ -223,4 +223,5 @@ class BatchedLocomotionEnv:
                 - weights.upright * (1.0 - rotation[:, 2, 2])
                 - weights.torque * torch.sum((mean_abs_torque / stall[:, None]) ** 2, dim=-1)
                 - weights.smooth * torch.sum((actions - self.previous_action) ** 2, dim=-1)
+                - weights.torque_margin * torch.clamp(peak_torque_fraction - weights.torque_margin_threshold, min=0.0) ** 2
                 + weights.alive)

@@ -41,3 +41,25 @@ def summarise(env: LocomotionEnv, policy, seeds=EVAL_SEEDS, **rollout_options) -
             "mean_tracking_error_m_s": float(np.mean([r["tracking_error_m_s"] for r in runs])),
             "mean_peak_torque_fraction": float(np.mean([r["peak_torque_fraction"] for r in runs])),
             "mean_action_change": float(np.mean([r["action_change"] for r in runs]))}
+
+
+FAST_COMMAND = (0.30, 0.0, 0.0)  # faster than the training range (0.05 to 0.25 m/s)
+
+
+def held_out_comparison(policy, config) -> dict:
+    """The policy against the scripted trot on the EVAL_SEEDS episodes: randomised as `config` says, on the nominal robot, and
+    at FAST_COMMAND. `policy` has `.act(observation)` (an `MLPPolicy`); the environment is the CPU `LocomotionEnv`."""
+    from .env import EnvConfig, LocomotionEnv, Randomisation
+    env = LocomotionEnv(config)
+    nominal = LocomotionEnv(EnvConfig(**{**vars(config), "randomisation": Randomisation.none()}))
+    return {"scripted_trot_randomised": summarise(env, None), "policy_randomised": summarise(env, policy),
+            "scripted_trot_nominal": summarise(nominal, None, randomise=False),
+            "policy_nominal": summarise(nominal, policy, randomise=False),
+            "scripted_trot_fast_command": summarise(env, None, command=FAST_COMMAND),
+            "policy_fast_command": summarise(env, policy, command=FAST_COMMAND)}
+
+
+def print_comparison(evaluation: dict) -> None:
+    for name, row in evaluation.items():
+        print(f"{name:30s} return {row['mean_return']:7.1f}  fell {row['fell_fraction']:.2f}  "
+              f"tracking error {row['mean_tracking_error_m_s']:.3f} m/s  peak torque {row['mean_peak_torque_fraction']:.2f}")

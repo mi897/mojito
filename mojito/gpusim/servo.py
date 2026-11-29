@@ -42,7 +42,8 @@ def servo_torque(qpos: wp.array2d(dtype=float), qvel: wp.array2d(dtype=float), q
                  step_index: wp.array(dtype=int), n_delay: wp.array(dtype=int), stall_torque: wp.array(dtype=float),
                  kp: float, kd: float, noload_speed: float, centre: float, resolution: float,
                  history: wp.array3d(dtype=float), initial_hold: wp.array2d(dtype=float),
-                 ctrl: wp.array2d(dtype=float), torque_sum: wp.array2d(dtype=float), last_torque: wp.array2d(dtype=float)):
+                 ctrl: wp.array2d(dtype=float), torque_sum: wp.array2d(dtype=float), torque_peak: wp.array2d(dtype=float),
+                 last_torque: wp.array2d(dtype=float)):
     world, joint = wp.tid()
     step = step_index[world]
     n_history = history.shape[1]
@@ -64,6 +65,7 @@ def servo_torque(qpos: wp.array2d(dtype=float), qvel: wp.array2d(dtype=float), q
     applied = wp.clamp(torque, -limit, limit)
     ctrl[world, actuator_ids[joint]] = applied
     torque_sum[world, joint] = torque_sum[world, joint] + wp.abs(applied)
+    torque_peak[world, joint] = wp.max(torque_peak[world, joint], wp.abs(applied))
     last_torque[world, joint] = applied
 
 
@@ -94,7 +96,8 @@ class BatchedServo:
             self.stall_torque = wp.full(n_worlds, params.stall_torque, dtype=float)
             self.history = wp.zeros((n_worlds, self.max_delay + 1, 12), dtype=float)
             self.initial_hold = wp.zeros((n_worlds, 12), dtype=float)
-            self.torque_sum = wp.zeros((n_worlds, 12), dtype=float)
+            self.torque_sum = wp.zeros((n_worlds, 12), dtype=float)   # sum of |torque| over the steps since it was zeroed
+            self.torque_peak = wp.zeros((n_worlds, 12), dtype=float)  # largest |torque| since it was zeroed
             self.last_torque = wp.zeros((n_worlds, 12), dtype=float)
 
     def check_latency(self, latency) -> None:
@@ -108,7 +111,7 @@ class BatchedServo:
                   inputs=[qpos, qvel, qpos_addresses, dof_addresses, actuator_ids, self.targets, self.step_index, self.n_delay,
                           self.stall_torque, float(params.kp), float(params.kd), float(params.noload_speed), float(params.centre),
                           float(params.resolution), self.history, self.initial_hold],
-                  outputs=[ctrl, self.torque_sum, self.last_torque])
+                  outputs=[ctrl, self.torque_sum, self.torque_peak, self.last_torque])
         wp.launch(advance, dim=self.n_worlds, inputs=[self.step_index])
 
 

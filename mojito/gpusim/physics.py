@@ -63,7 +63,8 @@ class BatchedRobot:
                             before the end of a period (`angles_for_sensor`)
 
     Tensors (torch, on the matching device, sharing memory with Warp): qpos (n, nq), qvel (n, nv), qacc (n, nv),
-    ctrl (n, nu), site_xpos (n, nsite, 3), site_xmat (n, nsite, 3, 3), servo targets (n, 12), torque_sum, last_torque.
+    ctrl (n, nu), site_xpos (n, nsite, 3), site_xmat (n, nsite, 3, 3), servo targets (n, 12), torque_sum and torque_peak (n, 12, over
+    the last control period), last_torque.
     """
 
     def __init__(self, n_worlds: int, servo_params, n_substeps: int, max_latency: float, mass_scales=None, frictions=None,
@@ -99,6 +100,7 @@ class BatchedRobot:
         self.site_xmat = wp.to_torch(self.data.site_xmat).reshape(n_worlds, -1, 3, 3)
         self.targets = wp.to_torch(self.servo.targets)
         self.torque_sum = wp.to_torch(self.servo.torque_sum)
+        self.torque_peak = wp.to_torch(self.servo.torque_peak)
         self.last_torque = wp.to_torch(self.servo.last_torque)
         self.angles_for_sensor = wp.to_torch(self._angles_for_sensor)
         self._qpos_index = torch.as_tensor(np.asarray(self.reference.qpos_addresses), device=self.torch_device)
@@ -151,6 +153,7 @@ class BatchedRobot:
     # ----- stepping -----
     def _period(self) -> None:
         self.servo.torque_sum.zero_()
+        self.servo.torque_peak.zero_()
         for substep in range(self.n_substeps):
             self.servo.launch(self.data.qpos, self.data.qvel, self.qpos_addresses, self.dof_addresses, self.actuator_ids, self.data.ctrl)
             mjw.step(self.model, self.data)

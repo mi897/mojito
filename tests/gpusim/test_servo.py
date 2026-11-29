@@ -30,6 +30,7 @@ class TestServo(unittest.TestCase):
             servo.stall_torque.assign(stall_torques(params, torque_scales).astype(np.float32))
             identity = wp.array(np.arange(12, dtype=np.int32), dtype=int)
             ctrl = wp.zeros((n_worlds, 12), dtype=float)
+            expected_peak = np.zeros((n_worlds, 12))
             # targets near the middle of a quantisation count, so float32 and float64 round them the same way
             for step in range(n_steps):
                 if step % steps_per_command == 0:
@@ -46,6 +47,8 @@ class TestServo(unittest.TestCase):
                 for world, reference in enumerate(references):
                     expected = reference.step(targets[world].astype(float), angles[world].astype(float), velocities[world].astype(float), dt)
                     np.testing.assert_allclose(got[world], expected, atol=2e-5, err_msg=f"step {step}, world {world}")
+                    expected_peak[world] = np.maximum(expected_peak[world], np.abs(expected))
+            np.testing.assert_allclose(servo.torque_peak.numpy(), expected_peak, atol=2e-5)  # never zeroed here: over all steps
 
     def test_latency_beyond_the_buffer_is_refused(self):
         servo = BatchedServo(2, actuators.ServoParams(), 0.002, max_latency=0.02, device=warp_device())

@@ -20,6 +20,7 @@ Reward per control step (all in `reward_terms`; weights are `RewardWeights`):
     upright    -(1 - R[2, 2]) : zero when level, -1 when the body is on its side
     torque     -|torque / stall|^2 summed over joints
     smooth     -|action - previous_action|^2
+    margin     -max(0, peak - threshold)^2, peak = largest |torque| / stall over the joints and the period's physics steps
     alive      constant bonus per step survived
 An episode ends when the body tilts past `max_tilt_deg` or drops under half the stance height.
 
@@ -55,6 +56,12 @@ class RewardWeights:
     torque: float = 0.02
     smooth: float = 0.05
     alive: float = 0.2
+    # Torque margin: -torque_margin * max(0, peak - torque_margin_threshold)^2, with peak the largest |torque| / stall torque
+    # of any joint at any physics step of the control period. 0 below 80% of stall; 0.4 per step at full stall, about what
+    # the first learned policies gained per step over the scripted trot, so the margin is worth as much as that gain.
+    # Added because those policies ran at 0.98 of stall (docs/STAGE2.md); the 0.8 and 10 are a first choice, not tuned.
+    torque_margin: float = 10.0
+    torque_margin_threshold: float = 0.8
 
 
 @dataclass
@@ -163,20 +170,23 @@ class LocomotionEnv:
         reachable = bool(self.kinematics.reachable(feet).all())
         joint_targets = self.kinematics.solve(feet).ravel()
         torque_sum = np.zeros(12)
+        peak_torque = 0.0
         for _ in range(self.n_physics_steps):
             self._physics_step(joint_targets)
             torque_sum += np.abs(self.last_torques)
+            peak_torque = max(peak_torque, float(np.abs(self.last_torques).max()))
         self.time += CONTROL_PERIOD
         self.step_count += 1
         self._read_imu()
-        reward, terms = self.reward_terms(action, torque_sum / self.n_physics_steps)
+        peak_torque_fraction = peak_torque / self.servo.params.stall_torque  # over every physics step of the period
+        reward, terms = self.reward_terms(action, torque_sum / self.n_physics_steps, peak_torque_fraction)
         self.previous_action = action
         tilt = self.physics.tilt_deg()
         height = self.physics.origin()[2]
         fell = bool(tilt > config.max_tilt_deg or height < 0.5 * (TROT_STANCE_HEIGHT + mjcf.FOOT_RADIUS))
         done = fell or self.step_count >= self.n_episode_steps
         info = {"fell": fell, "reachable": reachable, "tilt_deg": tilt, "terms": terms,
-                "velocity_body": self.body_velocity(), "peak_torque_fraction": float(np.abs(self.last_torques).max() / self.servo.params.stall_torque)}
+                "velocity_body": self.body_velocity(), "peak_torque_fraction": peak_torque_fraction}
         return self.observation(), reward, done, info
 
     # ----- sensing -----
@@ -212,7 +222,7 @@ class LocomotionEnv:
         ])
 
     # ----- reward -----
-    def reward_terms(self, action, mean_abs_torque):
+    def reward_terms(self, action, mean_abs_torque, peak_torque_fraction=0.0):
         """Weighted reward and its terms. tracking = exp(-|v - v_cmd|^2 / w^2) etc. (module docstring)."""
         weights = self.config.reward
         velocity = self.body_velocity()
@@ -224,6 +234,7 @@ class LocomotionEnv:
             "upright": -weights.upright * (1.0 - self.physics.body_rotation()[2, 2]),
             "torque": -weights.torque * float(np.sum((mean_abs_torque / self.servo.params.stall_torque) ** 2)),
             "smooth": -weights.smooth * float(np.sum((action - self.previous_action) ** 2)),
+            "torque_margin": -weights.torque_margin * max(0.0, peak_torque_fraction - weights.torque_margin_threshold) ** 2,
             "alive": weights.alive,
         }
         return float(sum(terms.values())), {key: float(value) for key, value in terms.items()}
