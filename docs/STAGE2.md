@@ -932,12 +932,23 @@ Each is one branch-sized step. Tick them off here as they land.
       `-w * max(0, peak_fraction - 0.8)^2` per step, threshold and weight to be chosen and stated) to `RewardWeights` and
       `LocomotionEnv.reward_terms`, then compare return, tracking error and peak torque against the run above. Reason: the first
       policy raised peak torque from 0.85 to 0.98 of stall, which leaves no margin on a real servo.
-   3. *Using CUDA.* The current trainer is NumPy evolution strategies on CPU worker processes, and the physics (MuJoCo) is CPU
-      too, so a GPU changes nothing for it. A GPU helps only for a PyTorch policy trained by a gradient method such as PPO
-      (the network updates; the simulation still steps on the CPU unless the environment moves to MJX/JAX). That needs a torch
-      policy beside `mojito/locomotion/policy.py` with the same `act` and parameter interface and a parity test, as the IK
-      backends have (`tests/learning/test_backends.py`). Install PyTorch with CUDA from the indexes in `pyproject.toml`/`uv.lock`
-      and check `torch.cuda.is_available()` before claiming a GPU run.
+   3. *Using CUDA (pipeline set up, branch `stage-2-cuda-policy`; no full training run yet).* The ES trainer is NumPy on CPU
+      worker processes and MuJoCo is CPU too, so a GPU changes nothing for it: measured locally, one environment step costs about
+      3 ms and one policy forward pass about 16 us. A GPU helps only a gradient method, so there is now a PPO trainer:
+      `mojito/locomotion/torch_policy.py` (`TorchMLPPolicy`, the same network, initial weights, flat-parameter order and `.npz`
+      layout as `MLPPolicy`, plus a learnable `log_std`; `ValueNetwork`), `vec_env.py` (one `LocomotionEnv` per spawned worker
+      process, auto-reset, final observation returned for time-limit bootstrapping) and `ppo.py` (GAE and the clipped surrogate,
+      network and updates on `device`), run by `scripts/locomotion/train_ppo.py` (`docs/USAGE.md`). Tests in
+      `tests/locomotion/test_torch_policy.py`: actions equal to the NumPy policy (1e-12 in float64, 1e-5 in float32, on the CPU
+      and on CUDA), a saved policy loads in `MLPPolicy.load`, log-probability against the Gaussian density written out, GAE
+      against the direct sum, the clip, and a two-iteration run. Checked on an RTX 5070 (torch 2.11.0+cu128,
+      `torch.cuda.is_available()` true): a 3-iteration run of 8 environments collects 2048 steps in about 2.4 s and updates in
+      about 0.12 s, so the CPU physics is about 95% of the time and the GPU barely matters at this network size. Moving the
+      physics to the GPU (MuJoCo Warp or MJX, thousands of environments) would change that, but needs the servo model,
+      sensors, IK and scripted trot ported, and a parity test against `LocomotionEnv`. *Not shown:* whether PPO beats ES or the
+      scripted trot here; no PPO policy has been trained or evaluated. In those 3 iterations the training episodes (sampled
+      actions, std 0.37 of the action range) returned 84.2 and 108.7 (mean per iteration), against 308.7 for the scripted trot held out, so the initial
+      exploration noise may need to be smaller; not investigated.
    4. *Foot contact and load sensors (after the above).* Add sensors on the feet so the policy knows when a foot touches and how
       much weight it carries, to improve contact and weight awareness. In simulation `SimRobot.foot_loads()` already gives the
       normal force per pad, but it is ground truth today and stays out of the observation; a foot sensor model

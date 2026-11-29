@@ -1,4 +1,4 @@
-"""Run a policy in `LocomotionEnv` for one episode and score it."""
+"""Run a policy in `LocomotionEnv` for one episode and score it, and summarise a policy over the held-out episodes."""
 from __future__ import annotations
 
 import numpy as np
@@ -28,3 +28,16 @@ def rollout(env: LocomotionEnv, policy, seed: int, command=None, randomise: bool
     return {"return": total, "steps": env.step_count, "fell": info["fell"], "tracking_error_m_s": float(np.mean(errors)),
             "peak_torque_fraction": peak, "action_change": float(np.mean(jerk)), "mean_velocity_m_s": np.mean(velocities, axis=0).tolist(),
             "command": env.command.tolist(), "domain": dict(env.domain)}
+
+
+EVAL_SEEDS = range(10_000, 10_040)  # held-out episodes: training draws its seeds from separate random streams
+
+
+def summarise(env: LocomotionEnv, policy, seeds=EVAL_SEEDS, **rollout_options) -> dict:
+    """Means over the episodes `seeds` of `rollout`: return, falls, tracking error, peak torque fraction, action change."""
+    runs = [rollout(env, policy, seed, **rollout_options) for seed in seeds]
+    return {"episodes": len(runs), "mean_return": float(np.mean([r["return"] for r in runs])),
+            "fell_fraction": float(np.mean([r["fell"] for r in runs])),
+            "mean_tracking_error_m_s": float(np.mean([r["tracking_error_m_s"] for r in runs])),
+            "mean_peak_torque_fraction": float(np.mean([r["peak_torque_fraction"] for r in runs])),
+            "mean_action_change": float(np.mean([r["action_change"] for r in runs]))}

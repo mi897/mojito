@@ -30,6 +30,19 @@ policy (NumPy evolution strategies, CPU worker processes, about 15 min on 4 CPUs
 held-out episodes; it writes `weights/loco_policy.npz` and `results/locomotion/`. It does not use a GPU (see `docs/STAGE2.md`,
 "Next steps for package 7"). The code is in `mojito/locomotion/`.
 
+PPO on a GPU: install the CUDA build of PyTorch with `./scripts/setup.sh --gpu` (or `uv sync --extra sim --extra torch-gpu`; the
+cu128 wheel, which supports RTX 50xx cards), check it with
+`uv run --extra sim python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"`, then
+
+    uv run --extra sim python scripts/locomotion/train_ppo.py --iterations 300 --envs 8 --device auto --seed 0
+
+`--device auto` uses CUDA when available (`cuda` fails loudly if not; `cpu` forces the CPU). The network and the PPO updates run
+on the device; the physics still runs on CPU worker processes (`--envs`, one per process), which take about 95% of the time
+(2048 steps in about 2.4 s on 8 workers, update about 0.12 s on an RTX 5070, measured on a 3-iteration check). It writes
+`weights/loco_policy_ppo_seed<seed>.npz` (the same layout as `loco_policy.npz`, loads in `MLPPolicy.load` without PyTorch) and
+`results/locomotion/ppo_{training_log,eval}_seed<seed>.json`, `ppo_learning_seed<seed>.png`; `--no-eval` skips the 240 held-out
+episodes for a quick check.
+
 ## One leg
 
 Link lengths are never constants inside the maths. Every function takes them
