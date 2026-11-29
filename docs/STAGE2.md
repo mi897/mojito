@@ -923,6 +923,28 @@ Each is one branch-sized step. Tick them off here as they land.
    the size of the gain is not established. Nothing about hardware, turning, terrain or the learned IK network; the current-angle
    input is the sensor reading, the smoothness penalty is a plain action-change term, and PPO or PyTorch were not tried. Still to do:
    several seeds, a torque-margin term in the reward, wider command range, and the comparison in package 8.
+
+   **Next steps for package 7 (planned, owner to run locally, nothing below has been run):**
+   1. *Several seeds.* `scripts/locomotion/train_policy.py` takes `--seed`; train at least 5 seeds and report each seed's held-out
+      numbers and the spread, not the best one. Today it writes one `loco_eval.json`, so give each seed its own output name (file
+      names must stay unique across `results/`) or aggregate in a new script.
+   2. *Torque-margin reward term.* Add a penalty on the peak torque as a share of stall (for example
+      `-w * max(0, peak_fraction - 0.8)^2` per step, threshold and weight to be chosen and stated) to `RewardWeights` and
+      `LocomotionEnv.reward_terms`, then compare return, tracking error and peak torque against the run above. Reason: the first
+      policy raised peak torque from 0.85 to 0.98 of stall, which leaves no margin on a real servo.
+   3. *Using CUDA.* The current trainer is NumPy evolution strategies on CPU worker processes, and the physics (MuJoCo) is CPU
+      too, so a GPU changes nothing for it. A GPU helps only for a PyTorch policy trained by a gradient method such as PPO
+      (the network updates; the simulation still steps on the CPU unless the environment moves to MJX/JAX). That needs a torch
+      policy beside `mojito/locomotion/policy.py` with the same `act` and parameter interface and a parity test, as the IK
+      backends have (`tests/learning/test_backends.py`). Install PyTorch with CUDA from the indexes in `pyproject.toml`/`uv.lock`
+      and check `torch.cuda.is_available()` before claiming a GPU run.
+   4. *Foot contact and load sensors (after the above).* Add sensors on the feet so the policy knows when a foot touches and how
+      much weight it carries, to improve contact and weight awareness. In simulation `SimRobot.foot_loads()` already gives the
+      normal force per pad, but it is ground truth today and stays out of the observation; a foot sensor model
+      (`mojito/sim/sensors.py`: noise, quantisation, delay, a threshold or a force range, as the joint sensor has) must come
+      first, then the observation grows by 4 values and the policy is retrained. Open for the owner: sensor type (contact switch,
+      force-sensitive resistor, load cell), wiring to the ESP32, and what the pad and floor allow. Compare with and without it on
+      the same seeds. It shows nothing about real sensors until one is chosen and measured.
 8. [ ] **Action-space comparison: joint targets versus foot offsets** (later; needs 7). *Why:* Gait in Eight
    (Bohlinger et al. 2025, arXiv 2503.08375) compared joint-target offsets with a CPG whose policy output is a Cartesian
    foot offset converted by analytic IK, and reported that they trade off (joint targets for agile high speed, foot offsets for
