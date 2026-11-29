@@ -43,6 +43,16 @@ on the device; the physics still runs on CPU worker processes (`--envs`, one per
 `results/locomotion/ppo_{training_log,eval}_seed<seed>.json`, `ppo_learning_seed<seed>.png`; `--no-eval` skips the 240 held-out
 episodes for a quick check.
 
+GPU physics (`mojito/gpusim/`, MuJoCo Warp): `uv sync --extra sim --extra torch-gpu --extra gpu-sim`, then
+
+    uv run --extra sim --extra gpu-sim python scripts/gpusim/train_ppo_gpu.py --iterations 500 --worlds 4096 --seed 0
+
+runs PPO on 4096 worlds stepped on the GPU (42 min for 500 iterations, 45 million samples, on an RTX 5070) and evaluates the policy
+on the CPU environment's 40 held-out episodes. Writes `weights/loco_policy_ppo_gpu_seed<seed>.npz` and
+`results/gpusim/ppo_gpu_{training_log,eval}_seed<seed>.json`, `ppo_gpu_learning_seed<seed>.png`. The first run compiles Warp's
+kernels (about a minute, then cached in `~/.cache/warp`). `scripts/gpusim/benchmark_backends.py` times CPU MuJoCo, MuJoCo Warp
+and, if installed by hand, MJX. The tests in `tests/gpusim/` run without a GPU on Warp's CPU device.
+
 ## One leg
 
 Link lengths are never constants inside the maths. Every function takes them

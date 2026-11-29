@@ -932,23 +932,11 @@ Each is one branch-sized step. Tick them off here as they land.
       `-w * max(0, peak_fraction - 0.8)^2` per step, threshold and weight to be chosen and stated) to `RewardWeights` and
       `LocomotionEnv.reward_terms`, then compare return, tracking error and peak torque against the run above. Reason: the first
       policy raised peak torque from 0.85 to 0.98 of stall, which leaves no margin on a real servo.
-   3. *Using CUDA (pipeline set up, branch `stage-2-cuda-policy`; no full training run yet).* The ES trainer is NumPy on CPU
-      worker processes and MuJoCo is CPU too, so a GPU changes nothing for it: measured locally, one environment step costs about
-      3 ms and one policy forward pass about 16 us. A GPU helps only a gradient method, so there is now a PPO trainer:
-      `mojito/locomotion/torch_policy.py` (`TorchMLPPolicy`, the same network, initial weights, flat-parameter order and `.npz`
-      layout as `MLPPolicy`, plus a learnable `log_std`; `ValueNetwork`), `vec_env.py` (one `LocomotionEnv` per spawned worker
-      process, auto-reset, final observation returned for time-limit bootstrapping) and `ppo.py` (GAE and the clipped surrogate,
-      network and updates on `device`), run by `scripts/locomotion/train_ppo.py` (`docs/USAGE.md`). Tests in
-      `tests/locomotion/test_torch_policy.py`: actions equal to the NumPy policy (1e-12 in float64, 1e-5 in float32, on the CPU
-      and on CUDA), a saved policy loads in `MLPPolicy.load`, log-probability against the Gaussian density written out, GAE
-      against the direct sum, the clip, and a two-iteration run. Checked on an RTX 5070 (torch 2.11.0+cu128,
-      `torch.cuda.is_available()` true): a 3-iteration run of 8 environments collects 2048 steps in about 2.4 s and updates in
-      about 0.12 s, so the CPU physics is about 95% of the time and the GPU barely matters at this network size. Moving the
-      physics to the GPU (MuJoCo Warp or MJX, thousands of environments) would change that, but needs the servo model,
-      sensors, IK and scripted trot ported, and a parity test against `LocomotionEnv`. *Not shown:* whether PPO beats ES or the
-      scripted trot here; no PPO policy has been trained or evaluated. In those 3 iterations the training episodes (sampled
-      actions, std 0.37 of the action range) returned 84.2 and 108.7 (mean per iteration), against 308.7 for the scripted trot held out, so the initial
-      exploration noise may need to be smaller; not investigated.
+   3. *Using CUDA (done, branch `stage-2-gpu-physics`; see "GPU physics" below).* The first step was a PyTorch policy and PPO
+      with the physics still on CPU worker processes (`mojito/locomotion/torch_policy.py`, `vec_env.py`, `ppo.py`,
+      `scripts/locomotion/train_ppo.py`; tests in `tests/locomotion/test_torch_policy.py`). There the CPU physics was about 95%
+      of the time (8 environments: 2048 steps in about 2.4 s, update about 0.12 s on an RTX 5070), so the physics was moved to
+      the GPU too, on MuJoCo Warp.
    4. *Foot contact and load sensors (after the above).* Add sensors on the feet so the policy knows when a foot touches and how
       much weight it carries, to improve contact and weight awareness. In simulation `SimRobot.foot_loads()` already gives the
       normal force per pad, but it is ground truth today and stays out of the observation; a foot sensor model
@@ -965,6 +953,71 @@ Each is one branch-sized step. Tick them off here as they land.
    closed-form IK, (c) the same through the learned IK network. Report speed tracking, share of valid runs, falls, peak joint torque,
    action smoothness and learning curves. It shows nothing about hardware or hobby servos. Detail and related ideas:
    `docs/PAPER_COMPARISONS.md`.
+
+## GPU physics (MuJoCo Warp)
+
+Why: the CPU environment steps about one robot per core (`LocomotionEnv`, about 3 ms a control step), so learning was bound by
+CPU physics and the GPU sat idle. `mojito/gpusim/` runs the same environment for thousands of robots at once on the GPU.
+
+**Choice of backend** (`scripts/gpusim/benchmark_backends.py`, `results/gpusim/gpu_backend_benchmark.json`). The placeholder
+quadruped standing under a PD torque at the trot gains, 10 physics steps of 2 ms per control period, 0.5 s per timing, median of
+3, on an RTX 5070 that was also driving the desktop. Physics steps per second:
+
+| backend | 1 024 worlds | 4 096 | 16 384 | 65 536 |
+| --- | --- | --- | --- | --- |
+| CPU MuJoCo, one core (one world) | 8 366 | | | |
+| MJX (JAX) | 27 443 | 34 023 | 41 828 | not run |
+| MJX with `impl='warp'` | 109 694 | 211 519 | 264 906 | out of memory beside JAX |
+| MuJoCo Warp, direct | 134 416 | 264 680 | 302 163 | 323 294 |
+
+All four end at the same body height (0.22221 m) after 0.5 s. Timings vary between runs on a shared GPU: earlier, uncommitted
+runs of the same case gave MuJoCo Warp 363 000 to 557 000 steps/s at 16 384 worlds; the order of the backends was the same in
+every run. MuJoCo Warp was chosen: fastest here, PyTorch tensors share its memory (`wp.to_torch`), so the PyTorch PPO stays,
+and it needs no JAX (JAX 0.12 needs Python 3.12, CI tests 3.10). MJX (JAX) would only be worth it for gradients through the
+physics, which PPO does not use. The benchmark has no gait, sensors, IK or policy.
+
+**What was ported, each tested against the CPU original** (`tests/gpusim/`, run on Warp's CPU device where there is no GPU):
+- `kinematics.py`: closed-form IK, `Robot.solve` and the scripted trot (`commanded_feet`) in torch, one command per world;
+  equal to the NumPy functions to 1e-12 in float64. Gaits with body sway (the crawl) are not ported.
+- `servo.py`: `actuators.Servo` as a Warp kernel (latency queue per world, quantisation, PD, torque-speed line); equal torque
+  for torque to 2e-5 N·m over 120 steps with latencies of 0 to 20 steps.
+- `physics.py`: `BatchedRobot`, per-world mass scale (masses and inertias scaled, then `mj_setConst`; field for field the model
+  `SimRobot` builds with the scaled masses) and friction (floor and pads), one CUDA graph per control period. Against CPU
+  MuJoCo with the CPU servo, three worlds with different mass, friction, latency and stall torque, 0.3 s of joint wobble: at
+  most 1.1e-6 apart in any position coordinate.
+- `env.py`: `BatchedLocomotionEnv`, the observation, reward and termination of `LocomotionEnv` per world; each world stands
+  0.5 s after a reset (those steps are marked not valid and are not samples). Scripted trot on the nominal robot, four
+  commands, against the CPU environment: velocities within 1e-4 m/s over the first 0.2 s of walking, within 0.02 m/s at every
+  step (contact events split the two by up to 8 mm/s for a few tenths of a second), returns within 0.1%.
+- `train.py`: PPO with the rollouts on the GPU; the masked GAE equals `locomotion.ppo.gae` and steps that are not samples do
+  not reach the advantages of those that are.
+Differences from the CPU environment: float32; mass scale and friction are drawn once per world when the environment is built,
+not per episode (servo strength, latency and command are per episode); sensor noise from a torch generator.
+
+**Two bugs found in the CPU environment while porting it, fixed in both:** the friction draw did not reach the contacts below
+1.0 (MuJoCo takes the larger of the two geoms' frictions and the pads had 1.0, so the ES run above was trained on friction 1.0 to
+1.2, not 0.6 to 1.2); and the first policy step's joint velocity estimate divided the whole 0.5 s stand's motion by one 0.02 s
+period. The ES table above was measured before both fixes, so it does not reproduce on the current environment.
+
+**First GPU training run** (`scripts/gpusim/train_ppo_gpu.py --iterations 500 --seed 0`; `results/gpusim/ppo_gpu_training_log_seed0.json`,
+`ppo_gpu_eval_seed0.json`, `ppo_gpu_learning_seed0.png`; `weights/loco_policy_ppo_gpu_seed0.npz`). PPO, 4 096 worlds, 24 steps per
+world per iteration, the same 47-12 network as ES, the same reward and randomisation (with the fix above). 45.3 million samples in
+2541 s (42 min) on the RTX 5070, about 17 800 samples per second including updates; per iteration a median 4.19 s stepping and
+0.25 s updating. The training return was still rising slowly at the end. Evaluated on the CPU `LocomotionEnv` (float64), the 40
+held-out episodes of the ES table, deterministic actions:
+
+| condition | scripted trot return | policy return | tracking error m/s (scripted / policy) | peak torque, share of stall (scripted / policy) | falls |
+| --- | --- | --- | --- | --- | --- |
+| randomised, commands 0.05-0.25 m/s | 306.2 | 426.4 | 0.081 / 0.028 | 0.86 / 0.98 | 0 / 40 both |
+| nominal robot | 310.1 | 425.0 | 0.082 / 0.028 | 0.73 / 0.93 | 0 / 40 both |
+| command 0.30 m/s (above training range) | 223.6 | 375.2 | 0.136 / 0.044 | 0.99 / 1.00 | 0 / 40 both |
+
+*Shows:* in simulation, a policy trained on GPU physics carries over to the CPU float64 environment it was not trained in, and
+tracks the commanded velocity about three times more closely than the scripted trot, including at 0.30 m/s outside the
+training range. *Does not show:* the peak torque problem is unchanged (0.98 of stall randomised, 1.00 at 0.30 m/s: no margin on
+a real servo; the torque-margin reward term is next); it is one seed, so the spread is unknown; it is not a like-for-like
+comparison with ES (ES had 2.9 million steps, this 45 million, and the environment changed between them); nothing about
+hardware, turning, terrain or the learned IK network; every dimension, mass, servo figure and friction is a placeholder.
 
 ## Mass budget and link strength
 
