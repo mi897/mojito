@@ -1019,6 +1019,30 @@ a real servo; the torque-margin reward term is next); it is one seed, so the spr
 comparison with ES (ES had 2.9 million steps, this 45 million, and the environment changed between them); nothing about
 hardware, turning, terrain or the learned IK network; every dimension, mass, servo figure and friction is a placeholder.
 
+**Torque-margin term** (`RewardWeights.torque_margin` 10, `torque_margin_threshold` 0.8: `-10 max(0, peak - 0.8)^2` per step,
+peak = the largest |torque| / stall over the joints and every physics step of the control period; first choice, not tuned).
+Measuring it showed the earlier peak figures were too low: `peak_torque_fraction` looked at the last physics step of each
+period only. Over the whole period, the scripted trot itself reaches 0.97 of stall in an average randomised episode and spends
+54% of its control steps above 0.8 of stall, so the placeholder robot at 1.559 kg works its servos hard even without a policy.
+The evaluation now also reports the mean per-step peak and the share of steps above 0.8. Both policies re-evaluated on the
+current environment and reward (`scripts/gpusim/evaluate_policy.py`; `results/gpusim/ppo_gpu_reeval_seed0.json` for the run
+above, `ppo_gpu_margin_reeval_seed0.json` for `train_ppo_gpu.py --tag margin --seed 0`, the same 45.3 million samples), randomised,
+40 held-out episodes:
+
+| | tracking error m/s | mean per-step peak, share of stall | steps above 0.8 of stall | episode peak | return (current reward) |
+| --- | --- | --- | --- | --- | --- |
+| scripted trot | 0.081 | 0.77 | 54.0% | 0.97 | 294.2 |
+| PPO, no margin term | 0.028 | 0.81 | 60.8% | 1.00 | 401.1 |
+| PPO, margin term | 0.023 | 0.78 | 54.7% | 1.00 | 427.4 |
+
+At 0.30 m/s (above the training range) the margin policy is above 0.8 in 82.3% of steps (scripted trot 79.5%, no-term policy
+86.8%). *Shows:* the term brings the policy's torque use back to about the scripted trot's while it still tracks about 3.5 times
+more closely; with it, tracking was not worse in this seed. *Does not show:* a margin. Every episode of every policy, scripted
+or learned, still touches stall, and half the steps are above 0.8, so a reward term alone does not make room on this
+placeholder robot and servo; lighter parts, a lower stance, the 6 V supply or a stronger servo would (owner choices). One seed
+each; the margin run's provenance is marked dirty because the evaluation code was being extended during it (the training code
+was the commit's).
+
 ## Mass budget and link strength
 
 `scripts/body/mass_budget.py` (maths in `mojito/robot/budget.py`, test in `tests/robot/test_budget.py`) writes

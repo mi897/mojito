@@ -1,0 +1,132 @@
+{
+ "what": "A saved policy against the scripted trot on held-out episodes (40 seeds each) of the current CPU environment",
+ "weights": "weights/loco_policy_ppo_gpu_margin_seed0.npz",
+ "eval_seeds": [
+  10000,
+  10040
+ ],
+ "command_range": [
+  [
+   0.05,
+   0.25
+  ],
+  [
+   -0.03,
+   0.03
+  ],
+  [
+   -0.3,
+   0.3
+  ]
+ ],
+ "fast_command": [
+  0.3,
+  0.0,
+  0.0
+ ],
+ "randomisation": {
+  "mass_scale": [
+   0.8,
+   1.2
+  ],
+  "friction": [
+   0.6,
+   1.2
+  ],
+  "torque_scale": [
+   0.8,
+   1.0
+  ],
+  "latency": [
+   0.01,
+   0.04
+  ]
+ },
+ "reward_weights": {
+  "tracking_width": 0.1,
+  "tracking": 1.0,
+  "yaw_tracking": 0.5,
+  "upright": 2.0,
+  "torque": 0.02,
+  "smooth": 0.05,
+  "alive": 0.2,
+  "torque_margin": 10.0,
+  "torque_margin_threshold": 0.8
+ },
+ "results": {
+  "scripted_trot_randomised": {
+   "episodes": 40,
+   "mean_return": 294.2128577014594,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08055736580823557,
+   "mean_peak_torque_fraction": 0.965497726562664,
+   "mean_step_peak_torque_fraction": 0.7655159306797237,
+   "share_of_steps_above_margin": 0.5401666666666667,
+   "mean_action_change": 0.0
+  },
+  "policy_randomised": {
+   "episodes": 40,
+   "mean_return": 427.389586868325,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.022793813527554885,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7760221848200959,
+   "share_of_steps_above_margin": 0.547,
+   "mean_action_change": 0.06353145322643969
+  },
+  "scripted_trot_nominal": {
+   "episodes": 40,
+   "mean_return": 303.75685389132644,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08182506384345405,
+   "mean_peak_torque_fraction": 0.9384286753972801,
+   "mean_step_peak_torque_fraction": 0.7308281990802613,
+   "share_of_steps_above_margin": 0.44299999999999995,
+   "mean_action_change": 0.0
+  },
+  "policy_nominal": {
+   "episodes": 40,
+   "mean_return": 429.16347764332824,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.023116972897095085,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7428392914528879,
+   "share_of_steps_above_margin": 0.48583333333333334,
+   "mean_action_change": 0.06320633854023937
+  },
+  "scripted_trot_fast_command": {
+   "episodes": 40,
+   "mean_return": 199.54115291765703,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.13624150968106058,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.8495202552718248,
+   "share_of_steps_above_margin": 0.7950833333333333,
+   "mean_action_change": 0.0
+  },
+  "policy_fast_command": {
+   "episodes": 40,
+   "mean_return": 368.20271803422946,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.039341713165235756,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.8584223414123094,
+   "share_of_steps_above_margin": 0.8229166666666667,
+   "mean_action_change": 0.07473177145301088
+  }
+ },
+ "provenance": {
+  "git_commit": "94c8433a31f368f39fa6be4f5751406e103dc980",
+  "git_dirty": true,
+  "script": "scripts/gpusim/evaluate_policy.py",
+  "argv": [
+   "weights/loco_policy_ppo_gpu_margin_seed0.npz",
+   "--out",
+   "ppo_gpu_margin_reeval_seed0.json"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-11-29T18:04:21Z",
+  "mujoco": "3.16.0"
+ }
+}

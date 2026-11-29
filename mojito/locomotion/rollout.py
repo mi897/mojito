@@ -9,11 +9,12 @@ from .env import LocomotionEnv
 def rollout(env: LocomotionEnv, policy, seed: int, command=None, randomise: bool = True) -> dict:
     """One episode. `policy` is None for the scripted trot (zero action) or anything with `.act(observation)`.
 
-    Returns return, steps, fell, mean tracking error (m/s, planar velocity against the command), peak torque fraction,
-    mean action smoothness (|action change|^2) and the mean body velocity.
+    Returns return, steps, fell, mean tracking error (m/s, planar velocity against the command), peak torque fraction (the
+    largest of the episode), the mean over steps of each step's peak, the share of steps whose peak is above the reward's
+    torque-margin threshold, mean action smoothness (|action change|^2) and the mean body velocity.
     """
     observation = env.reset(seed, command=command, randomise=randomise)
-    total, errors, velocities, jerk, peak = 0.0, [], [], [], 0.0
+    total, errors, velocities, jerk, step_peaks = 0.0, [], [], [], []
     previous = np.zeros(12)
     done, info = False, {}
     while not done:
@@ -24,9 +25,11 @@ def rollout(env: LocomotionEnv, policy, seed: int, command=None, randomise: bool
         velocities.append(info["velocity_body"])
         jerk.append(float(np.sum((np.asarray(action) - previous) ** 2)))
         previous = np.asarray(action)
-        peak = max(peak, info["peak_torque_fraction"])
+        step_peaks.append(info["peak_torque_fraction"])
     return {"return": total, "steps": env.step_count, "fell": info["fell"], "tracking_error_m_s": float(np.mean(errors)),
-            "peak_torque_fraction": peak, "action_change": float(np.mean(jerk)), "mean_velocity_m_s": np.mean(velocities, axis=0).tolist(),
+            "peak_torque_fraction": max(step_peaks), "mean_step_peak_torque_fraction": float(np.mean(step_peaks)),
+            "share_of_steps_above_margin": float(np.mean(np.array(step_peaks) > env.config.reward.torque_margin_threshold)),
+            "action_change": float(np.mean(jerk)), "mean_velocity_m_s": np.mean(velocities, axis=0).tolist(),
             "command": env.command.tolist(), "domain": dict(env.domain)}
 
 
@@ -40,6 +43,8 @@ def summarise(env: LocomotionEnv, policy, seeds=EVAL_SEEDS, **rollout_options) -
             "fell_fraction": float(np.mean([r["fell"] for r in runs])),
             "mean_tracking_error_m_s": float(np.mean([r["tracking_error_m_s"] for r in runs])),
             "mean_peak_torque_fraction": float(np.mean([r["peak_torque_fraction"] for r in runs])),
+            "mean_step_peak_torque_fraction": float(np.mean([r["mean_step_peak_torque_fraction"] for r in runs])),
+            "share_of_steps_above_margin": float(np.mean([r["share_of_steps_above_margin"] for r in runs])),
             "mean_action_change": float(np.mean([r["action_change"] for r in runs]))}
 
 
@@ -62,4 +67,5 @@ def held_out_comparison(policy, config) -> dict:
 def print_comparison(evaluation: dict) -> None:
     for name, row in evaluation.items():
         print(f"{name:30s} return {row['mean_return']:7.1f}  fell {row['fell_fraction']:.2f}  "
-              f"tracking error {row['mean_tracking_error_m_s']:.3f} m/s  peak torque {row['mean_peak_torque_fraction']:.2f}")
+              f"tracking error {row['mean_tracking_error_m_s']:.3f} m/s  peak torque {row['mean_peak_torque_fraction']:.2f}  "
+              f"step peak {row['mean_step_peak_torque_fraction']:.2f}  steps above margin {row['share_of_steps_above_margin']:.3f}")
