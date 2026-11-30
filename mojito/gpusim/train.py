@@ -50,9 +50,10 @@ def gae(rewards, values, next_values, terminated, done, gamma: float, gae_lambda
 
 
 def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = None, iterations: int = 500, seed: int = 0,
-          device: str = "cuda", log=print):
+          device: str = "cuda", log=print, on_iteration=None):
     """Returns (policy, history). history has, per iteration, the episodes that ended in it (count, mean return, falls,
-    tracking error, peak torque fraction), losses, exploration std, samples so far and the time spent stepping and updating."""
+    tracking error, peak torque fraction), losses, exploration std, samples so far and the time spent stepping and updating.
+    `log` gets each iteration's line of text, `on_iteration` (if given) its history row."""
     settings = settings or GPUPPOSettings()
     torch.manual_seed(seed)
     env = BatchedLocomotionEnv(settings.n_worlds, config, seed=seed, device=device, stagger_first_episodes=True)
@@ -151,5 +152,7 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
         fell = "  -  " if row["fell_fraction"] is None else f"{row['fell_fraction']:.3f}"
         log(f"iteration {iteration:4d}  samples {samples:10d}  episodes {row['episodes']:5d}  return {shown}  fell {fell}  "
             f"std {row['action_std']:.3f}  collect {row['collect_seconds']:5.2f} s  update {row['update_seconds']:5.2f} s")
+        if on_iteration is not None:
+            on_iteration(row)
     return policy, history
 

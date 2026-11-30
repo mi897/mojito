@@ -15,12 +15,12 @@ from mojito.results import relative_to_root, results_path, write_result
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("weights")
-    parser.add_argument("--out", required=True, help="file name in results/gpusim/")
+    parser.add_argument("--out", required=True, help="file name in results/gpusim/ppo/evaluation/")
     args = parser.parse_args()
     config = EnvConfig()
     evaluation = held_out_comparison(MLPPolicy.load(args.weights), config)
     print_comparison(evaluation)
-    write_result(results_path("gpusim", args.out), {
+    write_result(results_path("gpusim", "ppo", "evaluation", args.out), {
         "what": "A saved policy against the scripted trot on held-out episodes (40 seeds each) of the current CPU environment",
         "weights": relative_to_root(args.weights), "eval_seeds": [EVAL_SEEDS.start, EVAL_SEEDS.stop], "command_range": config.command_range,
         "fast_command": FAST_COMMAND, "randomisation": vars(config.randomisation), "reward_weights": vars(config.reward),

@@ -999,8 +999,8 @@ not per episode (servo strength, latency and command are per episode); sensor no
 1.2, not 0.6 to 1.2); and the first policy step's joint velocity estimate divided the whole 0.5 s stand's motion by one 0.02 s
 period. The ES table above was measured before both fixes, so it does not reproduce on the current environment.
 
-**First GPU training run** (`scripts/gpusim/train_ppo_gpu.py --iterations 500 --seed 0`; `results/gpusim/ppo_gpu_training_log_seed0.json`,
-`ppo_gpu_eval_seed0.json`, `ppo_gpu_learning_seed0.png`; `weights/loco_policy_ppo_gpu_seed0.npz`). PPO, 4 096 worlds, 24 steps per
+**First GPU training run** (`scripts/gpusim/train_ppo_gpu.py --iterations 500 --seed 0`; `results/gpusim/ppo/training/ppo_gpu_training_log_seed0.json`
+and `ppo_gpu_learning_seed0.png`, `results/gpusim/ppo/evaluation/ppo_gpu_eval_seed0.json`; `weights/loco_policy_ppo_gpu_seed0.npz`). PPO, 4 096 worlds, 24 steps per
 world per iteration, the same 47-12 network as ES, the same reward and randomisation (with the fix above). 45.3 million samples in
 2541 s (42 min) on the RTX 5070, about 17 800 samples per second including updates; per iteration a median 4.19 s stepping and
 0.25 s updating. The training return was still rising slowly at the end. Evaluated on the CPU `LocomotionEnv` (float64), the 40
@@ -1025,7 +1025,7 @@ Measuring it showed the earlier peak figures were too low: `peak_torque_fraction
 period only. Over the whole period, the scripted trot itself reaches 0.97 of stall in an average randomised episode and spends
 54% of its control steps above 0.8 of stall, so the placeholder robot at 1.559 kg works its servos hard even without a policy.
 The evaluation now also reports the mean per-step peak and the share of steps above 0.8. Both policies re-evaluated on the
-current environment and reward (`scripts/gpusim/evaluate_policy.py`; `results/gpusim/ppo_gpu_reeval_seed0.json` for the run
+current environment and reward (`scripts/gpusim/evaluate_policy.py`; `results/gpusim/ppo/evaluation/ppo_gpu_reeval_seed0.json` for the run
 above, `ppo_gpu_margin_reeval_seed0.json` for `train_ppo_gpu.py --tag margin --seed 0`, the same 45.3 million samples), randomised,
 40 held-out episodes:
 
@@ -1036,12 +1036,33 @@ above, `ppo_gpu_margin_reeval_seed0.json` for `train_ppo_gpu.py --tag margin --s
 | PPO, margin term | 0.023 | 0.78 | 54.7% | 1.00 | 427.4 |
 
 At 0.30 m/s (above the training range) the margin policy is above 0.8 in 82.3% of steps (scripted trot 79.5%, no-term policy
-86.8%). *Shows:* the term brings the policy's torque use back to about the scripted trot's while it still tracks about 3.5 times
-more closely; with it, tracking was not worse in this seed. *Does not show:* a margin. Every episode of every policy, scripted
+86.8%). *Shows (seed 0 only):* the term brings the policy's torque use back to about the scripted trot's while it still tracks
+about 3.5 times more closely; with it, tracking was not worse in this seed. Seeds 1 to 4 (below) show seed 0 was the best of five
+on torque, so this does not hold in general. *Does not show:* a margin. Every episode of every policy, scripted
 or learned, still touches stall, and half the steps are above 0.8, so a reward term alone does not make room on this
 placeholder robot and servo; lighter parts, a lower stance, the 6 V supply or a stronger servo would (owner choices). One seed
 each; the margin run's provenance is marked dirty because the evaluation code was being extended during it (the training code
 was the commit's).
+
+**Torque-margin term, five seeds** (`train_ppo_gpu.py --iterations 500 --tag margin --seed N` for N = 1 to 4, each 45.3 million
+samples in 1859 to 1944 s; `scripts/gpusim/summarise_seeds.py --tag margin`, `results/gpusim/ppo/evaluation/ppo_gpu_margin_seeds_summary.json`,
+which takes seed 0 from its re-evaluation). Randomised robot, the 40 held-out CPU episodes per seed; mean ± sample standard deviation
+over the five seeds, range in brackets. The scripted trot does not depend on the seed:
+
+| | tracking error m/s | mean per-step peak, share of stall | steps above 0.8 of stall | episode peak | return |
+| --- | --- | --- | --- | --- | --- |
+| scripted trot | 0.081 | 0.77 | 54.0% | 0.97 | 294.2 |
+| PPO, margin term, 5 seeds | 0.0257 ± 0.0020 (0.0228 to 0.0281) | 0.79 ± 0.01 (0.77 to 0.80) | 59.4% ± 3.9 (54.7 to 62.6) | 1.00 all | 421.8 ± 5.1 (415.0 to 427.4) |
+| PPO, no margin term, seed 0 only | 0.028 | 0.81 | 60.8% | 1.00 | 401.1 |
+
+At 0.30 m/s the five seeds are above 0.8 in 80.74% ± 4.20 of steps (75.33 to 85.84; scripted trot 79.51%) and track to
+0.0404 ± 0.0017 m/s (scripted 0.136). On the nominal robot: 53.0% ± 4.2 of steps (scripted 44.3%). No falls in any seed or condition.
+*Shows:* the tracking result is robust: all five seeds track 2.87 to 3.58 times more closely than the scripted trot, randomised and at
+0.30 m/s. *Does not show:* that the term lowers torque use. Seed 0 (54.7%) was the best of five; the other four are at 55.6 to 62.6%,
+and the one run without the term (60.8%) is inside that range. With one no-term seed there is no spread to compare against, so the
+term's effect is not established either way, and the policies use the servos at least as hard as the scripted trot. Every episode
+of every seed touches stall. The torque problem remains a property of the placeholder robot and servo (see above), not something
+this reward setting fixes.
 
 ## Mass budget and link strength
 

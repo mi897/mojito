@@ -5,6 +5,7 @@ physics.py     BatchedRobot: the quadruped on MuJoCo Warp with a mass scale and 
 servo.py       the servo model of sim/actuators.py as a Warp kernel (latency queue, quantisation, PD, torque-speed line)
 env.py         BatchedLocomotionEnv: the observation, reward and termination of locomotion/env.py for every world
 train.py       PPO with the rollouts kept on the GPU
+progress.py    the one-line progress meter of a training run
 
 The CPU environment stays the reference: each port is tested against it (tests/gpusim/). Needs `--extra gpu-sim` and PyTorch.
 """

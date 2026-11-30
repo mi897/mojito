@@ -49,7 +49,10 @@ GPU physics (`mojito/gpusim/`, MuJoCo Warp): `uv sync --extra sim --extra torch-
 
 runs PPO on 4096 worlds stepped on the GPU (42 min for 500 iterations, 45 million samples, on an RTX 5070) and evaluates the policy
 on the CPU environment's 40 held-out episodes. Writes `weights/loco_policy_ppo_gpu_seed<seed>.npz` and
-`results/gpusim/ppo_gpu_{training_log,eval}_seed<seed>.json`, `ppo_gpu_learning_seed<seed>.png`. The first run compiles Warp's
+`results/gpusim/ppo/training/ppo_gpu_training_log_seed<seed>.json` and `ppo_gpu_learning_seed<seed>.png`,
+`results/gpusim/ppo/evaluation/ppo_gpu_eval_seed<seed>.json`. It shows one progress line (iteration, samples, return, time left;
+`--verbose` prints every iteration too); `--tag` names a variant. `scripts/gpusim/summarise_seeds.py --tag margin --seeds 0 1 2 3 4`
+writes the mean and spread over seeds; `scripts/gpusim/evaluate_policy.py` re-evaluates saved weights on the current environment. The first run compiles Warp's
 kernels (about a minute, then cached in `~/.cache/warp`). `scripts/gpusim/benchmark_backends.py` times CPU MuJoCo, MuJoCo Warp
 and, if installed by hand, MJX. The tests in `tests/gpusim/` run without a GPU on Warp's CPU device.
 

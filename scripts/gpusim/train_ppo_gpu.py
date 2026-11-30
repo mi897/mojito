@@ -2,8 +2,11 @@
 scripts/locomotion/train_policy.py, run on the CPU LocomotionEnv (float64 MuJoCo, the reference environment).
 
 Writes, per seed: weights/loco_policy_ppo_gpu<_tag>_seed<seed>.npz (the MLPPolicy layout, loads without PyTorch),
-results/gpusim/ppo_gpu<_tag>_training_log_seed<seed>.json, ppo_gpu<_tag>_eval_seed<seed>.json, ppo_gpu<_tag>_learning_seed<seed>.png.
+results/gpusim/ppo/training/ppo_gpu<_tag>_training_log_seed<seed>.json and ppo_gpu<_tag>_learning_seed<seed>.png,
+results/gpusim/ppo/evaluation/ppo_gpu<_tag>_eval_seed<seed>.json.
 `--tag` names a variant (for example `margin`), so its files do not overwrite another variant's.
+Progress is one line redrawn in place (gpusim/progress.py), or a line every 25 iterations when the output is a log file;
+`--verbose` also prints every iteration's line.
 Needs an NVIDIA GPU, mujoco, PyTorch (CUDA build) and `--extra gpu-sim`. Placeholder robot, servo model and friction.
 
     uv run --extra sim --extra gpu-sim python scripts/gpusim/train_ppo_gpu.py [--iterations 500] [--worlds 4096] [--seed 0] [--tag margin]
@@ -18,11 +21,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import torch
 
+from mojito.gpusim.progress import ProgressMeter
 from mojito.gpusim.train import GPUPPOSettings, train
 from mojito.locomotion.env import EnvConfig, RewardWeights
 from mojito.locomotion.rollout import EVAL_SEEDS, FAST_COMMAND, held_out_comparison, print_comparison
 from mojito.palette import BLUE, GREY, INK
 from mojito.results import repo_path, results_path, write_result
+
+TRAINING, EVALUATION = ("gpusim", "ppo", "training"), ("gpusim", "ppo", "evaluation")
 
 
 def main():
@@ -36,6 +42,7 @@ def main():
     parser.add_argument("--torque-margin-weight", type=float, default=RewardWeights.torque_margin)
     parser.add_argument("--torque-margin-threshold", type=float, default=RewardWeights.torque_margin_threshold)
     parser.add_argument("--no-eval", action="store_true", help="skip the held-out comparison on the CPU environment")
+    parser.add_argument("--verbose", action="store_true", help="print every iteration's line as well as the progress meter")
     args = parser.parse_args()
     if not torch.cuda.is_available():
         raise SystemExit("needs a CUDA GPU (torch.cuda.is_available() is False)")
@@ -45,14 +52,18 @@ def main():
     config = EnvConfig(reward=RewardWeights(torque_margin=args.torque_margin_weight, torque_margin_threshold=args.torque_margin_threshold))
     settings = GPUPPOSettings(n_worlds=args.worlds, steps_per_world=args.steps_per_world, learning_rate=args.learning_rate)
     started = time.time()
-    policy, history = train(config, settings, iterations=args.iterations, seed=args.seed, device="cuda")
+    meter = ProgressMeter(args.iterations)
+    meter.note(f"seed {args.seed}{f', {args.tag}' if args.tag else ''}: {args.iterations} iterations on {settings.n_worlds} worlds "
+               "(the first compiles the Warp kernels and captures the CUDA graph)")
+    policy, history = train(config, settings, iterations=args.iterations, seed=args.seed, device="cuda",
+                            log=print if args.verbose else (lambda line: None), on_iteration=meter)
     training_seconds = time.time() - started
     suffix = f"seed{args.seed}"
     variant = f"ppo_gpu_{args.tag}" if args.tag else "ppo_gpu"
     policy.save(repo_path("weights", f"loco_policy_{variant}_{suffix}.npz"))
     run = {"torch": torch.__version__, "device_name": device_name, "training_seconds": training_seconds, "iterations": args.iterations,
            "seed": args.seed, "tag": args.tag, "settings": asdict(settings), "samples": history[-1]["samples"]}
-    write_result(results_path("gpusim", f"{variant}_training_log_{suffix}.json"), {
+    write_result(results_path(*TRAINING, f"{variant}_training_log_{suffix}.json"), {
         "what": "PPO on the GPU environment (MuJoCo Warp), residual foot-offset policy (docs/STAGE2.md, work package 7)",
         **run, "history": history})
 
@@ -60,9 +71,10 @@ def main():
     rows = [row for row in history if row["mean_return"] is not None]
     axis.plot([row["samples"] for row in rows], [row["mean_return"] for row in rows], color=BLUE, label="training episodes (sampled actions)")
     if not args.no_eval:
+        meter.note(f"training took {training_seconds / 60:.1f} min; evaluating on the CPU environment (6 x 40 episodes)")
         evaluation = held_out_comparison(policy.to_numpy(), config)
         print_comparison(evaluation)
-        write_result(results_path("gpusim", f"{variant}_eval_{suffix}.json"), {
+        write_result(results_path(*EVALUATION, f"{variant}_eval_{suffix}.json"), {
             "what": "GPU-trained PPO policy against the scripted trot on held-out episodes (40 seeds each) of the CPU environment",
             **run, "eval_seeds": [EVAL_SEEDS.start, EVAL_SEEDS.stop], "command_range": config.command_range,
             "fast_command": FAST_COMMAND, "randomisation": vars(config.randomisation), "reward_weights": vars(config.reward),
@@ -73,7 +85,7 @@ def main():
     axis.set_ylabel("episode return", color=INK)
     axis.legend(frameon=False)
     figure.tight_layout()
-    figure.savefig(results_path("gpusim", f"{variant}_learning_{suffix}.png"), dpi=150)
+    figure.savefig(results_path(*TRAINING, f"{variant}_learning_{suffix}.png"), dpi=150)
 
 
 if __name__ == "__main__":
