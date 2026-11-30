@@ -25,6 +25,47 @@
   "torque_margin": 10.0,
   "torque_margin_threshold": 0.8
  },
+ "training": {
+  "0": {
+   "training_seconds": 2232.8346841335297,
+   "samples": 45274259,
+   "n_worlds": 4096,
+   "iterations": 500,
+   "device_name": "NVIDIA GeForce RTX 5070"
+  },
+  "1": {
+   "training_seconds": 1943.5783219337463,
+   "samples": 45273609,
+   "n_worlds": 4096,
+   "iterations": 500,
+   "device_name": "NVIDIA GeForce RTX 5070"
+  },
+  "2": {
+   "training_seconds": 1859.3586382865906,
+   "samples": 45273174,
+   "n_worlds": 4096,
+   "iterations": 500,
+   "device_name": "NVIDIA GeForce RTX 5070"
+  },
+  "3": {
+   "training_seconds": 1927.8213822841644,
+   "samples": 45273910,
+   "n_worlds": 4096,
+   "iterations": 500,
+   "device_name": "NVIDIA GeForce RTX 5070"
+  },
+  "4": {
+   "training_seconds": 1943.7640581130981,
+   "samples": 45274341,
+   "n_worlds": 4096,
+   "iterations": 500,
+   "device_name": "NVIDIA GeForce RTX 5070"
+  }
+ },
+ "training_seconds_range": [
+  1859.3586382865906,
+  2232.8346841335297
+ ],
  "results": {
   "scripted_trot_randomised": {
    "mean_return": {
@@ -586,21 +627,15 @@
   }
  },
  "provenance": {
-  "git_commit": "d61f51d2b3bebc5a63f36bbb3dec89f61be79928",
-  "git_dirty": false,
+  "git_commit": "50af33645f28937f8f4748c5760bd24323786558",
+  "git_dirty": true,
   "script": "scripts/gpusim/summarise_seeds.py",
   "argv": [
    "--tag",
-   "margin",
-   "--seeds",
-   "0",
-   "1",
-   "2",
-   "3",
-   "4"
+   "margin"
   ],
   "python": "3.12.3",
   "numpy": "2.5.4",
-  "utc": "2026-11-30T09:04:00Z"
+  "utc": "2026-11-30T09:44:00Z"
  }
 }

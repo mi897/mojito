@@ -44,8 +44,9 @@
       <ul>
         <li><b>Done:</b> a learned inverse-kinematics network for one leg that handles legs of different sizes; whole-body posture, trot and crawl; a URDF-driven robot description; a MuJoCo model, a servo and sensor model, a stand test and a replay of the gaits in physics.</li>
         <li><b>Learned in physics so far:</b> a <span data-bind="stand_test/static_check_1p5kg_light_legs/run/total_mass_kg" data-fmt="1"></span>&nbsp;kg robot with near-weightless legs stands within 0.5% of the static torque calculation; the stand and the rise fail well below the static mass bound; the trot and crawl stay upright but do not reach the commanded speed, the soft placeholder servo gain explains the crawl shortfall but only part of the trot's.</li>
-        <li><b>Next:</b> a design sweep over link lengths, body size and mass (work package 5), a mechanical-fit check (6), then locomotion learning (7).</li>
-        <li><b>Not true yet:</b> there is no robot, no real dimension, no measured servo figure, and no learned locomotion. Every result below is on placeholders.</li>
+        <li><b>Learned walking (in simulation):</b> a policy trained on thousands of simulated robots at once on the GPU follows the commanded speed about three times more closely than the scripted trot, in all five training runs and on episodes it never saw; it does not use the servos any more gently. See <a href="results.html#s2d">Results</a>.</li>
+        <li><b>Next:</b> foot contact and load sensors for the policy, and design changes that give the servos room (lighter parts, lower stance, 6&nbsp;V, a stronger servo), which are the owner's choices.</li>
+        <li><b>Not true yet:</b> there is no robot, no real dimension, no measured servo figure, and nothing learned has run on hardware. Every result below is on placeholders.</li>
       </ul>
 
       <h2 id="timeline">Timeline</h2>
@@ -98,12 +99,18 @@
             <p>A live explorer (<code>scripts/gait/live_gait.py</code>) and a gait-timing tool (<code>scripts/gait/try_gait.py</code>) came with this work package; the <a href="playground.html#phys">physics lab</a> on this site replays a grid of <span data-bind="physics_sweep_summary/n_runs" data-fmt="0"></span> recorded runs.</p>
             <p><a href="results.html#s2c">Charts →</a></p></details>
 
-          <details open id="wp5"><summary>5, 6, 7 · What is next <span class="pill todo">planned</span></summary>
+          <details id="wp5"><summary>5, 6 · Design sweep and mechanical fit <span class="pill done">done</span> (6 mostly)</summary>
             <ul>
-              <li><b>5 · Design sweep.</b> Vary link lengths, body size and mass; report which designs stand, which gaits survive, and the torque margin, with the sweep ranges and mass assumptions stated. The <a href="playground.html">kinematic lab</a> is a manual preview of this.</li>
-              <li><b>6 · Mechanical fit and structure check.</b> Servo-sized boxes in the model, a mass budget (servos, battery, electronics, frame, sensors), battery and electronics volume against the body, link stiffness and strength against the peak joint torque. Needs the owner's battery and electronics choices.</li>
-              <li><b>7 · Locomotion learning.</b> A policy acting in foot space through the IK layer, with randomised mass, friction, servo strength and latency; the current-angle input and smoothness penalties return here. Only after 1–6.</li>
+              <li><b>5 · Design sweep.</b> Link lengths, body size and mass varied; which designs stand and which gaits survive, with the torque margin. Results in <code>results/design/</code>, details in <code>docs/STAGE2.md</code>.</li>
+              <li><b>6 · Mechanical fit and structure check.</b> Mass budget, link strength, servo boxes, clearance and electronics fit are done, and the budget masses now drive the simulator. Servo horns and brackets, a designed body, wiring and plate structure are not.</li>
             </ul></details>
+
+          <details open id="wp7"><summary>7 · Locomotion learning <span class="pill wip">in progress</span></summary>
+            <p>A policy adds foot offsets to the scripted trot; its inputs are only what the robot could sense (joint sensors, IMU, command, last action). Mass, foot friction, servo strength, latency and the commanded speed are drawn anew for each episode. A first version trained by evolution strategies on the CPU tracked a little better than the scripted trot. The environment was then ported to the GPU (MuJoCo Warp, each part tested against the CPU simulation), which runs <span data-bind="ppo_gpu_margin_seeds_summary/training/0/n_worlds" data-fmt="0"></span> robots at once, and the policy was retrained there with PPO.</p>
+            <p><b>Finding: learning beats the scripted trot at following the command.</b> Five training runs, each judged on 40 episodes of the CPU simulation it never trained on: tracking error <b data-bind="ppo_gpu_margin_seeds_summary/results/policy_randomised/mean_tracking_error_m_s/mean" data-fmt="4" data-unit=" m/s"></b> on average, against <span data-bind="ppo_gpu_margin_seeds_summary/results/scripted_trot_randomised/mean_tracking_error_m_s/mean" data-fmt="4" data-unit=" m/s"></span> for the scripted trot, and no falls.</p>
+            <p><b>Finding: it does not make room in the servos.</b> The scripted trot is already above 0.8 of stall torque in <span data-bind="ppo_gpu_margin_seeds_summary/results/scripted_trot_randomised/share_of_steps_above_margin/mean" data-scale="100" data-fmt="1" data-unit="%"></span> of steps; the policies are at <span data-bind="ppo_gpu_margin_seeds_summary/results/policy_randomised/share_of_steps_above_margin/mean" data-scale="100" data-fmt="1" data-unit="%"></span> on average, even with a reward penalty for it. The placeholder robot is heavy for these servos, and that needs a design change, not a reward term.</p>
+            <p><b>Next:</b> foot contact and load sensors as policy inputs; the learned IK network in the loop; turning and rough ground.</p>
+            <p><a href="results.html#s2d">Charts →</a></p></details>
           <p class="small muted">Masses and inertias are guesses until a real design exists, so a torque margin from the sweep will compare designs rather than predict a built robot. Foot friction needs a measured coefficient before slip results mean anything.</p>
         </div>
 

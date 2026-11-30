@@ -34,7 +34,7 @@
     Under each chart: what was measured, and what it does not show.</p>
   <div class="notice"><b>Read this before trusting any number.</b> Stages 0 and 1 are pure geometry: nothing here says the robot balances, that its servos are strong enough, or that its feet grip.
     The physics results (Stage 2) are MuJoCo with placeholder dimensions, masses, gains and friction, and unverified servo figures; most are one run per case.</div>
-  <nav class="small" aria-label="Sections"><a href="#s0">Stage 0: one leg</a> · <a href="#s1">Stage 1: whole body</a> · <a href="#s2a">Stage 2: how heavy</a> · <a href="#s2b">Stage 2: standing</a> · <a href="#s2c">Stage 2: walking in physics</a> · <a href="#plots">Original plots</a></nav>
+  <nav class="small" aria-label="Sections"><a href="#s0">Stage 0: one leg</a> · <a href="#s1">Stage 1: whole body</a> · <a href="#s2a">Stage 2: how heavy</a> · <a href="#s2b">Stage 2: standing</a> · <a href="#s2c">Stage 2: walking in physics</a> · <a href="#s2d">Stage 2: learning to walk</a> · <a href="#plots">Original plots</a></nav>
 
   <h2 id="s0">Stage 0: one leg, learned inverse kinematics</h2>
   <p>One network (3 hidden layers of 128, about 34,000 weights) maps a foot target and the leg's three link lengths to joint angles. Tested on <span data-bind="metrics.test_targets" data-fmt="0"></span> foot targets and leg sizes it never saw. The leg reaches <span data-bind="metrics.reach_mm" data-fmt="0"></span> mm.</p>
@@ -150,6 +150,20 @@
   <div id="comb-tables"></div>
   <figure class="card"><img src="media/trot_1p7_combined.png" alt="Speed ratio and tilt for each setting, speed and mass" loading="lazy" style="width:100%"><figcaption>(<code>results/gait/sweeps/combined/trot_1p7_combined.png</code>): mean &plusmn; 1 sd, 10 runs per bar.</figcaption></figure>
   <div class="callout limit"><b>What this does not show.</b> Other duties and periods; commanded speeds above 0.2&nbsp;m/s; turning, friction and terrain; whether the kd cliff moves with mass (kd was swept only at the middle mass); why the single-group gains overlap or why the 22&nbsp;mm swing fails at the heavy mass. At the heaviest mass the servos are at their stall limit in every run and the results are noisy as well as different. The spread is from the mass and latency draws only. Placeholder dimensions, masses, servo figures and friction.</div>
+
+  <h2 id="s2d">Stage 2: learning to walk (work package 7)</h2>
+  <p>A small policy (two hidden layers of 64) adds foot offsets to the scripted trot; the feet then go through the closed-form IK and the servo model, as above. It sees only what the robot could sense (joint-angle sensors, IMU, the command and its last action), never the true body velocity. Each episode draws a new mass, foot friction, servo strength, latency and commanded speed (0.05 to 0.25&nbsp;m/s). It is trained with PPO on <span data-bind="ppo_gpu_margin_seeds_summary/training/0/n_worlds" data-fmt="0"></span> copies of the robot simulated at once on the GPU (MuJoCo Warp, each part tested against the CPU simulation), <span data-bind="ppo_gpu_margin_seeds_summary/training/0/samples" data-scale="1e-6" data-fmt="1" data-unit=" million"></span> steps per run, <span data-bind="ppo_gpu_margin_seeds_summary/training_seconds_range/0" data-scale="0.016666667" data-fmt="1"></span> to <span data-bind="ppo_gpu_margin_seeds_summary/training_seconds_range/1" data-scale="0.016666667" data-fmt="1"></span> min each, five seeds. The reward has a penalty on steps where any servo goes above 0.8 of its stall torque. Every policy is then judged on the ordinary CPU simulation, on 40 episodes it never trained on, against the scripted trot.</p>
+  <div class="grid g2">
+    <div class="card chart-card"><h4>How closely it follows the commanded speed</h4><p class="sub">mean planar speed error, m/s, randomised robot, 40 held-out episodes each (lower is better)</p><div id="c-ppo-track"></div></div>
+    <div class="card chart-card"><h4>How hard it works the servos</h4><p class="sub">share of control steps where some servo goes above 0.8 of stall, same episodes (lower is better)</p><div id="c-ppo-torque"></div></div>
+  </div>
+  <p class="read" id="ppo-read"></p>
+  <div class="card"><table id="t-ppo"></table></div>
+  <figure class="card"><img src="media/ppo_gpu_margin_learning_seed0.png" alt="Training return against environment steps for seed 0" loading="lazy" style="width:100%;max-width:640px;display:block;margin:0 auto"><figcaption>Training return of seed 0 (<code>results/gpusim/ppo/training/ppo_gpu_margin_learning_seed0.png</code>). Training episodes use noisy exploratory actions, so the curve sits below what the finished policy scores; the dashed line is the scripted trot on the held-out episodes.</figcaption></figure>
+  <h4>Why the GPU: physics steps per second</h4>
+  <p class="small muted">The robot standing under the servo's PD torque, no gait or policy; median of three timings on one desktop GPU that was also driving the display. MJX was installed by hand for this comparison only.</p>
+  <div class="card"><table id="t-gpu"></table></div>
+  <div class="callout limit"><b>What this does not show.</b> Anything about the real robot: every dimension, mass, servo figure and friction value is a placeholder, and the policy has never run on hardware. Only straight-line walking was tested; no turning, slopes or rough ground. Every episode, scripted or learned, still reaches the servo's stall torque at least once: the placeholder robot is heavy for its servos, and the penalty did not make the policies gentler than the scripted trot. Only one run was made without the penalty, so whether the penalty changes torque use at all is not settled. Five seeds give a rough spread, not a confidence interval.</div>
 
   <h2 id="plots">Original plots</h2>
   <div class="gallery" id="plots-g"></div>
@@ -344,6 +358,30 @@
         + cfgs.map(c => `<tr><td>${c}</td>` + speedsCB.map(sp => { const x = cbCell(c, m, sp); return `<td class="num">${f(x.ratio_mean, 3)} ± ${f(x.ratio_sd, 3)} (${Math.min(x.in_limits, x.forward)})</td>`; }).join('') + '</tr>').join(''); });
       const m1 = masses[1], b = sp => pd(m1, sp).best_minus_baseline[0];
       $('comb-read').textContent = `At about ${f(mkg(m1), 1)} kg the best settings together made ${f(cbCell('best', m1, 0.15).ratio_mean, 3)} of the commanded speed at 0.15 m/s against ${f(cbCell('baseline', m1, 0.15).ratio_mean, 3)} for the baseline (paired difference ${f(b(0.15), 3)}), and tilted ${f(cbCell('best', m1, 0.15).tilt_mean_deg, 1)}° against ${f(cbCell('baseline', m1, 0.15).tilt_mean_deg, 1)}°. The gain falls with speed (${f(b(0.05), 3)} at 0.05 m/s, ${f(b(0.2), 3)} at 0.2 m/s). The combined gain is smaller than the sum of the single-group gains in every cell at the two lighter masses. At the heaviest mass the servos are at their stall limit and there is no clear gain.`;
+    }
+    const PPO = R.ppo_gpu_margin_seeds_summary;
+    if (PPO) {
+      const rows = PPO.results, seeds = PPO.seeds, labels = ['scripted trot'].concat(seeds.map(k => `seed ${k}`));
+      const perSeed = (row, key) => [rows['scripted_trot_' + row][key].mean].concat(rows['policy_' + row][key].per_seed);
+      Charts.bars($('c-ppo-track'), { categories: labels, y: { label: 'm/s', fmt: v => f(v, 3) },
+        series: [{ name: 'tracking error', color: B, values: perSeed('randomised', 'mean_tracking_error_m_s') }] });
+      Charts.bars($('c-ppo-torque'), { categories: labels, y: { label: '% of steps', fmt: v => f(v, 1) },
+        series: [{ name: 'steps above 0.8 of stall', color: O, values: perSeed('randomised', 'share_of_steps_above_margin').map(v => 100 * v) }] });
+      const pr = rows.policy_randomised, sr = rows.scripted_trot_randomised, pf = rows.policy_fast_command, sf = rows.scripted_trot_fast_command;
+      const ratio = (s, p) => [s.mean_tracking_error_m_s.mean / p.mean_tracking_error_m_s.max, s.mean_tracking_error_m_s.mean / p.mean_tracking_error_m_s.min];
+      const rr = ratio(sr, pr), rf = ratio(sf, pf);
+      $('ppo-read').innerHTML = `<b>Tracking:</b> every seed follows the commanded speed ${f(rr[0], 2)} to ${f(rr[1], 2)} times more closely than the scripted trot on the randomised robot, and ${f(rf[0], 2)} to ${f(rf[1], 2)} times at 0.30&nbsp;m/s, faster than anything it trained on. No seed fell in any condition. <b>Torque:</b> the policies are above 0.8 of stall in ${f(100 * pr.share_of_steps_above_margin.min, 1)} to ${f(100 * pr.share_of_steps_above_margin.max, 1)}% of steps against the scripted trot's ${f(100 * sr.share_of_steps_above_margin.mean, 1)}%, so they buy their tracking with at least as much servo effort.`;
+      const cond = [['randomised', 'randomised robot, 0.05 to 0.25 m/s'], ['nominal', 'nominal robot'], ['fast_command', '0.30 m/s (above training range)']];
+      const pm = (v, d, k = 1) => `${f(k * v.mean, d)} ± ${f(k * v.std, d)}`;
+      $('t-ppo').innerHTML = '<tr><th>condition</th><th class="num">tracking error m/s, scripted</th><th class="num">policy (5 seeds, mean ± sd)</th><th class="num">steps above 0.8 of stall, scripted</th><th class="num">policy</th><th class="num">falls, worst seed</th></tr>'
+        + cond.map(([k, l]) => { const sc = rows['scripted_trot_' + k], po = rows['policy_' + k];
+          return `<tr><td>${l}</td><td class="num">${f(sc.mean_tracking_error_m_s.mean, 4)}</td><td class="num" style="white-space:nowrap">${pm(po.mean_tracking_error_m_s, 4)}</td><td class="num">${f(100 * sc.share_of_steps_above_margin.mean, 1)}%</td><td class="num" style="white-space:nowrap">${pm(po.share_of_steps_above_margin, 1, 100)}%</td><td class="num">${f(Math.max(sc.fell_fraction.max, po.fell_fraction.max) * 40, 0)} of 40</td></tr>`; }).join('');
+    }
+    const GPU = R.gpu_backend_benchmark;
+    if (GPU) {
+      const names = { cpu: 'MuJoCo on one CPU core', mjwarp: 'MuJoCo Warp (used)', mjx_jax: 'MJX (JAX)', mjx_warp: 'MJX with its Warp backend' };
+      $('t-gpu').innerHTML = '<tr><th>backend</th><th class="num">worlds at once</th><th class="num">physics steps per second</th></tr>'
+        + GPU.runs.map(r => `<tr><td>${names[r.backend] || r.backend}</td><td class="num">${r.nworld.toLocaleString('en')}</td><td class="num">${Math.round(r.physics_steps_per_s).toLocaleString('en')}</td></tr>`).join('');
     }
     const gal = [['learning/error_distribution.png', 'Error distribution'], ['learning/error_vs_length.png', 'Error against leg size'], ['learning/error_map.png', 'Error across the workspace'], ['learning/training_curve.png', 'Training curve'], ['stand/sit_to_stand.png', 'Sit to stand: height and torque']];
     $('plots-g').innerHTML = gal.map(([s, c]) => `<figure class="card"><img src="media/${s.split('/').pop()}" alt="${c}" loading="lazy" style="width:100%"><figcaption>${c} (original matplotlib plot, <code>results/${s}</code>)</figcaption></figure>`).join('');

@@ -904,7 +904,7 @@ Each is one branch-sized step. Tick them off here as they land.
    Randomise mass, friction, servo strength and latency. Reintroduce the
    current-angle input and smoothness penalties. Only after 1–6.
    *First slice, branch `stage-2-locomotion-learning` (package stays open):* `mojito/locomotion/` (environment, NumPy MLP policy,
-   evolution-strategies trainer), `scripts/locomotion/train_policy.py`, `results/locomotion/` (`loco_eval.json`, `training_log.json`,
+   evolution-strategies trainer), `scripts/locomotion/train_policy.py`, `results/locomotion/` (`loco_eval.json`, `loco_training_log.json`,
    `loco_learning.png`), `weights/loco_policy.npz`. The policy adds a foot offset (up to 20 mm) to the scripted trot through the
    closed-form IK (a zero action is the scripted trot); 47 observations from the sensor models only (no ground truth), 50 Hz control;
    mass 0.8-1.2x, floor friction 0.6-1.2, servo torque 0.8-1.0x and latency 10-40 ms randomised per episode; 150 ES iterations, 16

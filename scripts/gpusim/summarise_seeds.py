@@ -1,7 +1,8 @@
 """Spread over training seeds of the GPU PPO held-out comparison (rollout.held_out_comparison, 40 episodes per row per seed).
 
 Reads, per seed, results/gpusim/ppo/evaluation/ppo_gpu<_tag>_reeval_seed<N>.json when there is one (a policy re-evaluated after the
-evaluation gained measures), else ppo_gpu<_tag>_eval_seed<N>.json, and writes ppo_gpu<_tag>_seeds_summary.json: per row
+evaluation gained measures), else ppo_gpu<_tag>_eval_seed<N>.json, and the training time and sample count from
+results/gpusim/ppo/training/ppo_gpu<_tag>_training_log_seed<N>.json, and writes ppo_gpu<_tag>_seeds_summary.json: per row
 and measure, the value of each seed and their mean, sample standard deviation, minimum and maximum. The scripted-trot rows
 do not depend on the policy, so their spread is zero; they are kept as the reference. Five seeds give a rough spread only.
 
@@ -15,7 +16,7 @@ import numpy as np
 
 from mojito.results import relative_to_root, results_path, write_result
 
-FOLDER = ("gpusim", "ppo", "evaluation")
+FOLDER, TRAINING = ("gpusim", "ppo", "evaluation"), ("gpusim", "ppo", "training")
 MEASURES = ("mean_return", "fell_fraction", "mean_tracking_error_m_s", "mean_peak_torque_fraction",
             "mean_step_peak_torque_fraction", "share_of_steps_above_margin", "mean_action_change")
 
@@ -42,6 +43,12 @@ def main():
     reward_weights = {json.dumps(evaluation["reward_weights"], sort_keys=True) for evaluation in evaluations.values()}
     if len(reward_weights) != 1:
         raise SystemExit("the seeds were evaluated with different reward weights")
+    training = {}
+    for seed in args.seeds:
+        with open(results_path(*TRAINING, f"{variant}_training_log_seed{seed}.json"), encoding="utf-8") as handle:
+            log = json.load(handle)
+        training[str(seed)] = {"training_seconds": log["training_seconds"], "samples": log["samples"], "n_worlds": log["settings"]["n_worlds"],
+                               "iterations": log["iterations"], "device_name": log["device_name"]}
     rows = {}
     for row in evaluations[args.seeds[0]]["results"]:
         rows[row] = {}
@@ -55,7 +62,9 @@ def main():
     write_result(results_path(*FOLDER, f"{variant}_seeds_summary.json"), {
         "what": "GPU PPO against the scripted trot on held-out CPU-environment episodes, spread over training seeds",
         "seeds": args.seeds, "files": {str(seed): relative_to_root(path) for seed, path in files.items()},
-        "reward_weights": evaluations[args.seeds[0]]["reward_weights"], "results": rows})
+        "reward_weights": evaluations[args.seeds[0]]["reward_weights"], "training": training,
+        "training_seconds_range": [min(t["training_seconds"] for t in training.values()), max(t["training_seconds"] for t in training.values())],
+        "results": rows})
 
 
 if __name__ == "__main__":

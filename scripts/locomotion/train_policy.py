@@ -1,6 +1,6 @@
 """Work package 7: train the residual foot-offset policy with evolution strategies, then compare it with the scripted trot.
 
-Writes weights/loco_policy.npz, results/locomotion/training_log.json, results/locomotion/loco_eval.json and
+Writes weights/loco_policy.npz, results/locomotion/loco_training_log.json, results/locomotion/loco_eval.json and
 results/locomotion/loco_learning.png. Needs mujoco. Placeholder robot, servo model and friction throughout.
 
     uv run --extra sim python scripts/locomotion/train_policy.py [--iterations 150] [--workers 4]
@@ -41,7 +41,7 @@ def main():
     for name, row in evaluation.items():
         print(f"{name:30s} return {row['mean_return']:7.1f}  fell {row['fell_fraction']:.2f}  "
               f"tracking error {row['mean_tracking_error_m_s']:.3f} m/s  peak torque {row['mean_peak_torque_fraction']:.2f}")
-    write_result(results_path("locomotion", "training_log.json"), {
+    write_result(results_path("locomotion", "loco_training_log.json"), {
         "what": "Evolution-strategies training of a residual foot-offset policy (docs/STAGE2.md, work package 7)",
         "iterations": args.iterations, "pairs": args.pairs, "history": history})
     write_result(results_path("locomotion", "loco_eval.json"), {
