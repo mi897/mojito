@@ -1,6 +1,6 @@
 {
  "what": "A saved policy against the scripted trot on held-out episodes (40 seeds each) of the current CPU environment",
- "weights": "weights/loco_policy_ppo_gpu_seed0.npz",
+ "weights": "weights/locomotion_policy_ppo_gpu_seed0.npz",
  "eval_seeds": [
   10000,
   10040
@@ -116,17 +116,17 @@
   }
  },
  "provenance": {
-  "git_commit": "94c8433a31f368f39fa6be4f5751406e103dc980",
-  "git_dirty": true,
+  "git_commit": "68dc67ff7f1b1503b94d4941ce15d86ae9071362",
+  "git_dirty": false,
   "script": "scripts/gpusim/evaluate_policy.py",
   "argv": [
-   "weights/loco_policy_ppo_gpu_seed0.npz",
+   "weights/locomotion_policy_ppo_gpu_seed0.npz",
    "--out",
    "ppo_gpu_reeval_seed0.json"
   ],
   "python": "3.12.3",
   "numpy": "2.5.4",
-  "utc": "2026-11-29T17:26:09Z",
+  "utc": "2026-11-30T10:40:29Z",
   "mujoco": "3.16.0"
  }
 }
