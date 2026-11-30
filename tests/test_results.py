@@ -181,3 +181,29 @@ class TestScriptsUseTheHelpers(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLineLook(unittest.TestCase):
+    """mojito.palette.line_look: every line of a plot reads apart in black and white (CLAUDE.md)."""
+
+    def test_twenty_lines_all_look_different(self):
+        from mojito.palette import line_look
+        looks = {(line_look(i)["marker"], line_look(i)["linestyle"]) for i in range(20)}
+        self.assertEqual(len(looks), 20)
+
+    def test_dense_lines_carry_about_eight_staggered_markers(self):
+        from mojito.palette import line_look
+        starts = []
+        for index in range(3):
+            start, every = line_look(index, points=400, count=3)["markevery"]
+            self.assertEqual(len(range(start, 400, every)), 8)
+            starts.append(start)
+        self.assertEqual(len(set(starts)), 3)
+        self.assertNotIn("markevery", line_look(0, points=11))
+
+    def test_site_uses_the_same_marker_set(self):
+        from mojito.palette import MARKERS
+        with open(os.path.join(HERE_ROOT, "site", "assets", "charts.js"), encoding="utf-8") as source:
+            site = re.search(r"const MARKERS = \[([^\]]*)\]", source.read()).group(1)
+        names = {"o": "circle", "^": "triangle", "s": "square", "D": "diamond", "v": "triangle-down"}
+        self.assertEqual([names[m] for m in MARKERS], re.findall(r"'([\w-]+)'", site))

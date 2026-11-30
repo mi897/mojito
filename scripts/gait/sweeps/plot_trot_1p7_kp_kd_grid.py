@@ -18,7 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from mojito.palette import INK  # noqa: E402
+from mojito.palette import INK, line_look  # noqa: E402
 from mojito.results import results_path, write_result  # noqa: E402
 
 
@@ -64,11 +64,11 @@ def main():
     # lines: speed ratio against kd, one line per kp, and the tilt
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.2))
     colours = plt.cm.viridis(np.linspace(0, 0.92, len(kps)))
-    for kp, col in zip(kps, colours):
+    for index, (kp, col) in enumerate(zip(kps, colours)):
         row = [cells[(kp, kd)] for kd in kds]
-        axes[0].errorbar(kds, [c["ratio_mean"] for c in row], yerr=[c["ratio_sd"] for c in row], color=col, lw=1.4, marker="o", ms=3, capsize=2, label=f"kp {kp:g}")
+        axes[0].errorbar(kds, [c["ratio_mean"] for c in row], yerr=[c["ratio_sd"] for c in row], color=col, lw=1.4, ms=4, capsize=2, label=f"kp {kp:g}", **line_look(index))
         pts = [(c["kd"], c["tilt_mean_deg"]) for c in row if c["tilt_mean_deg"] is not None]
-        axes[1].plot([p[0] for p in pts], [p[1] for p in pts], color=col, lw=1.4, marker="o", ms=3)
+        axes[1].plot([p[0] for p in pts], [p[1] for p in pts], color=col, lw=1.4, ms=4, **line_look(index))
     axes[0].set_ylabel("speed ratio, measured / commanded (mean ± 1 sd, 10 runs)", color=INK, fontsize=9)
     axes[1].set_ylabel("largest body tilt [deg] (mean of upright runs)", color=INK, fontsize=9)
     for ax in axes:
