@@ -1,6 +1,6 @@
 """Work package 7: train the residual foot-offset policy with evolution strategies, then compare it with the scripted trot.
 
-Writes weights/loco_policy.npz, results/locomotion/training_log.json, results/locomotion/loco_eval.json and
+Writes weights/loco_policy.npz, results/locomotion/loco_training_log.json, results/locomotion/loco_eval.json and
 results/locomotion/loco_learning.png. Needs mujoco. Placeholder robot, servo model and friction throughout.
 
     uv run --extra sim python scripts/locomotion/train_policy.py [--iterations 150] [--workers 4]
@@ -11,25 +11,14 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 from mojito.locomotion.env import EnvConfig, LocomotionEnv, Randomisation
-from mojito.locomotion.rollout import rollout
+from mojito.locomotion.rollout import EVAL_SEEDS, summarise
 from mojito.locomotion.train import train
 from mojito.palette import BLUE, GREY, INK, ORANGE
 from mojito.results import repo_path, results_path, write_result
 
-EVAL_SEEDS = range(10_000, 10_040)  # never used in training (which draws seeds below 2**30 from a different stream)
 FAST_COMMAND = (0.30, 0.0, 0.0)     # faster than the training range (0.05 to 0.25 m/s): the scripted trot fails here
-
-
-def summarise(env, policy, **kwargs):
-    runs = [rollout(env, policy, seed, **kwargs) for seed in EVAL_SEEDS]
-    return {"episodes": len(runs), "mean_return": float(np.mean([r["return"] for r in runs])),
-            "fell_fraction": float(np.mean([r["fell"] for r in runs])),
-            "mean_tracking_error_m_s": float(np.mean([r["tracking_error_m_s"] for r in runs])),
-            "mean_peak_torque_fraction": float(np.mean([r["peak_torque_fraction"] for r in runs])),
-            "mean_action_change": float(np.mean([r["action_change"] for r in runs]))}
 
 
 def main():
@@ -52,7 +41,7 @@ def main():
     for name, row in evaluation.items():
         print(f"{name:30s} return {row['mean_return']:7.1f}  fell {row['fell_fraction']:.2f}  "
               f"tracking error {row['mean_tracking_error_m_s']:.3f} m/s  peak torque {row['mean_peak_torque_fraction']:.2f}")
-    write_result(results_path("locomotion", "training_log.json"), {
+    write_result(results_path("locomotion", "loco_training_log.json"), {
         "what": "Evolution-strategies training of a residual foot-offset policy (docs/STAGE2.md, work package 7)",
         "iterations": args.iterations, "pairs": args.pairs, "history": history})
     write_result(results_path("locomotion", "loco_eval.json"), {

@@ -38,7 +38,7 @@ the closed-form IK in JavaScript (`site/assets/mojito.js`), checked against the 
 | 0 | One network learns inverse kinematics for a leg, with link lengths as inputs | Done |
 | 1 | Whole body: posture control, trot and crawl, NumPy or PyTorch | Done |
 | – | Robots defined in URDF; the network is generated from it | Done |
-| 2 | Physics simulation (MuJoCo) and learned locomotion | In progress: MuJoCo model, servo/sensor model, stand tests and gait replay in physics done (work packages 0–5 of 8, including the design sweep: `results/design/`); mechanical fit next |
+| 2 | Physics simulation (MuJoCo) and learned locomotion | In progress: MuJoCo model, servo/sensor model, stand tests, gait replay and the design sweep done (work packages 0–5 of 8); mechanical fit mostly done; learned locomotion (7) in progress: a policy trained on GPU physics tracks the commanded speed about three times more closely than the scripted trot in simulation, five seeds (`docs/PHYSICS.md`) |
 | 3 | The real robot: measurement, calibration, per-leg correction | Planned |
 | 4 | The loop: real experience updates the simulator, retrain, redeploy | Planned |
 

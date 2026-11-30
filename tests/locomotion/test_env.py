@@ -53,6 +53,27 @@ class TestEnv(unittest.TestCase):
         self.assertNotEqual(first, env.domain)
         self.assertAlmostEqual(env.physics.total_mass, loco.SIM_QUADRUPED.total_mass * env.domain["mass_scale"], places=6)
 
+    def test_torque_margin_term(self):
+        """-w max(0, peak - threshold)^2, with peak over every physics step of the period, at least the last step's."""
+        env = loco.LocomotionEnv(loco.EnvConfig(episode_time=0.2, randomisation=loco.Randomisation.none(),
+                                                reward=loco.RewardWeights(torque_margin=10.0, torque_margin_threshold=0.1)))
+        env.reset(0, command=[0.2, 0.0, 0.0], randomise=False)
+        for _ in range(5):
+            _, _, _, info = env.step(np.ones(loco.N_ACTIONS))
+            peak = info["peak_torque_fraction"]
+            self.assertGreaterEqual(peak, np.abs(env.last_torques).max() / env.servo.params.stall_torque - 1e-12)
+            self.assertAlmostEqual(info["terms"]["torque_margin"], -10.0 * max(0.0, peak - 0.1) ** 2)
+        self.assertLess(info["terms"]["torque_margin"], 0.0)  # a 0.1 threshold is crossed by a full-scale action
+
+    def test_friction_draw_reaches_the_foot_contacts(self):
+        """A draw below the pads' own 1.0 must still set the contact friction (MuJoCo takes the larger of the two geoms)."""
+        env = loco.LocomotionEnv(loco.EnvConfig(episode_time=0.2, randomisation=loco.Randomisation(friction=(0.7, 0.7))))
+        env.reset(0)
+        data = env.physics.data
+        self.assertGreater(data.ncon, 0)
+        for contact_index in range(data.ncon):
+            self.assertAlmostEqual(data.contact[contact_index].friction[0], 0.7)
+
 
 if __name__ == "__main__":
     unittest.main()

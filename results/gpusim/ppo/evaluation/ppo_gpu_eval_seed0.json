@@ -1,0 +1,145 @@
+{
+ "what": "GPU-trained PPO policy against the scripted trot on held-out episodes (40 seeds each) of the CPU environment",
+ "torch": "2.11.0+cu128",
+ "device_name": "NVIDIA GeForce RTX 5070",
+ "training_seconds": 2540.6454622745514,
+ "iterations": 500,
+ "seed": 0,
+ "settings": {
+  "n_worlds": 4096,
+  "steps_per_world": 24,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "epochs": 5,
+  "n_minibatches": 4,
+  "learning_rate": 0.0003,
+  "value_weight": 0.5,
+  "entropy_weight": 0.0,
+  "max_gradient_norm": 0.5,
+  "initial_log_std": -1.0,
+  "hidden": [
+   64,
+   64
+  ]
+ },
+ "samples": 45274259,
+ "eval_seeds": [
+  10000,
+  10040
+ ],
+ "command_range": [
+  [
+   0.05,
+   0.25
+  ],
+  [
+   -0.03,
+   0.03
+  ],
+  [
+   -0.3,
+   0.3
+  ]
+ ],
+ "fast_command": [
+  0.3,
+  0.0,
+  0.0
+ ],
+ "randomisation": {
+  "mass_scale": [
+   0.8,
+   1.2
+  ],
+  "friction": [
+   0.6,
+   1.2
+  ],
+  "torque_scale": [
+   0.8,
+   1.0
+  ],
+  "latency": [
+   0.01,
+   0.04
+  ]
+ },
+ "reward_weights": {
+  "tracking_width": 0.1,
+  "tracking": 1.0,
+  "yaw_tracking": 0.5,
+  "upright": 2.0,
+  "torque": 0.02,
+  "smooth": 0.05,
+  "alive": 0.2
+ },
+ "results": {
+  "scripted_trot_randomised": {
+   "episodes": 40,
+   "mean_return": 306.23032361648274,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08055736580823557,
+   "mean_peak_torque_fraction": 0.8624497847970674,
+   "mean_action_change": 0.0
+  },
+  "policy_randomised": {
+   "episodes": 40,
+   "mean_return": 426.4420834555152,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.028246384303750517,
+   "mean_peak_torque_fraction": 0.9825401131151811,
+   "mean_action_change": 0.050891845888749045
+  },
+  "scripted_trot_nominal": {
+   "episodes": 40,
+   "mean_return": 310.13617529761206,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08182506384345405,
+   "mean_peak_torque_fraction": 0.7304570464968867,
+   "mean_action_change": 0.0
+  },
+  "policy_nominal": {
+   "episodes": 40,
+   "mean_return": 425.0434400488176,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.0281733717452951,
+   "mean_peak_torque_fraction": 0.9322472976190397,
+   "mean_action_change": 0.048795438292732154
+  },
+  "scripted_trot_fast_command": {
+   "episodes": 40,
+   "mean_return": 223.62908306386134,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.13624150968106058,
+   "mean_peak_torque_fraction": 0.9892724473222663,
+   "mean_action_change": 0.0
+  },
+  "policy_fast_command": {
+   "episodes": 40,
+   "mean_return": 375.2073646440814,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.04427118020087447,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_action_change": 0.06949622848414297
+  }
+ },
+ "provenance": {
+  "git_commit": "5eadf319cc46d6ef263303502e05bdc619002015",
+  "git_dirty": true,
+  "script": "scripts/gpusim/train_ppo_gpu.py",
+  "argv": [
+   "--iterations",
+   "500",
+   "--seed",
+   "0"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-11-29T16:36:21Z",
+  "mujoco": "3.16.0",
+  "torch": "2.11.0+cu128",
+  "warp": "1.18.0",
+  "mujoco_warp": "3.16.0"
+ }
+}
