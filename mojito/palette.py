@@ -10,6 +10,12 @@ PURPLE = "#8a5cc2"
 INK = "#333333"   # text, axis labels and reference lines in the physics plots
 GREY = "#9a9a9a"  # secondary reference marks
 
+# Line plots must read in black and white: each line gets its own marker and, where it helps, a dashed or dotted line
+# (CLAUDE.md), and the legend shows both. In order of use, the same set as site/assets/charts.js (circle, triangle,
+# square, diamond, downward triangle; solid, dashed, dotted, dash-dot). Matplotlib marker and linestyle codes.
+MARKERS = ("o", "^", "s", "D", "v")
+LINE_STYLES = ("-", "--", ":", "-.")
+
 # The panel style of the learning and body plots (scripts/learning/evaluate.py, scripts/body/make_body_demos.py, make_demo.py).
 TITLE_INK = "#0b0b0b"
 LABEL_INK = "#52514e"

@@ -52,7 +52,7 @@ on the CPU environment's 40 held-out episodes. Writes `weights/locomotion_policy
 `results/gpusim/ppo/training/ppo_gpu_training_log_seed<seed>.json` and `ppo_gpu_learning_seed<seed>.png`,
 `results/gpusim/ppo/evaluation/ppo_gpu_eval_seed<seed>.json`. It shows one progress line (iteration, samples, return, time left;
 `--verbose` prints every iteration too); `--tag` names a variant. `scripts/gpusim/summarise_seeds.py --tag margin --seeds 0 1 2 3 4`
-writes the mean and spread over seeds; `scripts/gpusim/evaluate_policy.py` re-evaluates saved weights on the current environment. The first run compiles Warp's
+writes the mean and spread over seeds; `scripts/gpusim/evaluate_policy.py` re-evaluates saved weights on the current environment. `scripts/gpusim/commanded_speed_sweep.py <weights>` runs the scripted trot and those weights at 11 commanded speeds (0.05 to 0.30 m/s, 40 held-out episodes each, about 3.5 min on 8 cores) and writes commanded against achieved speed to `results/gpusim/ppo/evaluation/commanded_speed_sweep.json`. The first run compiles Warp's
 kernels (about a minute, then cached in `~/.cache/warp`). `scripts/gpusim/benchmark_backends.py` times CPU MuJoCo, MuJoCo Warp
 and, if installed by hand, MJX. The tests in `tests/gpusim/` run without a GPU on Warp's CPU device.
 

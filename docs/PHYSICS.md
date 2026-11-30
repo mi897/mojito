@@ -64,6 +64,13 @@ the reward term did not change that. Not shown: anything on hardware, turning, s
 changes torque use at all (one run without it, at 60.8%, sits inside the five seeds' range). Placeholder everything. Details
 in `docs/STAGE2.md`, "GPU physics".
 
+Commanded against achieved forward speed, the scripted trot and the last-trained policy (margin seed 4, the worst of the five
+on tracking error) on the same 40 held-out randomised episodes at each of 11 commanded speeds from 0.05 to 0.30 m/s
+(`scripts/gpusim/commanded_speed_sweep.py`, `results/gpusim/ppo/evaluation/commanded_speed_sweep.json`; achieved = mean forward
+body velocity over the episode, start-up from standing included): the scripted trot makes 0.658 to 0.767 of the command
+(0.111 m/s at 0.15), the policy 0.936 to 1.009 (0.1497 m/s at 0.15). The policy's ratio falls with speed from 0.175 m/s
+(0.985) to 0.936 at 0.30, beyond its training range. No falls. One seed only; the other four were not swept.
+
 ## Running the live gait explorer on your machine
 
 The physics runs in Python on your computer; the browser only draws and sends slider changes. Nothing leaves your machine (the

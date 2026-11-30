@@ -19,15 +19,39 @@
   }
   const fmtNum = v => (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0) ? v.toExponential(0).replace('e+', 'e') : String(+v.toPrecision(4)));
 
+  /* Line charts must read in black and white (CLAUDE.md): each series gets its own marker shape and, where it helps, a dashed
+     or dotted line, and the legend shows both. MARKERS and the line styles are the same set as mojito/palette.py. */
+  const MARKERS = ['circle', 'triangle', 'square', 'diamond', 'triangle-down'];
+  const DASHES = { dashed: '6 4', dotted: '1.5 4' };
+  const dashOf = s => s.dashed === true ? DASHES.dashed : DASHES[s.dashed] || '';
+  /* SVG path of a marker centred on (x, y); r is the circle radius, the other shapes have about the same area. */
+  function markerPath(shape, x, y, r) {
+    const t = r * 1.35, q = r * 0.89, k = r * 1.25;
+    switch (shape) {
+      case 'triangle': return `M${x} ${y - t}L${x + t * 0.866} ${y + t / 2}L${x - t * 0.866} ${y + t / 2}Z`;
+      case 'triangle-down': return `M${x} ${y + t}L${x + t * 0.866} ${y - t / 2}L${x - t * 0.866} ${y - t / 2}Z`;
+      case 'square': return `M${x - q} ${y - q}H${x + q}V${y + q}H${x - q}Z`;
+      case 'diamond': return `M${x} ${y - k}L${x + k} ${y}L${x} ${y + k}L${x - k} ${y}Z`;
+      default: return `M${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}Z`;
+    }
+  }
+  const shapeOf = s => s.markers === true ? 'circle' : s.markers;
+  /* A line chart's legend key drawn as the series is: a short line (dashed or dotted if the series is) and its marker. */
+  function legendSwatch(s) {
+    const st = `stroke:${s.color};stroke-width:1.8`, dash = dashOf(s);
+    const mark = s.markers ? `<path d="${markerPath(shapeOf(s), 14, 6, 3.2)}" style="fill:${s.color};${st};stroke-linejoin:round"/>` : '';
+    return `<svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true" style="display:inline-block;width:28px;height:12px;margin-right:6px;vertical-align:-1px">`
+      + `<line x1="1" y1="6" x2="27" y2="6" style="stroke:${s.color};stroke-width:2.2${dash ? ';stroke-dasharray:' + dash : ''}"/>${mark}</svg>`;
+  }
   function frame(el, opts, h) {
     const W = Math.max(300, Math.round(el.clientWidth || 680)), H = h || Math.round(W / (opts.aspect || 1.9));
     const m = Object.assign({ l: 58, r: 16, t: 14, b: 46 }, opts.margin);
     if (opts.horizontal) m.l = opts.margin?.l ?? 120;
     const legend = (opts.legend === false || opts.series.length < 2) ? '' :
-      '<div class="legend">' + opts.series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('') + '</div>';
+      '<div class="legend">' + opts.series.map(s => `<span>${opts.lineLegend ? legendSwatch(s) : `<i style="background:${s.color}"></i>`}${esc(s.name)}</span>`).join('') + '</div>';
     el.classList.add('chart');
     el.innerHTML = legend + `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.alt || opts.y?.label || 'chart')}"></svg>`;
-    return { svg: el.querySelector('svg'), W, H, m, pw: W - m.l - m.r, ph: H - m.t - m.b };
+    return { svg: el.querySelector(':scope > svg'), W, H, m, pw: W - m.l - m.r, ph: H - m.t - m.b };
   }
   const svgEl = (tag, attrs, parent, text) => {
     const e = document.createElementNS(NS, tag);
@@ -79,9 +103,10 @@
     if (opts.x && opts.x.label) svgEl('text', { x: m.l + pw / 2, y: F.H - 6, 'text-anchor': 'middle' }, gy, opts.x.label);
   }
 
-  /* series: [{name, color, points:[[x,y]...], dashed, markers, width, labelLast}] */
+  /* series: [{name, color, points:[[x,y]...], dashed (true or 'dashed', 'dotted'), markers (true = circle, or one of MARKERS), width, labelLast}].
+     The legend shows each series' line and marker. */
   function line(el, opts) {
-    const F = frame(el, opts), { m, pw, ph, svg } = F;
+    const F = frame(el, Object.assign({}, opts, { lineLegend: true })), { m, pw, ph, svg } = F;
     const all = opts.series.flatMap(s => s.points);
     const sx = scale(opts.x, all.map(p => p[0]), 0.02), sy = scale(opts.y, all.map(p => p[1]).concat((opts.hlines || []).map(h => h.y)));
     axes(svg, F, sx, sy, opts);
@@ -97,8 +122,10 @@
     const pts = [];
     opts.series.forEach(s => {
       const d = s.points.map((p, i) => (i ? 'L' : 'M') + px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1)).join('');
-      if (s.width !== 0) svgEl('path', { d, fill: 'none', style: `stroke:${s.color};stroke-width:${s.width || 2.2};stroke-linejoin:round;stroke-linecap:round${s.dashed ? ';stroke-dasharray:6 4' : ''}` }, svg);
-      if (s.markers) s.points.forEach(p => svgEl('circle', { cx: px(p[0]), cy: py(p[1]), r: s.markerSize || 3.6, style: `fill:${p[2] === 'open' ? 'var(--panel)' : s.color};stroke:${s.color};stroke-width:1.8` }, svg));
+      const dash = dashOf(s);
+      if (s.width !== 0) svgEl('path', { d, fill: 'none', style: `stroke:${s.color};stroke-width:${s.width || 2.2};stroke-linejoin:round;stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}` }, svg);
+      if (s.markers) s.points.forEach(p => svgEl('path', { d: markerPath(shapeOf(s), px(p[0]), py(p[1]), s.markerSize || 3.6),
+        style: `fill:${p[2] === 'open' ? 'var(--panel)' : s.color};stroke:${s.color};stroke-width:1.8;stroke-linejoin:round` }, svg));
       s.points.forEach(p => pts.push({ x: px(p[0]), y: py(p[1]), s, p }));
     });
     const dot = svgEl('circle', { r: 6, fill: 'none', style: 'stroke:var(--ink);stroke-width:1.6;display:none' }, svg);

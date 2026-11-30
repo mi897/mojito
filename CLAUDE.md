@@ -66,7 +66,7 @@ scripts/               entry points, one folder per topic
                        and a plot_<name> for each (outputs in results/gait/sweeps/{period,parameters,servo_gains,combined}/)
   locomotion/          train_policy (ES, CPU), train_ppo (PPO, PyTorch, CUDA when available), watch_policy (MuJoCo viewer, dropdown of scripted trot and saved policies)
   gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds),
-                       evaluate_policy (re-evaluate saved weights), summarise_seeds (mean and spread over seeds)
+                       evaluate_policy (re-evaluate saved weights), commanded_speed_sweep (scripted trot and a policy at 11 commanded speeds), summarise_seeds (mean and spread over seeds)
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
 tests/                 unittest suites, mirroring the layout: geometry/, robot/, learning/, sim/, locomotion/, gpusim/, website/;
                        test_results.py for mojito/results.py (and that scripts use it and the palette); test_naming.py (renamed shortenings stay gone)
@@ -216,6 +216,10 @@ the run used (`gait_replay.settings_for`, `actuators.ServoParams`, `results.defa
   result of the `tests` GitHub Actions workflow, which runs both backends.
 - Plots follow one palette (`BLUE`, `ORANGE`, `AQUA`, `PURPLE`, `INK`, `GREY` from `mojito/palette.py`; never redefine
   them in a script), one y-axis per chart, text in neutral ink.
+- Line plots (Matplotlib and the site's `Charts.line`) must read in black and white: give each line its own marker shape and,
+  where it helps (a reference such as "commanded", or lines that overlap), a dashed or dotted line, and make the legend
+  show each line's marker and dash. Shapes and dashes come from `mojito/palette.py` (`MARKERS`, `LINE_STYLES`) or, on the
+  site, the same set in `site/assets/charts.js` (`markers: 'triangle'`, `dashed: 'dotted'`); colour stays as well.
 
 ## Open questions for the owner
 
