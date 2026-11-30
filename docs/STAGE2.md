@@ -970,9 +970,12 @@ Each is one branch-sized step. Tick them off here as they land.
         step; right legs mirrored as `predict_leg(right=True)` does). The network was trained on the Stage 0-1 leg (40 / 120 /
         120 mm, ±10%), and the simulator's leg (`SIM_QUADRUPED`, 50 / 150 / 150 mm) is 1.25 times that, outside its range.
         Because the scale is uniform, IK is exact under scaling: `angles(target, lengths) = angles(target / s, lengths / s)`
-        with s = 1.25, so the network can be used unchanged. Test that against `leg.analytic_ik` on the simulator leg first;
-        if the error is above the Stage 0 bar (median 1 mm, 95th percentile 2 mm, times 1.25), train a network for the
-        simulator leg instead.
+        with s = 1.25, so the network can be used unchanged. *Measured* (`scripts/learning/evaluate_simulation_leg.py`,
+        `results/learning/simulation_leg_ik.json`; 100 000 reachable targets spread evenly over the simulator leg's workspace,
+        foot error through `leg.forward`): scaled, median 0.195 mm, 95th percentile 0.961 mm, 99th 1.886 mm, worst 6.99 mm,
+        inside the Stage 0 bar times 1.25 (1.25 mm and 2.5 mm); unscaled, median 3.522 mm and 95th percentile 6.044 mm, outside
+        it. So no new network is needed. This is the whole workspace; the error along the expert's own foot path is measured
+        in step 3.
       - *Imitation: behaviour cloning, then DAgger, not a GAN.* The expert is a policy we can query in any state, so supervised
         imitation is direct: log (observation, expert foot targets) pairs, where the expert's foot targets are the scripted
         trot's plus `ACTION_SCALE` times its action, written in the student's action form; fit the student by regression
@@ -987,9 +990,12 @@ Each is one branch-sized step. Tick them off here as they land.
         action that decays to zero over training (weight and schedule stated). If PPO drifts into motion that tracks well but
         looks wrong (shuffling, vibrating), add an AMP-style discriminator trained on the expert's motion as a style reward.
       *Work, one branch each:*
-      1. `stage-2-foot-policy-ik`: the IK network in the batched environment (`mojito/gpusim/kinematics.py`, beside
-         `BatchedKinematics`, with the scale above) and in the CPU `LocomotionEnv` for evaluation. Tests: equal to `analytic_ik` on
-         the simulator leg within the network's error; GPU and CPU versions agree; right legs mirror.
+      1. [x] `stage-2-foot-policy-ik`: the scaled network as a `body.Robot` solver (`mojito/learning/scaled_solver.py`,
+         `ScaledNetworkSolver`) and batched on the GPU (`mojito/gpusim/kinematics.py`, `NetworkKinematics` beside
+         `BatchedKinematics`). Tests (`tests/learning/test_scaled_solver.py`, `tests/gpusim/test_kinematics.py`): leg forward
+         kinematics is homogeneous in the lengths (checked against `leg.forward`); the solver meets the scaled bar on the
+         simulator leg and the unscaled network does not; all four legs, right legs mirrored, land within it; the GPU port equals
+         the NumPy solver to 1e-9 rad in float64 and 1e-4 rad in float32. Wiring it into the two environments is step 2.
       2. `stage-2-foot-policy`: an action mode `absolute` in `EnvConfig` (the default stays `residual`, so every existing result
          reproduces) for both environments, with an `ik` choice of closed-form or network. Tests: a zero action holds the stand;
          clamping keeps every target reachable; an absolute action equal to the expert's foot targets reproduces the expert's

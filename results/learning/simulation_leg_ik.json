@@ -1,0 +1,42 @@
+{
+ "weights": "weights/ik_leg.npz",
+ "network_nominal_lengths_m": [
+  0.04,
+  0.12,
+  0.12
+ ],
+ "network_length_tolerance": 0.1,
+ "simulator_lengths_m": [
+  0.05,
+  0.15,
+  0.15
+ ],
+ "scale": 1.25,
+ "n_samples": 100000,
+ "seed": 12345,
+ "scaled": {
+  "median_mm": 0.19501362966839417,
+  "percentile_95_mm": 0.9607639519613621,
+  "percentile_99_mm": 1.8856609926588679,
+  "max_mm": 6.990806194183538
+ },
+ "unscaled": {
+  "median_mm": 3.5221727184698706,
+  "percentile_95_mm": 6.04397318787721,
+  "percentile_99_mm": 9.581159478897728,
+  "max_mm": 13.762443646618937
+ },
+ "stage0_bar_scaled_mm": {
+  "median": 1.25,
+  "percentile_95": 2.5
+ },
+ "provenance": {
+  "git_commit": "7805a639e9ffb19bb73aa744719cd650904b187b",
+  "git_dirty": false,
+  "script": "scripts/learning/evaluate_simulation_leg.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-11-30T12:50:53Z"
+ }
+}
