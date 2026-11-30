@@ -44,10 +44,11 @@ mojito/                the library, in six subpackages (each holds at most about
   robot/               leg.py (3-joint leg, closed-form IK reference), body.py (legs on a body: frames, posture, per-leg solving),
                        gaits.py (trot, crawl, stability margin), statics.py (static joint torques, mass bound), budget.py (mass budget, printed-link strength), fit.py (servo boxes, electronics packing)
   learning/            base.py (IKNetBase shared by both backends, reconcile), model.py (IK network, NumPy, Adam),
-                       torch_model.py (PyTorch backend), backend.py (make_model, load_model)
+                       torch_model.py (PyTorch backend), backend.py (make_model, load_model),
+                       scaled_solver.py (ScaledNetworkSolver: the network on a leg of any size, scaled to the trained one)
   locomotion/          env.py (LocomotionEnv: scripted trot + policy foot offsets), policy.py (NumPy MLP), es.py (evolution strategies), rollout.py, train.py (ES),
                        torch_policy.py (the MLP in PyTorch + value network), vec_env.py (envs in worker processes), ppo.py (PPO, network on CUDA)
-  gpusim/              GPU physics (needs --extra gpu-sim): kinematics.py (batched IK and trot, torch), servo.py (servo model as a Warp kernel),
+  gpusim/              GPU physics (needs --extra gpu-sim): kinematics.py (batched IK and trot, torch; NetworkKinematics: the IK network), servo.py (servo model as a Warp kernel),
                        physics.py (BatchedRobot on MuJoCo Warp: per-world mass and friction, CUDA graph per control period), env.py
                        (BatchedLocomotionEnv, the CPU env's maths per world), train.py (PPO with rollouts on the GPU), progress.py (training progress line)
   sim/                 mjcf.py (MuJoCo model from a URDF), actuators.py (servo model), sensors.py (joint sensor, IMU),
@@ -57,7 +58,7 @@ robots/                one folder per robot (quadruped/, hexapod/, planar/), eac
 site/                  website: pages, assets/mojito.js (JS port of leg, body, gaits, statics; constants from the generated data/constants.js), charts, viewer,
                        assets/playground/ (common.js, kinematic.js and replay.js for the two labs, livephys, drive.js (keyboard and gamepad drive mode, also used by scripts/gait/live_gait.html), touchpad.js, browsersim.js (live_sim in the browser on MuJoCo WebAssembly; constants from the generated data/livemeta.js)); data/ and media/ are generated
 scripts/               entry points, one folder per topic
-  learning/            train, evaluate, calibrate, make_demo
+  learning/            train, evaluate, evaluate_simulation_leg, calibrate, make_demo
   body/                make_body_demos, torque_envelope, mass_budget, fit_check
   stand/               stand_test, sit_to_stand, make_stand_demo
   design/              design_sweep, design_sweep_draws, design_tune, design_sweep_tuned and a plot_ for each sweep (stand and walk 11 designs at three masses: one run, 10 draws, or gaits re-tuned per design; results/design/)

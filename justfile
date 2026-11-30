@@ -24,9 +24,10 @@ lint *args:
 train *args:
     {{py}} scripts/learning/train.py {{args}}
 
-# Evaluate the network against closed-form IK, then calibrate
+# Evaluate the network against closed-form IK (also on the simulator's leg, scaled), then calibrate
 evaluate:
     {{py}} scripts/learning/evaluate.py
+    {{py}} scripts/learning/evaluate_simulation_leg.py
     {{py}} scripts/learning/calibrate.py
 
 # Body animations and metrics (add --no-gif for numbers only)
@@ -91,9 +92,10 @@ results: train results-from-weights results-physics results-sweeps-slow results-
 # Every result except the slow steps (training, kp x kd grid, combined sweep, design draws, tuning and tuned sweep)
 results-fast: results-from-weights results-physics results-site
 
-# Everything computed from weights/ik_leg.npz: evaluate, calibrate, the leg demos, the body demos
+# Everything computed from weights/ik_leg.npz: evaluate (and on the simulator's leg), calibrate, the leg demos, the body demos
 results-from-weights:
     {{py}} scripts/learning/evaluate.py
+    {{py}} scripts/learning/evaluate_simulation_leg.py
     {{py}} scripts/learning/calibrate.py
     {{py}} scripts/learning/make_demo.py
     {{py}} scripts/body/make_body_demos.py

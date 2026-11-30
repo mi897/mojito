@@ -12,6 +12,7 @@ import math
 import numpy as np
 import torch
 
+from ..learning.scaled_solver import leg_scale
 from ..robot import body, gaits
 
 _SMALL_YAW_RATE = 1e-9  # as gaits._planar_flow: below this the flow is a straight line (avoids dividing by zero)
@@ -53,6 +54,30 @@ class BatchedKinematics:
         """Joint angles (..., 4, 3) for body-frame foot targets (..., 4, 3): canonical = (feet - shoulders) * flip, then IK."""
         canonical = (feet_body - self.shoulders) * self.target_flip
         return analytic_ik(canonical, self.lengths) * self.angle_flip
+
+
+class NetworkKinematics(BatchedKinematics):
+    """`BatchedKinematics` with the leg IK network instead of the closed-form IK, as `ScaledNetworkSolver` does on the CPU:
+
+        joint_angles = network(canonical / s, lengths / s),   s = `scaled_solver.leg_scale(lengths, nominal)`
+
+    network   a trained `TorchIKNet` on `device` (its `angles` takes and returns tensors). Not differentiated through:
+              the policy is trained by RL, which needs no gradient through the IK."""
+
+    def __init__(self, robot: body.Robot, network, device, dtype=torch.float32):
+        if getattr(network, "backend", None) != "torch":
+            raise TypeError("NetworkKinematics needs the torch backend of the IK network")
+        super().__init__(robot, device, dtype)
+        self.network = network
+        scale = leg_scale(self.lengths, network.config.nominal)    # (4, 1)
+        self.scaled_lengths = (self.lengths / scale).to(network.dtype)
+        self.scale = scale.to(network.dtype)
+
+    def solve(self, feet_body):
+        canonical = ((feet_body - self.shoulders) * self.target_flip).to(device=self.network.device, dtype=self.network.dtype)
+        with torch.no_grad():
+            joint_angles = self.network.angles(canonical / self.scale, torch.broadcast_to(self.scaled_lengths, canonical.shape))
+        return joint_angles.to(dtype=feet_body.dtype) * self.angle_flip
 
 
 def smoothstep(x):
