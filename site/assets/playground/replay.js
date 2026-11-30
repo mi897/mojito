@@ -70,11 +70,11 @@
     const wk = run.frames.map((f, i) => [i * S.frame_dt_s + S.record_from_s, f[0] / 1000]);
     const x0 = run.frames.findIndex((f, i) => i * S.frame_dt_s + S.record_from_s >= S.walk_from_s);
     const startX = (run.frames[Math.max(0, x0)][0]) / 1000, startT = Math.max(0, x0) * S.frame_dt_s + S.record_from_s;
-    const posSeries = [{ name: 'body, measured', color: 'var(--blue)', points: run.frames.map((f, i) => [i * S.frame_dt_s + S.record_from_s, f[0] / 1000 * 1000 - startX * 1000]).filter(p => p[0] >= startT - 0.001), width: 2.4 },
+    const posSeries = [{ name: 'body, measured', color: 'var(--blue)', points: run.frames.map((f, i) => [i * S.frame_dt_s + S.record_from_s, f[0] / 1000 * 1000 - startX * 1000]).filter(p => p[0] >= startT - 0.001), width: 2.4, markers: true },
       { name: 'commanded speed', color: 'var(--orange)', dashed: true, width: 2, points: [[startT, 0], [S.record_from_s + dur, commanded * (S.record_from_s + dur - startT) * 1000]] }];
     $('pc-pos').innerHTML = ''; phys.cpos = Charts.line($('pc-pos'), { series: posSeries, x: { label: 'time in the run, s (walking starts at ' + S.walk_from_s + ' s)', zero: false, fmt: v => +v.toFixed(1) }, y: { label: 'mm forward', zero: false }, aspect: 1.7 });
     const tilt = i => run.frames.map((f, k) => [k * S.frame_dt_s + S.record_from_s, f[i] / 100]);
-    $('pc-tilt').innerHTML = ''; phys.ctilt = Charts.line($('pc-tilt'), { series: [{ name: 'roll', color: 'var(--blue)', points: tilt(3), width: 2.2 }, { name: 'pitch', color: 'var(--orange)', points: tilt(4), width: 2.2 }],
+    $('pc-tilt').innerHTML = ''; phys.ctilt = Charts.line($('pc-tilt'), { series: [{ name: 'roll', color: 'var(--blue)', points: tilt(3), width: 2.2, markers: true }, { name: 'pitch', color: 'var(--orange)', points: tilt(4), width: 2.2, markers: true }],
       x: { label: 'time in the run, s', zero: false, fmt: v => +v.toFixed(1) }, y: { label: 'degrees', zero: false, domain: undefined }, aspect: 1.7 });
     $('pc-timing').innerHTML = physTimingSvg(run);
     physKpis(run); physHeat(); physFrame();

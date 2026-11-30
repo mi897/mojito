@@ -218,7 +218,7 @@ document.addEventListener('mojito-ready', () => {
     const stall = lerp(v, 5, S.stall_5v, 6.8, S.stall_68v), noload = lerp(v, 5, S.noload_5v, 6.8, S.noload_68v);
     const ref = S.stall_5v, refNo = S.noload_5v;
     Charts.line(el, { x: { label: 'joint speed, rad/s', domain: [0, 7], zero: true, fmt: x => x }, y: { label: 'available torque, N·m', domain: [0, 2.2], fmt: x => x.toFixed(1) },
-      series: [{ name: 'at 5 V', color: 'var(--muted)', dashed: true, width: 1.6, points: [[0, ref], [refNo, 0]] }, { name: `at ${v.toFixed(1)} V`, color: 'var(--blue)', width: 2.6, points: [[0, stall], [noload, 0]] }],
+      series: [{ name: 'at 5 V', color: 'var(--muted)', dashed: true, markers: true, width: 1.6, points: [[0, ref], [refNo, 0]] }, { name: `at ${v.toFixed(1)} V`, color: 'var(--blue)', markers: true, width: 2.6, points: [[0, stall], [noload, 0]] }],
       hlines: [{ y: stall / 2, label: 'half of stall', color: 'var(--orange)' }], aspect: 2.4 });
   }
   range.addEventListener('input', draw); draw();

@@ -99,7 +99,7 @@
     const canon = r => (M.IS_RIGHT[0] ? r.q[0] : r.q[0]);   // FL is a left leg, so its angles are already canonical
     const jn = ['abduction', 'hip pitch', 'knee'], col = ['var(--blue)', 'var(--orange)', 'var(--aqua)'];
     const lim = M.LIMITS;
-    const jointSeries = jn.map((name, j) => ({ name, color: col[j], points: S.map(s => [s.t, canon(s.r)[j] * deg]).concat(standing ? [[T, canon(S[0].r)[j] * deg]] : [[T, canon(S[0].r)[j] * deg]]), width: 2.2 }));
+    const jointSeries = jn.map((name, j) => ({ name, color: col[j], points: S.map(s => [s.t, canon(s.r)[j] * deg]).concat(standing ? [[T, canon(S[0].r)[j] * deg]] : [[T, canon(S[0].r)[j] * deg]]), width: 2.2, markers: true }));
     const hl = lim.flatMap((l, j) => [{ y: l[0] * deg, color: col[j] }, { y: l[1] * deg, color: col[j] }]);
     $('ch-joints').innerHTML = '';
     const cj = Charts.line($('ch-joints'), { series: jointSeries, x: { label: standing ? '' : 'time in the cycle, s', domain: [0, T], fmt: v => +v.toFixed(2) },
@@ -109,7 +109,7 @@
     $('ch-foot').innerHTML = '';
     kin.cf = Charts.line($('ch-foot'), { series: [{ name: 'foot target', color: 'var(--FL)', points: foot.concat([foot[0]]), width: 2.4 }, { name: 'now', color: 'var(--ink)', points: [foot[0]], markers: true, width: 0, markerSize: 5 }],
       x: { label: 'forward, mm', zero: false }, y: { label: 'height, mm', zero: false }, aspect: 1.7, legend: false });
-    const legs = M.LEG_NAMES.map((name, i) => ({ name, color: `var(--${name})`, points: S.map(s => [s.t, s.torquePerLeg[i]]).concat([[T, S[0].torquePerLeg[i]]]), width: 2.2 }));
+    const legs = M.LEG_NAMES.map((name, i) => ({ name, color: `var(--${name})`, points: S.map(s => [s.t, s.torquePerLeg[i]]).concat([[T, S[0].torquePerLeg[i]]]), width: 2.2, markers: true }));
     $('ch-torque').innerHTML = '';
     kin.ct = Charts.line($('ch-torque'), { series: legs, x: { label: standing ? '' : 'time in the cycle, s', domain: [0, T], fmt: v => +v.toFixed(2) }, y: { label: 'fraction of stall', fmt: v => +v.toFixed(2), domain: [0, Math.max(1.05, ...legs.flatMap(l => l.points.map(p => p[1] * 1.05)))] },
       hlines: [{ y: 1, label: 'stall', color: 'var(--orange)' }, { y: 0.5, label: 'half of stall', color: 'var(--muted)' }], aspect: 1.7 });
