@@ -19,15 +19,23 @@
   }
   const fmtNum = v => (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0) ? v.toExponential(0).replace('e+', 'e') : String(+v.toPrecision(4)));
 
+  /* A line chart's legend key drawn as the series is: a short line (dashed if the series is) and its marker. */
+  function legendSwatch(s) {
+    const st = `stroke:${s.color};stroke-width:1.8`, fill = `fill:${s.color};${st}`;
+    const mark = s.markers === 'triangle' ? `<path d="M12 1.8L15.6 8.1L8.4 8.1Z" style="${fill};stroke-linejoin:round"/>`
+      : s.markers ? `<circle cx="12" cy="6" r="3.2" style="${fill}"/>` : '';
+    return `<svg width="24" height="12" viewBox="0 0 24 12" aria-hidden="true" style="display:inline-block;width:24px;height:12px;margin-right:6px;vertical-align:-1px">`
+      + `<line x1="1" y1="6" x2="23" y2="6" style="${st.replace('1.8', '2.2')}${s.dashed ? ';stroke-dasharray:5 3' : ''}"/>${mark}</svg>`;
+  }
   function frame(el, opts, h) {
     const W = Math.max(300, Math.round(el.clientWidth || 680)), H = h || Math.round(W / (opts.aspect || 1.9));
     const m = Object.assign({ l: 58, r: 16, t: 14, b: 46 }, opts.margin);
     if (opts.horizontal) m.l = opts.margin?.l ?? 120;
     const legend = (opts.legend === false || opts.series.length < 2) ? '' :
-      '<div class="legend">' + opts.series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('') + '</div>';
+      '<div class="legend">' + opts.series.map(s => `<span>${opts.legendShapes ? legendSwatch(s) : `<i style="background:${s.color}"></i>`}${esc(s.name)}</span>`).join('') + '</div>';
     el.classList.add('chart');
     el.innerHTML = legend + `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.alt || opts.y?.label || 'chart')}"></svg>`;
-    return { svg: el.querySelector('svg'), W, H, m, pw: W - m.l - m.r, ph: H - m.t - m.b };
+    return { svg: el.querySelector(':scope > svg'), W, H, m, pw: W - m.l - m.r, ph: H - m.t - m.b };
   }
   const svgEl = (tag, attrs, parent, text) => {
     const e = document.createElementNS(NS, tag);
@@ -79,7 +87,7 @@
     if (opts.x && opts.x.label) svgEl('text', { x: m.l + pw / 2, y: F.H - 6, 'text-anchor': 'middle' }, gy, opts.x.label);
   }
 
-  /* series: [{name, color, points:[[x,y]...], dashed, markers (true for circles, 'triangle'), width, labelLast}] */
+  /* series: [{name, color, points:[[x,y]...], dashed, markers (true for circles, 'triangle'), width, labelLast}]; legendShapes: legend keys drawn as line and marker */
   function line(el, opts) {
     const F = frame(el, opts), { m, pw, ph, svg } = F;
     const all = opts.series.flatMap(s => s.points);
