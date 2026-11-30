@@ -190,7 +190,7 @@
     if (T) {
       const log = T.log; $('trainsec').textContent = Math.round(log[log.length - 1].seconds);
       Charts.line($('c-train'), { x: { label: 'training step', fmt: v => (v >= 1000 ? v / 1000 + 'k' : v) }, y: { label: 'foot error, mm (log)', log: true, fmt: v => v >= 1 ? v : f(v, 1) },
-        series: [{ name: 'median', color: B, points: log.map(r => [r.step, r.median_mm]) }, { name: '95th percentile', color: O, points: log.map(r => [r.step, r.p95_mm]) }, { name: 'worst', color: V, dashed: true, points: log.map(r => [r.step, r.max_mm]) }] });
+        series: [{ name: 'median', color: B, markers: true, points: log.map(r => [r.step, r.median_mm]) }, { name: '95th percentile', color: O, markers: true, points: log.map(r => [r.step, r.p95_mm]) }, { name: 'worst', color: V, dashed: true, markers: true, points: log.map(r => [r.step, r.max_mm]) }] });
     }
     const C = R.calibration;
     if (C) {
