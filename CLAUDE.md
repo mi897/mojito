@@ -66,7 +66,7 @@ scripts/               entry points, one folder per topic
                        and a plot_<name> for each (outputs in results/gait/sweeps/{period,parameters,servo_gains,combined}/)
   locomotion/          train_policy (ES, CPU), train_ppo (PPO, PyTorch, CUDA when available), watch_policy (MuJoCo viewer, dropdown of scripted trot and saved policies)
   gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds),
-                       evaluate_policy (re-evaluate saved weights), summarise_seeds (mean and spread over seeds)
+                       evaluate_policy (re-evaluate saved weights), commanded_speed_sweep (scripted trot and a policy at 11 commanded speeds), summarise_seeds (mean and spread over seeds)
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
 tests/                 unittest suites, mirroring the layout: geometry/, robot/, learning/, sim/, locomotion/, gpusim/, website/;
                        test_results.py for mojito/results.py (and that scripts use it and the palette); test_naming.py (renamed shortenings stay gone)

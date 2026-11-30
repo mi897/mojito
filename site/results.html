@@ -154,7 +154,7 @@
   <h2 id="s2d">Stage 2: learning to walk (work package 7)</h2>
   <p>A small policy (two hidden layers of 64) adds foot offsets to the scripted trot; the feet then go through the closed-form IK and the servo model, as above. It sees only what the robot could sense (joint-angle sensors, IMU, the command and its last action), never the true body velocity. Each episode draws a new mass, foot friction, servo strength, latency and commanded speed (0.05 to 0.25&nbsp;m/s). It is trained with PPO on <span data-bind="ppo_gpu_margin_seeds_summary/training/0/n_worlds" data-fmt="0"></span> copies of the robot simulated at once on the GPU (MuJoCo Warp, each part tested against the CPU simulation), <span data-bind="ppo_gpu_margin_seeds_summary/training/0/samples" data-scale="1e-6" data-fmt="1" data-unit=" million"></span> steps per run, <span data-bind="ppo_gpu_margin_seeds_summary/training_seconds_range/0" data-scale="0.016666667" data-fmt="1"></span> to <span data-bind="ppo_gpu_margin_seeds_summary/training_seconds_range/1" data-scale="0.016666667" data-fmt="1"></span> min each, five seeds. The reward has a penalty on steps where any servo goes above 0.8 of its stall torque. Every policy is then judged on the ordinary CPU simulation, on 40 episodes it never trained on, against the scripted trot.</p>
   <div class="grid g2">
-    <div class="card chart-card"><h4>How closely it follows the commanded speed</h4><p class="sub">mean planar speed error, m/s, randomised robot, 40 held-out episodes each (lower is better)</p><div id="c-ppo-track"></div></div>
+    <div class="card chart-card"><h4>How closely it follows the commanded speed</h4><p class="sub" id="c-ppo-track-sub">achieved against commanded forward speed, m/s, randomised robot, mean of 40 held-out episodes per point (closer to the commanded line is better)</p><div id="c-ppo-track"></div></div>
     <div class="card chart-card"><h4>How hard it works the servos</h4><p class="sub">share of control steps where some servo goes above 0.8 of stall, same episodes (lower is better)</p><div id="c-ppo-torque"></div></div>
   </div>
   <p class="read" id="ppo-read"></p>
@@ -359,12 +359,20 @@
       const m1 = masses[1], b = sp => pd(m1, sp).best_minus_baseline[0];
       $('comb-read').textContent = `At about ${f(mkg(m1), 1)} kg the best settings together made ${f(cbCell('best', m1, 0.15).ratio_mean, 3)} of the commanded speed at 0.15 m/s against ${f(cbCell('baseline', m1, 0.15).ratio_mean, 3)} for the baseline (paired difference ${f(b(0.15), 3)}), and tilted ${f(cbCell('best', m1, 0.15).tilt_mean_deg, 1)}° against ${f(cbCell('baseline', m1, 0.15).tilt_mean_deg, 1)}°. The gain falls with speed (${f(b(0.05), 3)} at 0.05 m/s, ${f(b(0.2), 3)} at 0.2 m/s). The combined gain is smaller than the sum of the single-group gains in every cell at the two lighter masses. At the heaviest mass the servos are at their stall limit and there is no clear gain.`;
     }
+    const SPEED = R.commanded_speed_sweep;
+    if (SPEED) {
+      const rows = SPEED.results, seed = (SPEED.weights.match(/seed(\d+)/) || [])[1], top = SPEED.training_command_range[0][1];
+      const pts = k => rows[k].map(r => [r.commanded_m_s, r.achieved_mean_m_s]);
+      Charts.line($('c-ppo-track'), { x: { label: 'commanded speed, m/s', fmt: v => f(v, 2) }, y: { label: 'achieved speed, m/s', fmt: v => f(v, 3) },
+        vlines: [{ x: top, label: 'edge of training range' }],
+        series: [{ name: 'commanded', color: 'var(--muted)', dashed: true, points: rows.policy.map(r => [r.commanded_m_s, r.commanded_m_s]) },
+                 { name: 'scripted trot', color: O, markers: true, points: pts('scripted_trot') },
+                 { name: `trained policy${seed !== undefined ? ' (seed ' + seed + ')' : ''}`, color: B, markers: true, points: pts('policy') }] });
+    }
     const PPO = R.ppo_gpu_margin_seeds_summary;
     if (PPO) {
       const rows = PPO.results, seeds = PPO.seeds, labels = ['scripted trot'].concat(seeds.map(k => `seed ${k}`));
       const perSeed = (row, key) => [rows['scripted_trot_' + row][key].mean].concat(rows['policy_' + row][key].per_seed);
-      Charts.bars($('c-ppo-track'), { categories: labels, y: { label: 'm/s', fmt: v => f(v, 3) },
-        series: [{ name: 'tracking error', color: B, values: perSeed('randomised', 'mean_tracking_error_m_s') }] });
       Charts.bars($('c-ppo-torque'), { categories: labels, y: { label: '% of steps', fmt: v => f(v, 1) },
         series: [{ name: 'steps above 0.8 of stall', color: O, values: perSeed('randomised', 'share_of_steps_above_margin').map(v => 100 * v) }] });
       const pr = rows.policy_randomised, sr = rows.scripted_trot_randomised, pf = rows.policy_fast_command, sf = rows.scripted_trot_fast_command;

@@ -1064,6 +1064,23 @@ term's effect is not established either way, and the policies use the servos at 
 of every seed touches stall. The torque problem remains a property of the placeholder robot and servo (see above), not something
 this reward setting fixes.
 
+**Commanded against achieved speed** (`scripts/gpusim/commanded_speed_sweep.py weights/locomotion_policy_ppo_gpu_margin_seed4.npz`,
+`results/gpusim/ppo/evaluation/commanded_speed_sweep.json`; website: Results, "How closely it follows the commanded speed"). Seed 4
+of the margin runs (trained last; also the worst of the five on tracking error, 0.0281 m/s) and the scripted trot on the 40 held-out
+randomised episodes at each forward command 0.05, 0.075, ..., 0.30 m/s, lateral and yaw command zero; 880 episodes, no falls.
+Achieved speed is the mean forward body velocity over the 300-step episode, start-up from standing included. Mean over episodes
+(standard deviation over episodes 0.0015 to 0.0073 m/s):
+
+| commanded m/s | 0.05 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 |
+| --- | --- | --- | --- | --- | --- | --- |
+| scripted trot, m/s (ratio) | 0.0329 (0.658) | 0.0734 (0.734) | 0.1112 (0.741) | 0.1500 (0.750) | 0.1917 (0.767) | 0.2186 (0.729) |
+| policy, m/s (ratio) | 0.0503 (1.005) | 0.1004 (1.004) | 0.1497 (0.998) | 0.1955 (0.978) | 0.2397 (0.959) | 0.2809 (0.936) |
+
+*Shows:* in this simulation the policy closes most of the scripted trot's shortfall at every speed, and it overshoots slightly
+(up to 1.009) at the low speeds; its ratio falls from 0.175 m/s (0.985) and keeps falling past the training range (0.25 m/s). *Does not show:*
+the other four seeds, turning, or anything on hardware. The forward speed is only part of the tracking error above (which also
+counts lateral velocity). Placeholder everything.
+
 ## Mass budget and link strength
 
 `scripts/body/mass_budget.py` (maths in `mojito/robot/budget.py`, test in `tests/robot/test_budget.py`) writes
