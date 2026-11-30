@@ -24,6 +24,16 @@ another file.
    the docstring.
 7. **Private helpers (`_name`) follow the same rules.** Private does not mean
    shorthand is fine.
+8. **Full words everywhere, not only in code.** Rule 1 applies to every name
+   in the repository: folders, files (code, weights, results JSON, figures,
+   GIFs), result keys, figure titles and axis labels, plot legends, command-line
+   flags, branch names, test names and import aliases. Write `locomotion`, not
+   `loco`; `evaluation`, not `eval`; `simulation`, not `sim`; `figure`, not
+   `fig`; `arguments`, not `args`; `from mojito.locomotion import env as
+   locomotion_env`, not `as loco`. The only exceptions are the names in the
+   Vocabulary table and "Allowed short names" below, and acronyms that are the
+   usual name of the thing (PPO, GPU, CPU, IMU, URDF, MJCF, IK, ES, MLP).
+   A new short form needs the owner's agreement and an entry in one of those lists.
 
 ## When a variable is part of an equation
 
@@ -112,6 +122,12 @@ The live simulation's parameter keys (`live_sim.DEFAULTS`, shared with the websi
 now `abduction_offset`, `upper_length`, `lower_length`; the old `la`, `lu`, `ll` are still
 read through `live_sim.PARAMETER_ALIASES` for one release, so a page cached before the
 rename keeps working, and are then to be removed.
+
+Rule 8 (full words in every name) was added after most files existed. `loco` has been renamed
+everywhere (`weights/locomotion_policy*.npz`, `results/locomotion/locomotion_*`). Still shortened, to be renamed with every
+path that names them updated in the same change: the packages `mojito/sim/` and `mojito/gpusim/`, `live_sim.py` and
+`browsersim.js`, the `*_eval_*` and `*_reeval_*` result files in `results/gpusim/ppo/evaluation/`, and locals such as
+`fig`, `ax`, `args` and `idx` in `scripts/`. Do not add new ones.
 
 Not yet swept, so shorthand remains there: the locals of `live_sim.py`, the rest of the
 plotting and experiment code in `scripts/`, and `tests/` (local variables such as `q`, `p`, `r` and `J`). `ruff`

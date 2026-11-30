@@ -17,6 +17,9 @@ for the overview, `docs/RESULTS.md` and `docs/PHYSICS.md` for results, `docs/USA
   `docs/claude-guides`. One topic per branch. Push the branch; open a pull
   request only when asked.
 - If a branch builds on another unmerged branch, say so when reporting.
+- **Full words in every name, never shortened ones**: folders, files, weights, results, figures, plot labels,
+  variables, arguments, functions, import aliases, flags, branches (`locomotion`, not `loco`; `evaluation`, not `eval`).
+  The exceptions are listed in `docs/NAMING.md` (rule 8): standard acronyms and the documented short names only.
 - Run the tests before every commit: `python -m unittest discover tests`, and keep `just lint` (ruff) clean.
 - New maths gets a test that checks it against something independent:
   finite differences, the closed-form IK, or a conservation property (for
@@ -66,7 +69,7 @@ scripts/               entry points, one folder per topic
                        evaluate_policy (re-evaluate saved weights), summarise_seeds (mean and spread over seeds)
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
 tests/                 unittest suites, mirroring the layout: geometry/, robot/, learning/, sim/, locomotion/, gpusim/, website/;
-                       test_results.py for mojito/results.py (and that scripts use it and the palette)
+                       test_results.py for mojito/results.py (and that scripts use it and the palette); test_naming.py (renamed shortenings stay gone)
 weights/ik_leg.npz     the trained leg network
 results/               generated, committed: learning/, body/, stand/, design/, gait/, locomotion/, gpusim/ (json metrics, png plots, gif animations); gait/sweeps/ has period/, parameters/, servo_gains/, combined/; gpusim/ppo/ has training/, evaluation/
 docs/NAMING.md         naming and equation-commenting conventions
@@ -112,7 +115,7 @@ python scripts/stand/make_stand_demo.py          # results/stand/stand_demo.gif,
 python scripts/gait/gait_replay.py              # results/gait/gait_replay.json (needs mujoco)
 python scripts/gait/try_gait.py --help          # try other gait timings in physics, GIF in results/gait/try/
 python scripts/gait/live_gait.py                # browser UI at 127.0.0.1:8765: sliders change the gait while it runs; keyboard or gamepad drive it (walk mode, or pose mode that tilts the body), chase camera
-python scripts/locomotion/watch_policy.py       # MuJoCo viewer + control window: switch between the scripted trot and every weights/loco_policy*.npz while it walks (just watch)
+python scripts/locomotion/watch_policy.py       # MuJoCo viewer + control window: switch between the scripted trot and every weights/locomotion_policy*.npz while it walks (just watch)
 uv sync --extra sim --extra torch-gpu --extra gpu-sim   # GPU learning: CUDA PyTorch and MuJoCo Warp (NVIDIA GPU)
 python scripts/gpusim/train_ppo_gpu.py --iterations 500 --seed 0   # PPO on 4096 GPU worlds, evaluated on the CPU env -> results/gpusim/ppo/{training,evaluation}/
 python scripts/gpusim/summarise_seeds.py --tag margin              # mean and spread over seeds -> results/gpusim/ppo/evaluation/

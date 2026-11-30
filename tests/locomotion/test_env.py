@@ -8,23 +8,23 @@ except ImportError:  # pragma: no cover
     mujoco = None
 
 if mujoco is not None:
-    from mojito.locomotion import env as loco
+    from mojito.locomotion import env as locomotion_env
     from mojito.locomotion.rollout import rollout
 
 
 @unittest.skipIf(mujoco is None, "needs mujoco")
 class TestEnv(unittest.TestCase):
     def setUp(self):
-        self.env = loco.LocomotionEnv(loco.EnvConfig(episode_time=1.0, randomisation=loco.Randomisation.none()))
+        self.env = locomotion_env.LocomotionEnv(locomotion_env.EnvConfig(episode_time=1.0, randomisation=locomotion_env.Randomisation.none()))
 
     def test_observation_size(self):
-        self.assertEqual(self.env.reset(0).shape, (loco.N_OBSERVATIONS,))
+        self.assertEqual(self.env.reset(0).shape, (locomotion_env.N_OBSERVATIONS,))
 
     def test_zero_action_is_the_scripted_foot_target(self):
         """With action 0 the commanded feet are the scripted trot's: the joint targets follow `scripted_feet` through the IK."""
         self.env.reset(0, command=[0.1, 0.0, 0.0])
         feet = self.env.scripted_feet(0.5)
-        direct = loco.commanded_feet(self.env.config.gait, self.env.home, [0.5], 0.0, loco.RAMP_TIME, (0.1, 0.0), 0.0)[0][0]
+        direct = locomotion_env.commanded_feet(self.env.config.gait, self.env.home, [0.5], 0.0, locomotion_env.RAMP_TIME, (0.1, 0.0), 0.0)[0][0]
         np.testing.assert_allclose(feet, direct)
         np.testing.assert_allclose(self.env.scripted_feet(0.0), self.env.home)  # blend is zero at policy time 0
 
@@ -46,20 +46,20 @@ class TestEnv(unittest.TestCase):
         np.testing.assert_array_equal(before, self.env.observation())
 
     def test_randomisation_changes_the_robot(self):
-        env = loco.LocomotionEnv(loco.EnvConfig(episode_time=0.2))
+        env = locomotion_env.LocomotionEnv(locomotion_env.EnvConfig(episode_time=0.2))
         env.reset(1)
         first = dict(env.domain)
         env.reset(2)
         self.assertNotEqual(first, env.domain)
-        self.assertAlmostEqual(env.physics.total_mass, loco.SIM_QUADRUPED.total_mass * env.domain["mass_scale"], places=6)
+        self.assertAlmostEqual(env.physics.total_mass, locomotion_env.SIM_QUADRUPED.total_mass * env.domain["mass_scale"], places=6)
 
     def test_torque_margin_term(self):
         """-w max(0, peak - threshold)^2, with peak over every physics step of the period, at least the last step's."""
-        env = loco.LocomotionEnv(loco.EnvConfig(episode_time=0.2, randomisation=loco.Randomisation.none(),
-                                                reward=loco.RewardWeights(torque_margin=10.0, torque_margin_threshold=0.1)))
+        env = locomotion_env.LocomotionEnv(locomotion_env.EnvConfig(episode_time=0.2, randomisation=locomotion_env.Randomisation.none(),
+                                                reward=locomotion_env.RewardWeights(torque_margin=10.0, torque_margin_threshold=0.1)))
         env.reset(0, command=[0.2, 0.0, 0.0], randomise=False)
         for _ in range(5):
-            _, _, _, info = env.step(np.ones(loco.N_ACTIONS))
+            _, _, _, info = env.step(np.ones(locomotion_env.N_ACTIONS))
             peak = info["peak_torque_fraction"]
             self.assertGreaterEqual(peak, np.abs(env.last_torques).max() / env.servo.params.stall_torque - 1e-12)
             self.assertAlmostEqual(info["terms"]["torque_margin"], -10.0 * max(0.0, peak - 0.1) ** 2)
@@ -67,7 +67,7 @@ class TestEnv(unittest.TestCase):
 
     def test_friction_draw_reaches_the_foot_contacts(self):
         """A draw below the pads' own 1.0 must still set the contact friction (MuJoCo takes the larger of the two geoms)."""
-        env = loco.LocomotionEnv(loco.EnvConfig(episode_time=0.2, randomisation=loco.Randomisation(friction=(0.7, 0.7))))
+        env = locomotion_env.LocomotionEnv(locomotion_env.EnvConfig(episode_time=0.2, randomisation=locomotion_env.Randomisation(friction=(0.7, 0.7))))
         env.reset(0)
         data = env.physics.data
         self.assertGreater(data.ncon, 0)

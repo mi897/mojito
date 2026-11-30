@@ -1,7 +1,7 @@
 """Work package 7: train the residual foot-offset policy with evolution strategies, then compare it with the scripted trot.
 
-Writes weights/loco_policy.npz, results/locomotion/loco_training_log.json, results/locomotion/loco_eval.json and
-results/locomotion/loco_learning.png. Needs mujoco. Placeholder robot, servo model and friction throughout.
+Writes weights/locomotion_policy.npz, results/locomotion/locomotion_training_log.json, results/locomotion/locomotion_evaluation.json and
+results/locomotion/locomotion_learning.png. Needs mujoco. Placeholder robot, servo model and friction throughout.
 
     uv run --extra sim python scripts/locomotion/train_policy.py [--iterations 150] [--workers 4]
 """
@@ -30,7 +30,7 @@ def main():
     args = parser.parse_args()
     config = EnvConfig()
     policy, history = train(config, iterations=args.iterations, pairs=args.pairs, workers=args.workers, seed=args.seed)
-    policy.save(repo_path("weights", "loco_policy.npz"))
+    policy.save(repo_path("weights", "locomotion_policy.npz"))
     env = LocomotionEnv(config)
     nominal = LocomotionEnv(EnvConfig(randomisation=Randomisation.none()))
     evaluation = {"scripted_trot_randomised": summarise(env, None), "policy_randomised": summarise(env, policy),
@@ -41,10 +41,10 @@ def main():
     for name, row in evaluation.items():
         print(f"{name:30s} return {row['mean_return']:7.1f}  fell {row['fell_fraction']:.2f}  "
               f"tracking error {row['mean_tracking_error_m_s']:.3f} m/s  peak torque {row['mean_peak_torque_fraction']:.2f}")
-    write_result(results_path("locomotion", "loco_training_log.json"), {
+    write_result(results_path("locomotion", "locomotion_training_log.json"), {
         "what": "Evolution-strategies training of a residual foot-offset policy (docs/STAGE2.md, work package 7)",
         "iterations": args.iterations, "pairs": args.pairs, "history": history})
-    write_result(results_path("locomotion", "loco_eval.json"), {
+    write_result(results_path("locomotion", "locomotion_evaluation.json"), {
         "what": "Learned policy against the scripted trot on held-out episodes (40 seeds each), placeholder robot and servo",
         "eval_seeds": [EVAL_SEEDS.start, EVAL_SEEDS.stop], "command_range": config.command_range, "fast_command": FAST_COMMAND,
         "randomisation": vars(config.randomisation), "reward_weights": vars(config.reward), "results": evaluation})
@@ -57,7 +57,7 @@ def main():
     axis.set_ylabel("episode return", color=INK)
     axis.legend(frameon=False)
     figure.tight_layout()
-    figure.savefig(results_path("locomotion", "loco_learning.png"), dpi=150)
+    figure.savefig(results_path("locomotion", "locomotion_learning.png"), dpi=150)
 
 
 if __name__ == "__main__":

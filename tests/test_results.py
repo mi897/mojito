@@ -59,7 +59,8 @@ class TestWriteResult(unittest.TestCase):
         # dirty: a tracked change outside results/, or an untracked file under mojito/ or scripts/
         changed = git("status", "--porcelain", "--untracked-files=no")
         if changed is not None:
-            outside_results = [line for line in changed.splitlines() if not line[3:].startswith("results/")]
+            # the path follows the two status letters; git() strips the output, which can eat the first line's leading space
+            outside_results = [line for line in changed.splitlines() if not line[2:].lstrip().startswith("results/")]
             untracked = git("ls-files", "--others", "--exclude-standard", "--", "mojito", "scripts")
             self.assertEqual(record["git_dirty"], bool(outside_results or untracked))
         self.assertEqual(record["python"], platform.python_version())

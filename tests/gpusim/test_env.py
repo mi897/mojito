@@ -15,7 +15,7 @@ if HAS_GPUSIM:
     import torch
 
     from mojito.gpusim.env import BatchedLocomotionEnv
-    from mojito.locomotion import env as loco
+    from mojito.locomotion import env as locomotion_env
 
 COMMANDS = [(0.05, 0.0, 0.0), (0.15, 0.02, 0.2), (0.25, -0.03, -0.3), (0.1, 0.0, 0.0)]
 
@@ -24,13 +24,13 @@ COMMANDS = [(0.05, 0.0, 0.0), (0.15, 0.02, 0.2), (0.25, -0.03, -0.3), (0.1, 0.0,
 class TestBatchedEnv(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        config = loco.EnvConfig(randomisation=loco.Randomisation.none())
-        cls.n_steps = int(round(config.episode_time / loco.CONTROL_PERIOD))
+        config = locomotion_env.EnvConfig(randomisation=locomotion_env.Randomisation.none())
+        cls.n_steps = int(round(config.episode_time / locomotion_env.CONTROL_PERIOD))
         device = test_device()
         env = BatchedLocomotionEnv(len(COMMANDS), config, seed=0, device=device)
         env.commands = torch.tensor(COMMANDS, dtype=torch.float32, device=device)
         cls.gpu_env = env
-        zero = torch.zeros(len(COMMANDS), loco.N_ACTIONS, device=device)
+        zero = torch.zeros(len(COMMANDS), locomotion_env.N_ACTIONS, device=device)
         rows = []
         for _ in range(env.n_stand_steps + cls.n_steps):
             result = env.step(zero)
@@ -40,11 +40,11 @@ class TestBatchedEnv(unittest.TestCase):
         cls.gpu_rows = rows
         cls.cpu_runs = []
         for command in COMMANDS:
-            cpu_env = loco.LocomotionEnv(config)
+            cpu_env = locomotion_env.LocomotionEnv(config)
             first_observation = cpu_env.reset(0, command=command, randomise=False)
             velocities, rewards, observations, done = [], [], [first_observation], False
             while not done:
-                observation, reward, done, info = cpu_env.step(np.zeros(loco.N_ACTIONS))
+                observation, reward, done, info = cpu_env.step(np.zeros(locomotion_env.N_ACTIONS))
                 velocities.append(info["velocity_body"])
                 rewards.append(reward)
                 observations.append(observation)

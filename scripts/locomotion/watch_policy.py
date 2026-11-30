@@ -2,7 +2,7 @@
 
     uv run --extra sim python scripts/locomotion/watch_policy.py      (or: just watch)
 
-The control window has a dropdown of controllers (the scripted trot and every weights/loco_policy*.npz), switched on the fly
+The control window has a dropdown of controllers (the scripted trot and every weights/locomotion_policy*.npz), switched on the fly
 without resetting the robot, plus the speed command, playback speed, randomisation and a reset button. Runs the CPU
 LocomotionEnv (the one the policies are evaluated on). The scripted trot is the zero action; a policy adds foot offsets to it.
 Resets when the robot falls. Close either window to quit. Needs mujoco, tkinter and a display; writes no results.
@@ -30,8 +30,8 @@ SCRIPTED = "Scripted trot"
 def controller_names() -> dict:
     """Display name -> weights path (None for the scripted trot)."""
     controllers = {SCRIPTED: None}
-    for path in sorted(Path(repo_path("weights")).glob("loco_policy*.npz")):
-        stem = path.stem.removeprefix("loco_policy").strip("_")
+    for path in sorted(Path(repo_path("weights")).glob("locomotion_policy*.npz")):
+        stem = path.stem.removeprefix("locomotion_policy").strip("_")
         label = "ES policy (CPU)" if not stem else (
             "PPO (GPU)" + (", margin reward" if "margin" in stem else "") + ", seed " + stem.rsplit("seed", 1)[-1])
         controllers[label] = path

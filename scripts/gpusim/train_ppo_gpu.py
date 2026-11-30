@@ -1,7 +1,7 @@
 """Work package 7 on the GPU: PPO with thousands of MuJoCo Warp worlds (mojito/gpusim), then the same held-out comparison as
 scripts/locomotion/train_policy.py, run on the CPU LocomotionEnv (float64 MuJoCo, the reference environment).
 
-Writes, per seed: weights/loco_policy_ppo_gpu<_tag>_seed<seed>.npz (the MLPPolicy layout, loads without PyTorch),
+Writes, per seed: weights/locomotion_policy_ppo_gpu<_tag>_seed<seed>.npz (the MLPPolicy layout, loads without PyTorch),
 results/gpusim/ppo/training/ppo_gpu<_tag>_training_log_seed<seed>.json and ppo_gpu<_tag>_learning_seed<seed>.png,
 results/gpusim/ppo/evaluation/ppo_gpu<_tag>_eval_seed<seed>.json.
 `--tag` names a variant (for example `margin`), so its files do not overwrite another variant's.
@@ -60,7 +60,7 @@ def main():
     training_seconds = time.time() - started
     suffix = f"seed{args.seed}"
     variant = f"ppo_gpu_{args.tag}" if args.tag else "ppo_gpu"
-    policy.save(repo_path("weights", f"loco_policy_{variant}_{suffix}.npz"))
+    policy.save(repo_path("weights", f"locomotion_policy_{variant}_{suffix}.npz"))
     run = {"torch": torch.__version__, "device_name": device_name, "training_seconds": training_seconds, "iterations": args.iterations,
            "seed": args.seed, "tag": args.tag, "settings": asdict(settings), "samples": history[-1]["samples"]}
     write_result(results_path(*TRAINING, f"{variant}_training_log_{suffix}.json"), {

@@ -904,11 +904,11 @@ Each is one branch-sized step. Tick them off here as they land.
    Randomise mass, friction, servo strength and latency. Reintroduce the
    current-angle input and smoothness penalties. Only after 1–6.
    *First slice, branch `stage-2-locomotion-learning` (package stays open):* `mojito/locomotion/` (environment, NumPy MLP policy,
-   evolution-strategies trainer), `scripts/locomotion/train_policy.py`, `results/locomotion/` (`loco_eval.json`, `loco_training_log.json`,
-   `loco_learning.png`), `weights/loco_policy.npz`. The policy adds a foot offset (up to 20 mm) to the scripted trot through the
+   evolution-strategies trainer), `scripts/locomotion/train_policy.py`, `results/locomotion/` (`locomotion_evaluation.json`, `locomotion_training_log.json`,
+   `locomotion_learning.png`), `weights/locomotion_policy.npz`. The policy adds a foot offset (up to 20 mm) to the scripted trot through the
    closed-form IK (a zero action is the scripted trot); 47 observations from the sensor models only (no ground truth), 50 Hz control;
    mass 0.8-1.2x, floor friction 0.6-1.2, servo torque 0.8-1.0x and latency 10-40 ms randomised per episode; 150 ES iterations, 16
-   antithetic pairs, 2 episodes per candidate, one training run (seed 0). Measured on 40 held-out episodes per row (`loco_eval.json`):
+   antithetic pairs, 2 episodes per candidate, one training run (seed 0). Measured on 40 held-out episodes per row (`locomotion_evaluation.json`):
 
    | condition | scripted trot return | policy return | tracking error m/s (scripted / policy) | peak torque, share of stall (scripted / policy) | falls |
    | --- | --- | --- | --- | --- | --- |
@@ -926,7 +926,7 @@ Each is one branch-sized step. Tick them off here as they land.
 
    **Next steps for package 7 (planned, owner to run locally, nothing below has been run):**
    1. *Several seeds.* `scripts/locomotion/train_policy.py` takes `--seed`; train at least 5 seeds and report each seed's held-out
-      numbers and the spread, not the best one. Today it writes one `loco_eval.json`, so give each seed its own output name (file
+      numbers and the spread, not the best one. Today it writes one `locomotion_evaluation.json`, so give each seed its own output name (file
       names must stay unique across `results/`) or aggregate in a new script.
    2. *Torque-margin reward term.* Add a penalty on the peak torque as a share of stall (for example
       `-w * max(0, peak_fraction - 0.8)^2` per step, threshold and weight to be chosen and stated) to `RewardWeights` and
@@ -1000,7 +1000,7 @@ not per episode (servo strength, latency and command are per episode); sensor no
 period. The ES table above was measured before both fixes, so it does not reproduce on the current environment.
 
 **First GPU training run** (`scripts/gpusim/train_ppo_gpu.py --iterations 500 --seed 0`; `results/gpusim/ppo/training/ppo_gpu_training_log_seed0.json`
-and `ppo_gpu_learning_seed0.png`, `results/gpusim/ppo/evaluation/ppo_gpu_eval_seed0.json`; `weights/loco_policy_ppo_gpu_seed0.npz`). PPO, 4 096 worlds, 24 steps per
+and `ppo_gpu_learning_seed0.png`, `results/gpusim/ppo/evaluation/ppo_gpu_eval_seed0.json`; `weights/locomotion_policy_ppo_gpu_seed0.npz`). PPO, 4 096 worlds, 24 steps per
 world per iteration, the same 47-12 network as ES, the same reward and randomisation (with the fix above). 45.3 million samples in
 2541 s (42 min) on the RTX 5070, about 17 800 samples per second including updates; per iteration a median 4.19 s stepping and
 0.25 s updating. The training return was still rising slowly at the end. Evaluated on the CPU `LocomotionEnv` (float64), the 40
