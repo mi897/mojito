@@ -16,17 +16,6 @@ GREY = "#9a9a9a"  # secondary reference marks
 MARKERS = ("o", "^", "s", "D", "v")
 LINE_STYLES = ("-", "--", ":", "-.")
 
-
-def line_look(index: int, points: int = 0, count: int = 1) -> dict:
-    """Matplotlib keywords that set line `index` of a plot apart in black and white: its own marker and, past the five
-    markers, a dashed, dotted or dash-dot line. A dense line (`points` above 24) carries about 8 markers, staggered between
-    the `count` lines of the plot so that markers of lines on top of each other do not hide one another."""
-    look = {"marker": MARKERS[index % len(MARKERS)], "linestyle": LINE_STYLES[(index // len(MARKERS)) % len(LINE_STYLES)]}
-    if points > 24:
-        every = -(-points // 8)
-        look["markevery"] = (round(every * (index + 0.5) / count) % every, every)
-    return look
-
 # The panel style of the learning and body plots (scripts/learning/evaluate.py, scripts/body/make_body_demos.py, make_demo.py).
 TITLE_INK = "#0b0b0b"
 LABEL_INK = "#52514e"

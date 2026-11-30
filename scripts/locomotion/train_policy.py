@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 from mojito.locomotion.env import EnvConfig, LocomotionEnv, Randomisation
 from mojito.locomotion.rollout import EVAL_SEEDS, summarise
 from mojito.locomotion.train import train
-from mojito.palette import BLUE, GREY, INK, ORANGE, line_look
+from mojito.palette import BLUE, GREY, INK, ORANGE
 from mojito.results import repo_path, results_path, write_result
 
 FAST_COMMAND = (0.30, 0.0, 0.0)     # faster than the training range (0.05 to 0.25 m/s): the scripted trot fails here
@@ -50,8 +50,8 @@ def main():
         "randomisation": vars(config.randomisation), "reward_weights": vars(config.reward), "results": evaluation})
     figure, axis = plt.subplots(figsize=(6, 3.5))
     iterations = [row["iteration"] for row in history]
-    axis.plot(iterations, [row["mean_return"] for row in history], color=BLUE, ms=4, label="mean of candidates", **line_look(0, len(iterations), 2))
-    axis.plot(iterations, [row["best_return"] for row in history], color=ORANGE, ms=4, label="best candidate", **line_look(1, len(iterations), 2))
+    axis.plot(iterations, [row["mean_return"] for row in history], color=BLUE, label="mean of candidates")
+    axis.plot(iterations, [row["best_return"] for row in history], color=ORANGE, label="best candidate")
     axis.axhline(evaluation["scripted_trot_randomised"]["mean_return"], color=GREY, linestyle="--", label="scripted trot (held-out)")
     axis.set_xlabel("iteration", color=INK)
     axis.set_ylabel("episode return", color=INK)

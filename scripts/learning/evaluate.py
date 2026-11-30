@@ -17,7 +17,7 @@ from matplotlib.colors import LinearSegmentedColormap
 import mojito  # noqa: E402
 from mojito import palette  # noqa: E402
 from mojito.learning.backend import add_backend_argument  # noqa: E402
-from mojito.palette import BLUE, LABEL_INK as INK2, ORANGE, TITLE_INK as INK, line_look  # noqa: E402
+from mojito.palette import BLUE, LABEL_INK as INK2, ORANGE, TITLE_INK as INK  # noqa: E402
 from mojito.results import repo_path, results_path, write_result  # noqa: E402
 from mojito.robot import leg  # noqa: E402
 
@@ -106,8 +106,8 @@ def main():
         log = json.load(open(args.log))["log"]
         steps = [entry["step"] for entry in log]
         fig, ax = plt.subplots(figsize=(6.4, 3.6))
-        ax.plot(steps, [entry["median_mm"] for entry in log], color=BLUE, ms=5, label="median", **line_look(0, len(steps), 2))
-        ax.plot(steps, [entry["p95_mm"] for entry in log], color=ORANGE, ms=5, label="95th percentile", **line_look(1, len(steps), 2))
+        ax.plot(steps, [entry["median_mm"] for entry in log], color=BLUE, label="median")
+        ax.plot(steps, [entry["p95_mm"] for entry in log], color=ORANGE, label="95th percentile")
         ax.set_yscale("log")
         ax.set_xlabel("training step")
         ax.set_ylabel("foot position error (mm)")
@@ -120,8 +120,8 @@ def main():
 
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
     percent_at_or_below = np.arange(1, n_targets + 1) / n_targets * 100
-    ax.plot(np.sort(errors), percent_at_or_below, color=BLUE, ms=5, label="told each leg's lengths", **line_look(0, n_targets, 2))
-    ax.plot(np.sort(errors_blind), percent_at_or_below, color=ORANGE, ms=5, label="assuming nominal lengths", **line_look(1, n_targets, 2))
+    ax.plot(np.sort(errors), percent_at_or_below, color=BLUE, label="told each leg's lengths")
+    ax.plot(np.sort(errors_blind), percent_at_or_below, color=ORANGE, label="assuming nominal lengths")
     ax.set_xscale("log")
     ax.set_xlabel("foot position error (mm)")
     ax.set_ylabel("% of targets at or below")
@@ -157,8 +157,8 @@ def main():
     deviation_percent = np.array([row[0] for row in sweep]) * 100
     tolerance_percent = config.length_tolerance * 100
     ax.axvspan(-tolerance_percent, tolerance_percent, color="#f0efec", lw=0)
-    ax.plot(deviation_percent, [row[1] for row in sweep], color=BLUE, ms=4, label="median", **line_look(0))
-    ax.plot(deviation_percent, [row[2] for row in sweep], color=ORANGE, ms=4, label="95th percentile", **line_look(1))
+    ax.plot(deviation_percent, [row[1] for row in sweep], color=BLUE, marker="o", ms=4, label="median")
+    ax.plot(deviation_percent, [row[2] for row in sweep], color=ORANGE, marker="o", ms=4, label="95th percentile")
     ax.set_yscale("log")
     ax.text(0, ax.get_ylim()[1], "trained range", ha="center", va="top", color=INK2)
     ax.set_xlabel("all three link lengths scaled by (%)")

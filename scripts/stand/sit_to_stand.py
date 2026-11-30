@@ -13,7 +13,7 @@ import os
 
 import numpy as np
 
-from mojito.palette import AQUA, BLUE, INK, ORANGE, line_look
+from mojito.palette import AQUA, BLUE, INK, ORANGE
 from mojito.results import defaults_of, results_path, write_result
 from mojito.robot import statics
 from mojito.sim import actuators, stand
@@ -93,9 +93,9 @@ def main():
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 3, figsize=(14, 4), sharey=True)
     for ax, (kp, kd, res) in zip(axes, GAINS):
-        for index, (mass, colour) in enumerate(((1.5, AQUA), (3.0, BLUE), (4.0, ORANGE))):
+        for mass, colour in ((1.5, AQUA), (3.0, BLUE), (4.0, ORANGE)):
             r = series[(kp, res, mass, 2.0)]
-            ax.plot(r["time_s"], r["peak_torque_nm"] / r["servo_limit_nm"], color=colour, lw=1.6, ms=4, **line_look(index, len(r["time_s"]), 3),
+            ax.plot(r["time_s"], r["peak_torque_nm"] / r["servo_limit_nm"], color=colour, lw=1.6,
                     label=f'{mass:g} kg{"" if r["stood"] else " (did not stand)"}')
         ax.axhline(1.0, color=INK, ls="--", lw=0.8)
         ax.set_title(_name(kp, kd, res).replace(".m/rad", "·m/rad") + "\n2 s rise from t = 1 s", fontsize=9, color=INK)

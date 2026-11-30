@@ -30,7 +30,7 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import mojito  # noqa: E402
 from mojito import palette  # noqa: E402
 from mojito.learning.backend import add_backend_argument  # noqa: E402
-from mojito.palette import AQUA, BLUE, GRID, LABEL_INK as INK2, ORANGE, line_look  # noqa: E402
+from mojito.palette import AQUA, BLUE, GRID, LABEL_INK as INK2, ORANGE  # noqa: E402
 from mojito.results import repo_path, results_path, write_result  # noqa: E402
 from mojito.robot import body, gaits  # noqa: E402
 
@@ -124,8 +124,8 @@ def animate(robot, script, path, dpi=80):
     label, series = script["inputs"]
     ax_in.set_title(label)
     if series:
-        for index, ((name, y), c) in enumerate(zip(series, (BLUE, ORANGE, AQUA))):
-            ax_in.plot(script["t"], y, color=c, ms=4, label=name, **line_look(index, len(script["t"]), len(series)))
+        for (name, y), c in zip(series, (BLUE, ORANGE, AQUA)):
+            ax_in.plot(script["t"], y, color=c, label=name)
         ax_in.legend(frameon=False, ncol=3, loc="upper right", fontsize=8, handlelength=1.2, borderaxespad=0)
         lo, hi = ax_in.get_ylim(); ax_in.set_ylim(lo, hi + 0.35 * (hi - lo))
     else:
@@ -139,7 +139,7 @@ def animate(robot, script, path, dpi=80):
         ax_in.grid(False)
     ax_q.set_title("Model output: front-left joint angles (deg)")
     for j, (name, c) in enumerate(zip(("abduction", "hip", "knee"), (BLUE, ORANGE, AQUA))):
-        ax_q.plot(script["t"], np.degrees(script["joint_angles"][:, 0, j]), color=c, ms=4, label=name, **line_look(j, len(script["t"]), 3))
+        ax_q.plot(script["t"], np.degrees(script["joint_angles"][:, 0, j]), color=c, label=name)
     ax_q.legend(frameon=False, ncol=3, loc="upper right", fontsize=8, handlelength=1.2, borderaxespad=0)
     lo, hi = ax_q.get_ylim(); ax_q.set_ylim(lo, hi + 0.4 * (hi - lo))
     ax_e.set_title("Worst foot error across the four legs (mm)")

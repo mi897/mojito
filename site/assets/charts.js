@@ -36,29 +36,6 @@
     }
   }
   const shapeOf = s => s.markers === true ? 'circle' : s.markers;
-  /* Give every `markers: true` series its own shape: the MARKERS not named by another series, in order; past those, the
-     same shapes again with a dashed, then a dotted line (unless the series sets its own dash). Named shapes stay. */
-  function distinctLooks(series) {
-    const named = new Set(series.map(s => s.markers).filter(m => typeof m === 'string'));
-    const free = MARKERS.filter(m => !named.has(m)), cycle = ['', 'dashed', 'dotted'];
-    let k = 0;
-    return series.map(s => {
-      if (s.markers !== true) return s;
-      const round = Math.floor(k / free.length), look = { markers: free[k % free.length] };
-      k += 1;
-      if (round && !s.dashed) look.dashed = cycle[round % cycle.length] || false;
-      return Object.assign({}, s, look);
-    });
-  }
-  /* Indices of the points that carry a marker: all of them, or for a dense line about 8, staggered between series
-     (`order` of `count`) so that markers of lines on top of each other do not hide one another. */
-  function markedIndices(s, order, count) {
-    const n = s.points.length, every = s.markEvery || (n > 24 ? Math.ceil(n / 8) : 1);
-    const start = every > 1 ? Math.round(every * (order + 0.5) / count) % every : 0;
-    const out = [];
-    for (let i = start; i < n; i += every) out.push(i);
-    return out;
-  }
   /* A line chart's legend key drawn as the series is: a short line (dashed or dotted if the series is) and its marker. */
   function legendSwatch(s) {
     const st = `stroke:${s.color};stroke-width:1.8`, dash = dashOf(s);
@@ -126,12 +103,10 @@
     if (opts.x && opts.x.label) svgEl('text', { x: m.l + pw / 2, y: F.H - 6, 'text-anchor': 'middle' }, gy, opts.x.label);
   }
 
-  /* series: [{name, color, points:[[x,y]...], dashed (true or 'dashed', 'dotted'), markers (true = the next free shape, or one of MARKERS), markEvery, width, labelLast}].
-     Dense lines (more than 24 points) carry about 8 markers unless markEvery says otherwise.
+  /* series: [{name, color, points:[[x,y]...], dashed (true or 'dashed', 'dotted'), markers (true = circle, or one of MARKERS), width, labelLast}].
      The legend shows each series' line and marker. */
   function line(el, opts) {
-    opts = Object.assign({}, opts, { series: distinctLooks(opts.series), lineLegend: true });
-    const F = frame(el, opts), { m, pw, ph, svg } = F;
+    const F = frame(el, Object.assign({}, opts, { lineLegend: true })), { m, pw, ph, svg } = F;
     const all = opts.series.flatMap(s => s.points);
     const sx = scale(opts.x, all.map(p => p[0]), 0.02), sy = scale(opts.y, all.map(p => p[1]).concat((opts.hlines || []).map(h => h.y)));
     axes(svg, F, sx, sy, opts);
@@ -145,11 +120,11 @@
       if (v.label) svgEl('text', { x: px(v.x) + 4, y: m.t + 12, style: `fill:${v.color || 'var(--muted)'}` }, svg, v.label);
     });
     const pts = [];
-    opts.series.forEach((s, order) => {
+    opts.series.forEach(s => {
       const d = s.points.map((p, i) => (i ? 'L' : 'M') + px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1)).join('');
       const dash = dashOf(s);
       if (s.width !== 0) svgEl('path', { d, fill: 'none', style: `stroke:${s.color};stroke-width:${s.width || 2.2};stroke-linejoin:round;stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}` }, svg);
-      if (s.markers) markedIndices(s, order, opts.series.length).map(i => s.points[i]).forEach(p => svgEl('path', { d: markerPath(shapeOf(s), px(p[0]), py(p[1]), s.markerSize || 3.6),
+      if (s.markers) s.points.forEach(p => svgEl('path', { d: markerPath(shapeOf(s), px(p[0]), py(p[1]), s.markerSize || 3.6),
         style: `fill:${p[2] === 'open' ? 'var(--panel)' : s.color};stroke:${s.color};stroke-width:1.8;stroke-linejoin:round` }, svg));
       s.points.forEach(p => pts.push({ x: px(p[0]), y: py(p[1]), s, p }));
     });
