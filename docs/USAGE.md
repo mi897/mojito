@@ -56,6 +56,14 @@ writes the mean and spread over seeds; `scripts/gpusim/evaluate_policy.py` re-ev
 kernels (about a minute, then cached in `~/.cache/warp`). `scripts/gpusim/benchmark_backends.py` times CPU MuJoCo, MuJoCo Warp
 and, if installed by hand, MJX. The tests in `tests/gpusim/` run without a GPU on Warp's CPU device.
 
+Watching the policies walk: `uv run --extra sim python scripts/locomotion/watch_policy.py` (or `just watch`) opens the MuJoCo
+viewer with a chase camera and a control window. Its dropdown lists the scripted trot and every `weights/loco_policy*.npz`, and
+switches between them while the robot walks (the robot is not reset, so the feet can jump at the switch; press Reset for a clean
+start). Sliders set the forward and yaw-rate commands (the policies were trained on 0.05 to 0.25 m/s forward) and the playback
+speed; a checkbox randomises mass, friction and servos on the next reset. It runs the CPU `LocomotionEnv` in real time (no GPU
+needed), resets when the robot falls, shows speed over the last 2 s, tilt and peak torque, and writes no results. Needs a
+display and tkinter. Close either window to quit.
+
 ## One leg
 
 Link lengths are never constants inside the maths. Every function takes them

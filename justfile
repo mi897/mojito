@@ -62,6 +62,10 @@ try-gait *args:
 live *args:
     {{py}} scripts/gait/live_gait.py {{args}}
 
+# Watch the scripted trot and the learned policies in the MuJoCo viewer, with a dropdown to switch
+watch *args:
+    {{py}} scripts/locomotion/watch_policy.py {{args}}
+
 # Build the website data from results/
 site-build:
     {{py}} scripts/website/build_site.py
