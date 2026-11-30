@@ -27,7 +27,7 @@ current weights and skips the slow sweeps; `just results-from-weights` re-runs o
 
 `uv run --extra sim python scripts/locomotion/train_policy.py --iterations 150 --workers 4 --seed 0` trains the residual foot-offset
 policy (NumPy evolution strategies, CPU worker processes, about 15 min on 4 CPUs) and compares it with the scripted trot on 40
-held-out episodes; it writes `weights/loco_policy.npz` and `results/locomotion/`. It does not use a GPU (see `docs/STAGE2.md`,
+held-out episodes; it writes `weights/locomotion_policy.npz` and `results/locomotion/`. It does not use a GPU (see `docs/STAGE2.md`,
 "Next steps for package 7"). The code is in `mojito/locomotion/`.
 
 PPO on a GPU: install the CUDA build of PyTorch with `./scripts/setup.sh --gpu` (or `uv sync --extra sim --extra torch-gpu`; the
@@ -39,7 +39,7 @@ cu128 wheel, which supports RTX 50xx cards), check it with
 `--device auto` uses CUDA when available (`cuda` fails loudly if not; `cpu` forces the CPU). The network and the PPO updates run
 on the device; the physics still runs on CPU worker processes (`--envs`, one per process), which take about 95% of the time
 (2048 steps in about 2.4 s on 8 workers, update about 0.12 s on an RTX 5070, measured on a 3-iteration check). It writes
-`weights/loco_policy_ppo_seed<seed>.npz` (the same layout as `loco_policy.npz`, loads in `MLPPolicy.load` without PyTorch) and
+`weights/locomotion_policy_ppo_seed<seed>.npz` (the same layout as `locomotion_policy.npz`, loads in `MLPPolicy.load` without PyTorch) and
 `results/locomotion/ppo_{training_log,eval}_seed<seed>.json`, `ppo_learning_seed<seed>.png`; `--no-eval` skips the 240 held-out
 episodes for a quick check.
 
@@ -48,7 +48,7 @@ GPU physics (`mojito/gpusim/`, MuJoCo Warp): `uv sync --extra sim --extra torch-
     uv run --extra sim --extra gpu-sim python scripts/gpusim/train_ppo_gpu.py --iterations 500 --worlds 4096 --seed 0
 
 runs PPO on 4096 worlds stepped on the GPU (42 min for 500 iterations, 45 million samples, on an RTX 5070) and evaluates the policy
-on the CPU environment's 40 held-out episodes. Writes `weights/loco_policy_ppo_gpu_seed<seed>.npz` and
+on the CPU environment's 40 held-out episodes. Writes `weights/locomotion_policy_ppo_gpu_seed<seed>.npz` and
 `results/gpusim/ppo/training/ppo_gpu_training_log_seed<seed>.json` and `ppo_gpu_learning_seed<seed>.png`,
 `results/gpusim/ppo/evaluation/ppo_gpu_eval_seed<seed>.json`. It shows one progress line (iteration, samples, return, time left;
 `--verbose` prints every iteration too); `--tag` names a variant. `scripts/gpusim/summarise_seeds.py --tag margin --seeds 0 1 2 3 4`
@@ -57,7 +57,7 @@ kernels (about a minute, then cached in `~/.cache/warp`). `scripts/gpusim/benchm
 and, if installed by hand, MJX. The tests in `tests/gpusim/` run without a GPU on Warp's CPU device.
 
 Watching the policies walk: `uv run --extra sim python scripts/locomotion/watch_policy.py` (or `just watch`) opens the MuJoCo
-viewer with a chase camera and a control window. Its dropdown lists the scripted trot and every `weights/loco_policy*.npz`, and
+viewer with a chase camera and a control window. Its dropdown lists the scripted trot and every `weights/locomotion_policy*.npz`, and
 switches between them while the robot walks (the robot is not reset, so the feet can jump at the switch; press Reset for a clean
 start). Sliders set the forward and yaw-rate commands (the policies were trained on 0.05 to 0.25 m/s forward) and the playback
 speed; a checkbox randomises mass, friction and servos on the next reset. It runs the CPU `LocomotionEnv` in real time (no GPU

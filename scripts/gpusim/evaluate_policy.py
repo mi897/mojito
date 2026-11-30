@@ -2,7 +2,7 @@
 on the current environment and reward. For a policy trained before a change to the environment or the reward, so it can be
 compared with later ones on the same terms. Needs mujoco only (the policy loads as an MLPPolicy).
 
-    uv run --extra sim python scripts/gpusim/evaluate_policy.py weights/loco_policy_ppo_gpu_seed0.npz --out ppo_gpu_reeval_seed0.json
+    uv run --extra sim python scripts/gpusim/evaluate_policy.py weights/locomotion_policy_ppo_gpu_seed0.npz --out ppo_gpu_reeval_seed0.json
 """
 import argparse
 

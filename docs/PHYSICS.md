@@ -42,7 +42,7 @@ A policy (a 47-input, 12-output network with two hidden layers of 64) adds foot 
 through the closed-form IK and the servo model. It observes only the joint sensors, the IMU, the command and its last
 action, never the true body velocity. Each episode draws the mass, foot friction, servo strength, latency and the commanded
 speed (0.05 to 0.25 m/s). A first slice trained by evolution strategies on the CPU (`scripts/locomotion/train_policy.py`,
-`results/locomotion/loco_eval.json`) tracked somewhat better than the scripted trot; its figures were measured before two
+`results/locomotion/locomotion_evaluation.json`) tracked somewhat better than the scripted trot; its figures were measured before two
 environment fixes and do not reproduce on the current environment (`docs/STAGE2.md`).
 
 The environment was then ported to the GPU (`mojito/gpusim/`, MuJoCo Warp; each part tested against the CPU original, the

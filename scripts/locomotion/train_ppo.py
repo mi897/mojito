@@ -1,7 +1,7 @@
 """Work package 7: train the residual foot-offset policy with PPO (PyTorch; network on CUDA when available, physics on CPU
 worker processes), then compare it with the scripted trot on the same held-out episodes as `train_policy.py`.
 
-Writes, per seed: weights/loco_policy_ppo_seed<seed>.npz (the `MLPPolicy` layout, loads without PyTorch),
+Writes, per seed: weights/locomotion_policy_ppo_seed<seed>.npz (the `MLPPolicy` layout, loads without PyTorch),
 results/locomotion/ppo_training_log_seed<seed>.json, ppo_eval_seed<seed>.json and ppo_learning_seed<seed>.png.
 Needs mujoco and torch. Placeholder robot, servo model and friction throughout.
 
@@ -47,7 +47,7 @@ def main():
     policy, history = train(config, settings, iterations=args.iterations, seed=args.seed, device=str(device))
     training_seconds = time.time() - started
     suffix = f"seed{args.seed}"
-    policy.save(repo_path("weights", f"loco_policy_ppo_{suffix}.npz"))
+    policy.save(repo_path("weights", f"locomotion_policy_ppo_{suffix}.npz"))
     run = {"torch": torch.__version__, "device": str(device), "device_name": device_name, "training_seconds": training_seconds,
            "iterations": args.iterations, "seed": args.seed, "settings": asdict(settings)}
     write_result(results_path("locomotion", f"ppo_training_log_{suffix}.json"), {

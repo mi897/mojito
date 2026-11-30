@@ -27,7 +27,7 @@ class TestWatchPolicy(unittest.TestCase):
         cls.controllers = cls.script.controller_names()
 
     def test_lists_the_scripted_trot_and_every_policy(self):
-        weights = sorted(glob.glob(os.path.join(HERE_ROOT, "weights", "loco_policy*.npz")))
+        weights = sorted(glob.glob(os.path.join(HERE_ROOT, "weights", "locomotion_policy*.npz")))
         self.assertEqual(next(iter(self.controllers)), self.script.SCRIPTED)
         self.assertIsNone(self.controllers[self.script.SCRIPTED])
         listed = sorted(os.path.abspath(path) for path in self.controllers.values() if path is not None)
