@@ -366,7 +366,7 @@
       Charts.line($('c-ppo-track'), { x: { label: 'commanded speed, m/s', fmt: v => f(v, 2) }, y: { label: 'achieved speed, m/s', fmt: v => f(v, 3) },
         vlines: [{ x: top, label: 'edge of training range' }],
         series: [{ name: 'commanded', color: 'var(--muted)', dashed: true, points: rows.policy.map(r => [r.commanded_m_s, r.commanded_m_s]) },
-                 { name: 'scripted trot', color: O, markers: true, points: pts('scripted_trot') },
+                 { name: 'scripted trot', color: O, markers: 'triangle', points: pts('scripted_trot') },
                  { name: `trained policy${seed !== undefined ? ' (seed ' + seed + ')' : ''}`, color: B, markers: true, points: pts('policy') }] });
     }
     const PPO = R.ppo_gpu_margin_seeds_summary;

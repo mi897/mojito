@@ -79,7 +79,7 @@
     if (opts.x && opts.x.label) svgEl('text', { x: m.l + pw / 2, y: F.H - 6, 'text-anchor': 'middle' }, gy, opts.x.label);
   }
 
-  /* series: [{name, color, points:[[x,y]...], dashed, markers, width, labelLast}] */
+  /* series: [{name, color, points:[[x,y]...], dashed, markers (true for circles, 'triangle'), width, labelLast}] */
   function line(el, opts) {
     const F = frame(el, opts), { m, pw, ph, svg } = F;
     const all = opts.series.flatMap(s => s.points);
@@ -98,7 +98,13 @@
     opts.series.forEach(s => {
       const d = s.points.map((p, i) => (i ? 'L' : 'M') + px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1)).join('');
       if (s.width !== 0) svgEl('path', { d, fill: 'none', style: `stroke:${s.color};stroke-width:${s.width || 2.2};stroke-linejoin:round;stroke-linecap:round${s.dashed ? ';stroke-dasharray:6 4' : ''}` }, svg);
-      if (s.markers) s.points.forEach(p => svgEl('circle', { cx: px(p[0]), cy: py(p[1]), r: s.markerSize || 3.6, style: `fill:${p[2] === 'open' ? 'var(--panel)' : s.color};stroke:${s.color};stroke-width:1.8` }, svg));
+      if (s.markers) s.points.forEach(p => {
+        const x = px(p[0]), y = py(p[1]), r = s.markerSize || 3.6, style = `fill:${p[2] === 'open' ? 'var(--panel)' : s.color};stroke:${s.color};stroke-width:1.8`;
+        if (s.markers === 'triangle') {  // equilateral, centred on the point, about the area of the circle
+          const t = r * 1.35;
+          svgEl('path', { d: `M${x} ${y - t}L${x + t * 0.866} ${y + t / 2}L${x - t * 0.866} ${y + t / 2}Z`, style: style + ';stroke-linejoin:round' }, svg);
+        } else svgEl('circle', { cx: x, cy: y, r, style }, svg);
+      });
       s.points.forEach(p => pts.push({ x: px(p[0]), y: py(p[1]), s, p }));
     });
     const dot = svgEl('circle', { r: 6, fill: 'none', style: 'stroke:var(--ink);stroke-width:1.6;display:none' }, svg);
