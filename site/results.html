@@ -363,7 +363,7 @@
     if (SPEED) {
       const rows = SPEED.results, seed = (SPEED.weights.match(/seed(\d+)/) || [])[1], top = SPEED.training_command_range[0][1];
       const pts = k => rows[k].map(r => [r.commanded_m_s, r.achieved_mean_m_s]);
-      Charts.line($('c-ppo-track'), { legendShapes: true, x: { label: 'commanded speed, m/s', fmt: v => f(v, 2) }, y: { label: 'achieved speed, m/s', fmt: v => f(v, 3) },
+      Charts.line($('c-ppo-track'), { x: { label: 'commanded speed, m/s', fmt: v => f(v, 2) }, y: { label: 'achieved speed, m/s', fmt: v => f(v, 3) },
         vlines: [{ x: top, label: 'edge of training range' }],
         series: [{ name: 'commanded', color: 'var(--muted)', dashed: true, points: rows.policy.map(r => [r.commanded_m_s, r.commanded_m_s]) },
                  { name: 'scripted trot', color: O, markers: 'triangle', points: pts('scripted_trot') },

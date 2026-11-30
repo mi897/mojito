@@ -216,6 +216,10 @@ the run used (`gait_replay.settings_for`, `actuators.ServoParams`, `results.defa
   result of the `tests` GitHub Actions workflow, which runs both backends.
 - Plots follow one palette (`BLUE`, `ORANGE`, `AQUA`, `PURPLE`, `INK`, `GREY` from `mojito/palette.py`; never redefine
   them in a script), one y-axis per chart, text in neutral ink.
+- Line plots (Matplotlib and the site's `Charts.line`) must read in black and white: give each line its own marker shape and,
+  where it helps (a reference such as "commanded", or lines that overlap), a dashed or dotted line, and make the legend
+  show each line's marker and dash. Shapes and dashes come from `mojito/palette.py` (`MARKERS`, `LINE_STYLES`) or, on the
+  site, the same set in `site/assets/charts.js` (`markers: 'triangle'`, `dashed: 'dotted'`); colour stays as well.
 
 ## Open questions for the owner
 
