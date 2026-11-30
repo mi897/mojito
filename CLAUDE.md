@@ -61,7 +61,7 @@ scripts/               entry points, one folder per topic
   gait/                gait_replay, gait_speed_diagnosis, pace_diagnosis, make_gait_replay_demo, make_gait_iso_demos, try_gait, live_gait (+ live_gait.html)
   gait/sweeps/         trot_period_sweep, trot_period_robustness, trot_1p7_parameter_sweep, trot_1p7_one_at_a_time, trot_1p7_kp_kd_grid, trot_1p7_combined
                        and a plot_<name> for each (outputs in results/gait/sweeps/{period,parameters,servo_gains,combined}/)
-  locomotion/          train_policy (ES, CPU), train_ppo (PPO, PyTorch, CUDA when available)
+  locomotion/          train_policy (ES, CPU), train_ppo (PPO, PyTorch, CUDA when available), watch_policy (MuJoCo viewer, dropdown of scripted trot and saved policies)
   gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds),
                        evaluate_policy (re-evaluate saved weights), summarise_seeds (mean and spread over seeds)
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
@@ -112,6 +112,7 @@ python scripts/stand/make_stand_demo.py          # results/stand/stand_demo.gif,
 python scripts/gait/gait_replay.py              # results/gait/gait_replay.json (needs mujoco)
 python scripts/gait/try_gait.py --help          # try other gait timings in physics, GIF in results/gait/try/
 python scripts/gait/live_gait.py                # browser UI at 127.0.0.1:8765: sliders change the gait while it runs; keyboard or gamepad drive it (walk mode, or pose mode that tilts the body), chase camera
+python scripts/locomotion/watch_policy.py       # MuJoCo viewer + control window: switch between the scripted trot and every weights/loco_policy*.npz while it walks (just watch)
 uv sync --extra sim --extra torch-gpu --extra gpu-sim   # GPU learning: CUDA PyTorch and MuJoCo Warp (NVIDIA GPU)
 python scripts/gpusim/train_ppo_gpu.py --iterations 500 --seed 0   # PPO on 4096 GPU worlds, evaluated on the CPU env -> results/gpusim/ppo/{training,evaluation}/
 python scripts/gpusim/summarise_seeds.py --tag margin              # mean and spread over seeds -> results/gpusim/ppo/evaluation/
