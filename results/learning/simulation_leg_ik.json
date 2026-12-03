@@ -26,12 +26,12 @@
   "max_mm": 8.41506354490346
  },
  "provenance": {
-  "git_commit": "6c0ef0634b48ac4783ed9ec1bfab45054ffbcda2",
+  "git_commit": "005eac593c28606c8058e994a0fa8d14c900fd0c",
   "git_dirty": false,
   "script": "scripts/learning/evaluate_simulation_leg.py",
   "argv": [],
   "python": "3.12.3",
   "numpy": "2.5.4",
-  "utc": "2026-12-03T09:33:39Z"
+  "utc": "2026-12-03T15:01:04Z"
  }
 }
