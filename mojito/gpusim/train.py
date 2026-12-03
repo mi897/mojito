@@ -67,7 +67,8 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
     settings = settings or GPUPPOSettings()
     torch.manual_seed(seed)
     env = BatchedLocomotionEnv(settings.n_worlds, config, seed=seed, device=device, stagger_first_episodes=True)
-    policy = TorchMLPPolicy(N_OBSERVATIONS, N_ACTIONS, hidden=settings.hidden, seed=seed, device=device, initial_log_std=settings.initial_log_std)
+    policy = TorchMLPPolicy(N_OBSERVATIONS, N_ACTIONS, hidden=settings.hidden, seed=seed, device=device, initial_log_std=settings.initial_log_std,
+                            action_mode=env.config.action_mode, ik=env.config.ik)
     value_network = ValueNetwork(N_OBSERVATIONS, hidden=settings.hidden, seed=seed + 1, device=device)
     parameters = [*policy.parameters(), *value_network.parameters()]
     optimiser = torch.optim.Adam(parameters, lr=settings.learning_rate)

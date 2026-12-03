@@ -63,6 +63,7 @@ STAND_TIME = 0.5       # s standing before the gait blends in
 RAMP_TIME = 0.5        # s to blend from the standing feet to the trot
 N_OBSERVATIONS = 12 + 12 + 3 + 3 + 12 + 2 + 3
 N_ACTIONS = 12
+PREVIOUS_ACTION_SLICE = slice(30, 42)  # where the observation holds the previous action (`observation`)
 
 
 @dataclass

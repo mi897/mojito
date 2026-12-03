@@ -45,8 +45,9 @@ class TorchMLPPolicy(torch.nn.Module):
     updates) is kept; the flat NumPy vector of `MLPPolicy.parameters` is `flat_parameters` / `set_flat_parameters`."""
 
     def __init__(self, n_inputs: int, n_outputs: int, hidden=(64, 64), seed: int = 0, device: str = "auto",
-                 initial_log_std: float = -1.0, dtype=torch.float32):
+                 initial_log_std: float = -1.0, dtype=torch.float32, action_mode: str = "residual", ik: str = "analytic"):
         super().__init__()
+        self.action_mode, self.ik = action_mode, ik  # what the actions mean (policy.py)
         self.device = resolve_device(device)
         self.dtype = dtype
         reference = MLPPolicy(n_inputs, n_outputs, hidden=hidden, seed=seed)
@@ -91,7 +92,8 @@ class TorchMLPPolicy(torch.nn.Module):
     def to_numpy(self) -> MLPPolicy:
         """An `MLPPolicy` with these weights (float64), for evaluation without PyTorch."""
         weights = [weight.detach().cpu().double().numpy() for weight in self.weights]
-        policy = MLPPolicy(weights[0].shape[0], weights[-1].shape[1], hidden=tuple(weight.shape[1] for weight in weights[:-1]))
+        policy = MLPPolicy(weights[0].shape[0], weights[-1].shape[1], hidden=tuple(weight.shape[1] for weight in weights[:-1]),
+                           action_mode=self.action_mode, ik=self.ik)
         policy.weights = weights
         policy.biases = [bias.detach().cpu().double().numpy() for bias in self.biases]
         return policy
@@ -100,14 +102,15 @@ class TorchMLPPolicy(torch.nn.Module):
     def from_numpy(cls, policy: MLPPolicy, device: str = "auto", initial_log_std: float = -1.0, dtype=torch.float32) -> "TorchMLPPolicy":
         hidden = tuple(weight.shape[1] for weight in policy.weights[:-1])
         result = cls(policy.weights[0].shape[0], policy.weights[-1].shape[1], hidden=hidden, device=device,
-                     initial_log_std=initial_log_std, dtype=dtype)
+                     initial_log_std=initial_log_std, dtype=dtype, action_mode=policy.action_mode, ik=policy.ik)
         result.set_flat_parameters(policy.parameters())
         return result
 
     def save(self, path) -> None:
         reference = self.to_numpy()
         np.savez(path, **{f"W{i}": weight for i, weight in enumerate(reference.weights)},
-                 **{f"b{i}": bias for i, bias in enumerate(reference.biases)}, log_std=self.log_std.detach().cpu().double().numpy())
+                 **{f"b{i}": bias for i, bias in enumerate(reference.biases)}, log_std=self.log_std.detach().cpu().double().numpy(),
+                 action_mode=self.action_mode, ik=self.ik)
 
     @classmethod
     def load(cls, path, device: str = "auto", dtype=torch.float32) -> "TorchMLPPolicy":

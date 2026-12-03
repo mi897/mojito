@@ -53,7 +53,7 @@ mojito/                the library, in six subpackages (each holds at most about
                        torch_policy.py (the MLP in PyTorch + value network), vec_env.py (envs in worker processes), ppo.py (PPO, network on CUDA)
   gpusim/              GPU physics (needs --extra gpu-sim): kinematics.py (batched IK and trot, torch; NetworkKinematics: the IK network), servo.py (servo model as a Warp kernel),
                        physics.py (BatchedRobot on MuJoCo Warp: per-world mass and friction, CUDA graph per control period), env.py
-                       (BatchedLocomotionEnv, the CPU env's maths per world), train.py (PPO with rollouts on the GPU)
+                       (BatchedLocomotionEnv, the CPU env's maths per world), train.py (PPO with rollouts on the GPU), imitation.py (behaviour cloning and DAgger of a foot-position policy from the residual expert)
   sim/                 mjcf.py (MuJoCo model from a URDF), actuators.py (servo model), sensors.py (joint sensor, IMU),
                        robot.py (SimRobot: the actuated model, joint lookups, foot loads, pose readouts), stand.py, gait_replay.py, clearance.py (servo-box distances),
                        design_sweep.py, gait_plots.py, live_sim.py (need mujoco, except actuators and sensors)
@@ -69,14 +69,14 @@ scripts/               entry points, one folder per topic
   gait/sweeps/         trot_period_sweep, trot_period_robustness, trot_1p7_parameter_sweep, trot_1p7_one_at_a_time, trot_1p7_kp_kd_grid, trot_1p7_combined
                        and a plot_<name> for each (outputs in results/gait/sweeps/{period,parameters,servo_gains,combined}/)
   locomotion/          train_policy (ES, CPU), train_ppo (PPO, PyTorch, CUDA when available), watch_policy (MuJoCo viewer, dropdown of scripted trot and saved policies), measure_expert_feet
-  gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds),
+  gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds), train_imitation_gpu (foot-position policy imitating the expert),
                        evaluate_policy (re-evaluate saved weights), commanded_speed_sweep (scripted trot and a policy at 11 commanded speeds), summarise_seeds (mean and spread over seeds)
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
   tracking/            watch_training (+ watch_training.html): the local page for training runs
 tests/                 unittest suites, mirroring the layout: geometry/, robot/, learning/, sim/, locomotion/, gpusim/, website/, tracking/;
                        test_results.py for mojito/results.py (and that scripts use it and the palette); test_training_progress.py; test_naming.py (renamed shortenings stay gone)
 weights/ik_leg.npz     the trained leg network (ik_leg_simulation.npz: the same for the simulator's 50/150/150 mm leg)
-results/               generated, committed: learning/, body/, stand/, design/, gait/, locomotion/, gpusim/ (json metrics, png plots, gif animations); gait/sweeps/ has period/, parameters/, servo_gains/, combined/; gpusim/ppo/ has training/, evaluation/
+results/               generated, committed: learning/, body/, stand/, design/, gait/, locomotion/, gpusim/ (json metrics, png plots, gif animations); gait/sweeps/ has period/, parameters/, servo_gains/, combined/; gpusim/ppo/ has training/, evaluation/; gpusim/imitation/
 docs/NAMING.md         naming and equation-commenting conventions
 docs/USAGE.md  RESULTS.md  PHYSICS.md   usage, geometry results, physics results
 docs/PLAN.md           roadmap;  docs/LITERATURE.md  literature review (arXiv, 2021-2026);  docs/PAPER_COMPARISONS.md  comparisons with papers and things to try;  docs/STAGE2.md  current stage;  docs/demo.html  interactive leg demo (generated)
@@ -124,6 +124,7 @@ python scripts/gait/live_gait.py                # browser UI at 127.0.0.1:8765: 
 python scripts/locomotion/watch_policy.py       # MuJoCo viewer + control window: switch between the scripted trot and every weights/locomotion_policy*.npz while it walks (just watch)
 uv sync --extra sim --extra torch-gpu --extra gpu-sim   # GPU learning: CUDA PyTorch and MuJoCo Warp (NVIDIA GPU)
 python scripts/gpusim/train_ppo_gpu.py --iterations 500 --seed 0   # PPO on 4096 GPU worlds, evaluated on the CPU env -> results/gpusim/ppo/{training,evaluation}/
+python scripts/gpusim/train_imitation_gpu.py --seed 0       # foot-position policy imitating PPO margin seed 0 -> results/gpusim/imitation/
 python scripts/gpusim/summarise_seeds.py --tag margin              # mean and spread over seeds -> results/gpusim/ppo/evaluation/
 python scripts/gpusim/benchmark_backends.py      # physics throughput of CPU MuJoCo, MJX and MuJoCo Warp -> results/gpusim/
 python scripts/website/build_site.py               # website data from results/; then: python -m http.server -d site

@@ -22,6 +22,7 @@ import numpy as np
 
 from mojito.locomotion.env import CONTROL_PERIOD, LocomotionEnv
 from mojito.locomotion.policy import MLPPolicy
+from mojito.locomotion.rollout import config_for
 from mojito.results import repo_path
 
 SCRIPTED = "Scripted trot"
@@ -32,8 +33,11 @@ def controller_names() -> dict:
     controllers = {SCRIPTED: None}
     for path in sorted(Path(repo_path("weights")).glob("locomotion_policy*.npz")):
         stem = path.stem.removeprefix("locomotion_policy").strip("_")
-        label = "ES policy (CPU)" if not stem else (
-            "PPO (GPU)" + (", margin reward" if "margin" in stem else "") + ", seed " + stem.rsplit("seed", 1)[-1])
+        if "imitation" in stem:
+            label = "Foot positions, imitation, seed " + stem.rsplit("seed", 1)[-1]
+        else:
+            label = "ES policy (CPU)" if not stem else (
+                "PPO (GPU)" + (", margin reward" if "margin" in stem else "") + ", seed " + stem.rsplit("seed", 1)[-1])
         controllers[label] = path
     return controllers
 
@@ -94,11 +98,18 @@ def main():
     policies = {name: (MLPPolicy.load(path) if path else None) for name, path in paths.items()}
     initial = next((name for name in policies if "margin" in name), SCRIPTED)
     controls = Controls(list(policies), initial, args.vx)
-    env = LocomotionEnv()
+    environments = {}  # one per (action mode, IK): a policy only makes sense in its own
+
+    def environment_for(name):
+        config = config_for(policies[name])
+        return environments.setdefault((config.action_mode, config.ik), LocomotionEnv(config))
+
     seed = 0
     camera = None
     while not controls.closed:
         controls.reset_requested = False
+        name = controls.controller.get()
+        env = environment_for(name)
         observation = env.reset(seed=seed, command=(controls.vx.get(), 0.0, controls.yaw.get()), randomise=controls.randomise.get())
         seed += 1
         with mujoco.viewer.launch_passive(env.physics.model, env.physics.data) as viewer:
@@ -110,6 +121,9 @@ def main():
                 wall = time.perf_counter()
                 controls.update()
                 name = controls.controller.get()
+                if environment_for(name) is not env:  # the new controller's actions mean something else: start again
+                    controls.reset_requested = True
+                    break
                 policy = policies[name]
                 env.command[0], env.command[2] = controls.vx.get(), controls.yaw.get()
                 action = policy.act(observation) if policy else np.zeros(12)

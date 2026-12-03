@@ -5,6 +5,11 @@
 with every weight matrix shaped (inputs, outputs) as in `mojito/learning`. The last layer starts at zero, so an untrained
 policy outputs a zero action, which is exactly the scripted trot (`env.LocomotionEnv`): training starts from the baseline.
 The parameters are also reachable as one flat vector (`parameters`, `set_parameters`), which is what the optimiser perturbs.
+
+A policy also records what its actions mean: `action_mode` and `ik` of `env.EnvConfig`, saved in the weight file. The same 12
+numbers are foot offsets on the scripted trot in one mode and absolute foot positions in the other, so running a policy in
+the wrong environment gives nonsense without any error; `rollout.rollout` refuses it. Files without these keys are older than
+the absolute mode: residual, closed-form IK.
 """
 from __future__ import annotations
 
@@ -12,7 +17,9 @@ import numpy as np
 
 
 class MLPPolicy:
-    def __init__(self, n_inputs: int, n_outputs: int, hidden=(64, 64), seed: int = 0):
+    def __init__(self, n_inputs: int, n_outputs: int, hidden=(64, 64), seed: int = 0, action_mode: str = "residual",
+                 ik: str = "analytic"):
+        self.action_mode, self.ik = action_mode, ik
         rng = np.random.default_rng(seed)
         sizes = [n_inputs, *hidden, n_outputs]
         # He-style scale for the hidden layers; zero for the last, so the first action is zero
@@ -48,7 +55,8 @@ class MLPPolicy:
             start += bias.size
 
     def save(self, path) -> None:
-        np.savez(path, **{f"W{i}": weight for i, weight in enumerate(self.weights)}, **{f"b{i}": bias for i, bias in enumerate(self.biases)})
+        np.savez(path, **{f"W{i}": weight for i, weight in enumerate(self.weights)}, **{f"b{i}": bias for i, bias in enumerate(self.biases)},
+                 action_mode=self.action_mode, ik=self.ik)
 
     @classmethod
     def load(cls, path) -> "MLPPolicy":
@@ -56,6 +64,7 @@ class MLPPolicy:
             n_layers = len([key for key in archive.files if key.startswith("W")])
             weights = [archive[f"W{i}"] for i in range(n_layers)]
             biases = [archive[f"b{i}"] for i in range(n_layers)]
-        policy = cls(weights[0].shape[0], weights[-1].shape[1], hidden=tuple(weight.shape[1] for weight in weights[:-1]))
+            meaning = {key: str(archive[key]) for key in ("action_mode", "ik") if key in archive.files}
+        policy = cls(weights[0].shape[0], weights[-1].shape[1], hidden=tuple(weight.shape[1] for weight in weights[:-1]), **meaning)
         policy.weights, policy.biases = weights, biases
         return policy
