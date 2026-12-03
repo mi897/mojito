@@ -61,7 +61,7 @@
     const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
     return h ? `${h}h${String(m).padStart(2, '0')}m` : `${m}m${String(s % 60).padStart(2, '0')}s`;
   };
-  let chosen = null, followNewest = true, drawnAt = null;
+  let chosen = null, followNewest = true, drawnAt = null, listed = '';
 
   byId('runs').addEventListener('change', e => { chosen = e.target.value; followNewest = e.target.selectedIndex === 0; drawnAt = null; refresh(); });
 
@@ -114,7 +114,9 @@
       const runs = await (await fetch('/api/runs')).json();
       if (!runs.length) { byId('summary').innerHTML = '<p class="muted">No runs yet.</p>'; return; }
       if (followNewest || !runs.some(r => r.run_id === chosen)) chosen = runs[0].run_id;
-      byId('runs').innerHTML = runs.map(r => `<option value="${esc(r.run_id)}"${r.run_id === chosen ? ' selected' : ''}>${esc(r.run_id)} — ${esc(r.shown_state)} ${(100 * r.latest.fraction).toFixed(0)}%</option>`).join('');
+      const options = runs.map(r => `<option value="${esc(r.run_id)}">${esc(r.run_id)} — ${esc(r.shown_state)}</option>`).join('');
+      if (options !== listed) { byId('runs').innerHTML = listed = options; }  // rebuilt only on change, so an open list stays open
+      byId('runs').value = chosen;
       const { status, records } = await (await fetch('/api/run?id=' + encodeURIComponent(chosen))).json();
       summary(status);
       const stamp = chosen + status.updated;
@@ -128,7 +130,7 @@
     }
   }
   (async function loop() {
-    if (document.activeElement !== byId('runs')) await refresh();
+    await refresh();
     setTimeout(loop, 2000);
   })();
 </script>

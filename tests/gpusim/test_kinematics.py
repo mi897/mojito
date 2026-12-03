@@ -63,5 +63,48 @@ class TestKinematics(unittest.TestCase):
         np.testing.assert_array_equal(self.batched.target_flip.numpy(), body._MIRROR)
 
 
+@unittest.skipUnless(HAS_GPUSIM, SKIP_REASON)
+class TestNetworkKinematics(unittest.TestCase):
+    """`NetworkKinematics` (the IK network on the GPU) against `body.Robot` with the same network in
+    NumPy and against the closed-form IK."""
+
+    @classmethod
+    def setUpClass(cls):
+        from mojito import load_model
+        from mojito.results import repo_path
+        from tests.gpusim.common import test_device
+        weights = repo_path("weights", "ik_leg_simulation.npz")
+        simulation = SimRobot()
+        robot, design = simulation.kinematics, simulation.design
+        cls.numpy_robot = body.Robot(load_model(weights, backend="numpy"), lengths=design.lengths,
+                                     body_length=design.body_length, body_width=design.body_width)
+        cls.analytic_robot = robot
+        cls.device = test_device()
+        double_network = load_model(weights, backend="torch", device="cpu", dtype=torch.float64)
+        cls.double = kinematics.NetworkKinematics(robot, double_network, "cpu", dtype=torch.float64)
+        single_network = load_model(weights, backend="torch", device=cls.device)
+        cls.single = kinematics.NetworkKinematics(robot, single_network, cls.device)
+        rng = np.random.default_rng(4)
+        cls.feet = robot.stance(TROT_STANCE_HEIGHT) + rng.uniform(-0.03, 0.03, (256, 4, 3))
+
+    def test_matches_numpy_network_in_float64(self):
+        got = self.double.solve(torch.as_tensor(self.feet)).numpy()
+        np.testing.assert_allclose(got, self.numpy_robot.solve(self.feet), atol=1e-9)
+
+    def test_float32_on_the_test_device_matches_numpy_network(self):
+        feet = torch.as_tensor(self.feet, dtype=torch.float32, device=self.device)
+        np.testing.assert_allclose(self.single.solve(feet).cpu().numpy(), self.numpy_robot.solve(self.feet), atol=1e-4)
+
+    def test_feet_land_near_the_closed_form_targets(self):
+        # mm of foot error over all four legs (right legs through the mirror); Stage 0 bar 2 mm at the 95th percentile, x 1.25 for the larger leg
+        joint_angles = self.double.solve(torch.as_tensor(self.feet)).numpy()
+        errors = np.linalg.norm(self.analytic_robot.feet(joint_angles) - self.feet, axis=-1) * 1000
+        self.assertLess(np.percentile(errors, 95), 2.5)
+
+    def test_needs_the_torch_backend(self):
+        with self.assertRaises(TypeError):
+            kinematics.NetworkKinematics(self.analytic_robot, self.numpy_robot.solver, "cpu")
+
+
 if __name__ == "__main__":
     unittest.main()

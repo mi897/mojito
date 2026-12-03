@@ -24,9 +24,14 @@ lint *args:
 train *args:
     {{py}} scripts/learning/train.py {{args}}
 
-# Evaluate the network against closed-form IK, then calibrate
+# Train the leg network for the simulator's 50 / 150 / 150 mm leg
+train-simulation-leg *args:
+    {{py}} scripts/learning/train.py --abduction 0.05 --upper 0.15 --lower 0.15 --out weights/ik_leg_simulation.npz --log results/learning/training_log_simulation.json {{args}}
+
+# Evaluate the network against closed-form IK (also the network for the simulator's leg), then calibrate
 evaluate:
     {{py}} scripts/learning/evaluate.py
+    {{py}} scripts/learning/evaluate_simulation_leg.py
     {{py}} scripts/learning/calibrate.py
 
 # Body animations and metrics (add --no-gif for numbers only)
@@ -90,14 +95,15 @@ site-sweep:
 # combined sweep 5 min, the design draws 7 min, tuning 10 min, the tuned sweep 13 min, about 75 min for the whole run. The grid, the
 # combined sweep and the tuned sweep ran at the same time as another sweep, so alone they may take less. `just results-fast` skips the steps marked slow.
 # SLOW, about 75 min: regenerate every committed result in dependency order
-results: train results-from-weights results-physics results-sweeps-slow results-design-slow results-site
+results: train train-simulation-leg results-from-weights results-physics results-sweeps-slow results-design-slow results-site
 
 # Every result except the slow steps (training, kp x kd grid, combined sweep, design draws, tuning and tuned sweep)
 results-fast: results-from-weights results-physics results-site
 
-# Everything computed from weights/ik_leg.npz: evaluate, calibrate, the leg demos, the body demos
+# Everything computed from weights/ik_leg.npz: evaluate (and the network for the simulator's leg), calibrate, the leg demos, the body demos
 results-from-weights:
     {{py}} scripts/learning/evaluate.py
+    {{py}} scripts/learning/evaluate_simulation_leg.py
     {{py}} scripts/learning/calibrate.py
     {{py}} scripts/learning/make_demo.py
     {{py}} scripts/body/make_body_demos.py
