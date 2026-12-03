@@ -51,11 +51,11 @@ def gae(rewards, values, next_values, terminated, done, gamma: float, gae_lambda
 
 def _step_metrics(result) -> dict:
     """How the robots behaved in one environment step, over the worlds that were policy steps: functions, read lazily."""
-    def mean(values):
-        return lambda: (values * result.valid).sum() / result.valid.sum().clamp(min=1)
+    def mean(values):  # None (nothing to report) while every world is still standing
+        return lambda: values[result.valid].mean() if result.valid.any() else None
 
     return {"step_reward_mean": mean(result.rewards), "step_peak_torque_fraction": mean(result.peak_torque_fraction),
-            "step_tracking_error_m_s": lambda: mean(torch.linalg.norm(result.velocity_body[:, :2] - result.commands[:, :2], dim=-1))(),
+            "step_tracking_error_m_s": mean(torch.linalg.norm(result.velocity_body[:, :2] - result.commands[:, :2], dim=-1)),
             "step_fallen_worlds": lambda: result.terminated.sum()}
 
 

@@ -59,6 +59,12 @@ class TestTracker(unittest.TestCase):
         tracker.update(done=3, loss=0.5)
         self.assertEqual(read_records(tracker.folder)[-1]["metrics"], {"validation": 7.0, "loss": 0.5})
 
+    def test_a_metric_with_nothing_to_report_is_skipped(self):
+        tracker = self.tracker()
+        self.clock.now += 2.0
+        tracker.update(done=1, loss=lambda: None)
+        self.assertEqual((tracker.latest["metrics"], "non_finite" in tracker.latest), ({}, False))
+
     def test_time_left_is_work_left_over_the_rate(self):
         tracker = self.tracker()
         for step in range(1, 21):  # 2 units a second

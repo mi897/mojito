@@ -53,6 +53,8 @@
   const byId = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const number = v => v == null ? 'not finite' : (Math.abs(v) >= 1e5 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(2) : String(+v.toPrecision(4)));
+  // axis ticks: enough digits that neighbouring ticks differ (the site's formatter writes 1100 and 1200 both as 1e3)
+  const tick = v => v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-3) ? v.toExponential(1) : String(+v.toPrecision(6));
   const duration = s => {
     if (s == null) return '-';
     s = Math.max(Math.round(s), 0);
@@ -103,7 +105,7 @@
       card.innerHTML = `<h4>${esc(key)}${log ? ' <span class="muted">(log scale)</span>' : ''}</h4><div></div>`;
       holder.append(card);
       Charts.line(card.lastChild, { series: [{ name: key, color: index % 2 ? 'var(--orange)' : 'var(--blue)', points, markers: true }],
-        x: { label: 'minutes' }, y: { log, label: '' }, aspect: 2.1, alt: key });
+        x: { label: 'minutes' }, y: { log, label: '', fmt: tick }, aspect: 2.1, alt: key });
     });
   }
 

@@ -9,7 +9,7 @@ and what the machine is doing. Watch it with `scripts/tracking/watch_training.py
 `update` is meant to be called as often as the loop likes: it writes at most once per `interval` seconds (the first and last
 calls always write). Between writes the latest value of every metric is kept, so a rarely reported one is not lost. A metric
 may be a number, anything with `.item()` (a tensor) or a function returning either; it is read only when a write happens, so
-reporting a GPU loss on every minibatch costs no synchronisation.
+reporting a GPU loss on every minibatch costs no synchronisation. A value of None means nothing to report: it is skipped.
 
 A run is a folder under runs/ (not committed; results/ holds the results):
     status.json     the run's state now: running, finished, failed or stopped, settings and the latest record (replaced whole)
@@ -188,14 +188,15 @@ class ProgressTracker:
         return max(total - done, 0.0) / (progress / elapsed)
 
     def record(self, now: float) -> dict:
-        non_finite = []
+        non_finite, new = [], {}
         for key, value in self._pending.items():
             number = _number(value)
-            if number is not None and not math.isfinite(number):
+            if number is None:
+                continue
+            if not math.isfinite(number):
                 non_finite.append(key)  # JSON has no NaN; the page warns about these
                 number = None
-            self._metrics[key] = number
-        new = {key: self._metrics[key] for key in self._pending}
+            self._metrics[key] = new[key] = number
         self._pending = {}
         record = {"time": now, "elapsed": now - self.started, "done": self.done, "total": self.total,
                   "fraction": min(self.done / self.total, 1.0),
