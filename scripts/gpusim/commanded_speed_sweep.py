@@ -30,7 +30,8 @@ def run_one(job):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("weights")
-    parser.add_argument("--out", default="commanded_speed_sweep.json", help="file name in results/gpusim/ppo/evaluation/")
+    parser.add_argument("--out", default="commanded_speed_sweep.json", help="file name in results/gpusim/<group>/evaluation/")
+    parser.add_argument("--group", default="ppo", help="folder under results/gpusim/")
     parser.add_argument("--processes", type=int, default=None)
     args = parser.parse_args()
     jobs = [(controller, speed, seed, args.weights) for controller in ("scripted_trot", "policy")
@@ -49,7 +50,7 @@ def main():
             print(f"{controller:14s} commanded {speed:.3f}  achieved {achieved.mean():.4f} +- {achieved.std(ddof=1):.4f} m/s"
                   f"  ratio {achieved.mean() / speed:.3f}  falls {falls}")
     config = EnvConfig()
-    write_result(results_path("gpusim", "ppo", "evaluation", args.out), {
+    write_result(results_path("gpusim", *args.group.split("/"), "evaluation", args.out), {
         "what": "Commanded against achieved forward speed (mean forward body velocity over each episode, start-up included), "
                 "scripted trot and a saved policy on the same held-out episodes of the randomised CPU environment",
         "weights": relative_to_root(args.weights), "eval_seeds": [EVAL_SEEDS.start, EVAL_SEEDS.stop],
