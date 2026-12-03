@@ -66,6 +66,10 @@ live *args:
 watch *args:
     {{py}} scripts/locomotion/watch_policy.py {{args}}
 
+# Training progress at http://127.0.0.1:8770 (--once prints it instead)
+watch-training *args:
+    {{py}} scripts/tracking/watch_training.py {{args}}
+
 # Build the website data from results/
 site-build:
     {{py}} scripts/website/build_site.py

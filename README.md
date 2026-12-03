@@ -87,6 +87,7 @@ target around and change the link lengths live.
 | Script | What it does | Writes |
 |---|---|---|
 | `scripts/learning/train.py` | Train the leg network (933 s on a 4-CPU Linux container with NumPy 2.5.4 on Python 3.12, the run in `results/learning/training_log.json`; about 12 minutes on 2 cores when first timed) | `weights/ik_leg.npz`, `results/learning/training_log.json` |
+| `scripts/tracking/watch_training.py` | Local page: progress, time left, losses, behaviour and machine use of every training run | nothing (reads `runs/`) |
 | `scripts/learning/evaluate.py` | Compare the network with exact IK | `results/learning/metrics.json`, four plots |
 | `scripts/learning/calibrate.py` | Adapt to a simulated leg with unknown lengths | `results/learning/calibration.json` |
 | `scripts/learning/make_demo.py` | Single-leg demos | `results/learning/step_demo.gif`, `docs/demo.html` |

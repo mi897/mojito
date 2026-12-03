@@ -36,9 +36,13 @@ def rollout(env: LocomotionEnv, policy, seed: int, command=None, randomise: bool
 EVAL_SEEDS = range(10_000, 10_040)  # held-out episodes: training draws its seeds from separate random streams
 
 
-def summarise(env: LocomotionEnv, policy, seeds=EVAL_SEEDS, **rollout_options) -> dict:
+def summarise(env: LocomotionEnv, policy, seeds=EVAL_SEEDS, on_episode=None, **rollout_options) -> dict:
     """Means over the episodes `seeds` of `rollout`: return, falls, tracking error, peak torque fraction, action change."""
-    runs = [rollout(env, policy, seed, **rollout_options) for seed in seeds]
+    runs = []
+    for seed in seeds:
+        runs.append(rollout(env, policy, seed, **rollout_options))
+        if on_episode is not None:
+            on_episode(runs[-1])
     return {"episodes": len(runs), "mean_return": float(np.mean([r["return"] for r in runs])),
             "fell_fraction": float(np.mean([r["fell"] for r in runs])),
             "mean_tracking_error_m_s": float(np.mean([r["tracking_error_m_s"] for r in runs])),
@@ -51,17 +55,36 @@ def summarise(env: LocomotionEnv, policy, seeds=EVAL_SEEDS, **rollout_options) -
 FAST_COMMAND = (0.30, 0.0, 0.0)  # faster than the training range (0.05 to 0.25 m/s)
 
 
-def held_out_comparison(policy, config) -> dict:
+def held_out_comparison(policy, config, on_episode=None) -> dict:
     """The policy against the scripted trot on the EVAL_SEEDS episodes: randomised as `config` says, on the nominal robot, and
     at FAST_COMMAND. `policy` has `.act(observation)` (an `MLPPolicy`); the environment is the CPU `LocomotionEnv`."""
     from .env import EnvConfig, LocomotionEnv, Randomisation
     env = LocomotionEnv(config)
     nominal = LocomotionEnv(EnvConfig(**{**vars(config), "randomisation": Randomisation.none()}))
-    return {"scripted_trot_randomised": summarise(env, None), "policy_randomised": summarise(env, policy),
-            "scripted_trot_nominal": summarise(nominal, None, randomise=False),
-            "policy_nominal": summarise(nominal, policy, randomise=False),
-            "scripted_trot_fast_command": summarise(env, None, command=FAST_COMMAND),
-            "policy_fast_command": summarise(env, policy, command=FAST_COMMAND)}
+    return {"scripted_trot_randomised": summarise(env, None, on_episode=on_episode),
+            "policy_randomised": summarise(env, policy, on_episode=on_episode),
+            "scripted_trot_nominal": summarise(nominal, None, on_episode=on_episode, randomise=False),
+            "policy_nominal": summarise(nominal, policy, on_episode=on_episode, randomise=False),
+            "scripted_trot_fast_command": summarise(env, None, on_episode=on_episode, command=FAST_COMMAND),
+            "policy_fast_command": summarise(env, policy, on_episode=on_episode, command=FAST_COMMAND)}
+
+
+N_COMPARISON_EPISODES = 6 * len(EVAL_SEEDS)
+
+
+def tracked_comparison(policy, config, name: str) -> dict:
+    """`held_out_comparison` as a tracked run (`training_progress`) of its own, counted in episodes."""
+    from ..training_progress import ProgressTracker
+    with ProgressTracker(name, total=N_COMPARISON_EPISODES, unit="episodes") as tracker:
+        count = 0
+
+        def on_episode(run):
+            nonlocal count
+            count += 1
+            tracker.update(done=count, episode_return=run["return"], tracking_error_m_s=run["tracking_error_m_s"],
+                           peak_torque_fraction=run["peak_torque_fraction"], fell=float(run["fell"]))
+
+        return held_out_comparison(policy, config, on_episode)
 
 
 def print_comparison(evaluation: dict) -> None:

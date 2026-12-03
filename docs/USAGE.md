@@ -50,11 +50,28 @@ GPU physics (`mojito/gpusim/`, MuJoCo Warp): `uv sync --extra sim --extra torch-
 runs PPO on 4096 worlds stepped on the GPU (42 min for 500 iterations, 45 million samples, on an RTX 5070) and evaluates the policy
 on the CPU environment's 40 held-out episodes. Writes `weights/locomotion_policy_ppo_gpu_seed<seed>.npz` and
 `results/gpusim/ppo/training/ppo_gpu_training_log_seed<seed>.json` and `ppo_gpu_learning_seed<seed>.png`,
-`results/gpusim/ppo/evaluation/ppo_gpu_eval_seed<seed>.json`. It shows one progress line (iteration, samples, return, time left;
+`results/gpusim/ppo/evaluation/ppo_gpu_eval_seed<seed>.json`. Progress is tracked live (below;
 `--verbose` prints every iteration too); `--tag` names a variant. `scripts/gpusim/summarise_seeds.py --tag margin --seeds 0 1 2 3 4`
 writes the mean and spread over seeds; `scripts/gpusim/evaluate_policy.py` re-evaluates saved weights on the current environment. `scripts/gpusim/commanded_speed_sweep.py <weights>` runs the scripted trot and those weights at 11 commanded speeds (0.05 to 0.30 m/s, 40 held-out episodes each, about 3.5 min on 8 cores) and writes commanded against achieved speed to `results/gpusim/ppo/evaluation/commanded_speed_sweep.json`. The first run compiles Warp's
 kernels (about a minute, then cached in `~/.cache/warp`). `scripts/gpusim/benchmark_backends.py` times CPU MuJoCo, MuJoCo Warp
 and, if installed by hand, MJX. The tests in `tests/gpusim/` run without a GPU on Warp's CPU device.
+
+**Watching training.** Every training script (the leg IK network, evolution strategies, CPU and GPU PPO) reports to
+`mojito/training_progress.py`, which writes a folder per run under `runs/` (not committed) about once a second.
+
+    uv run python scripts/tracking/watch_training.py           # or: just watch-training; then open http://127.0.0.1:8770
+    uv run python scripts/tracking/watch_training.py --once    # the same in the terminal
+
+The page lists the runs and shows how much is done and left, the current phase, every loss and behaviour measure with its
+chart, and the machine (GPU use, memory, temperature, power; CPU load; process memory), refreshed every 2 s. A run that
+stops writing is marked stale, one whose process disappeared dead, one that raised an error failed. The time left is an
+estimate from the last minute's rate: it is low when later work is slower. It is local only (127.0.0.1) and GET only.
+A new trainer uses it like this:
+
+    with ProgressTracker("train_something_seed0", total=n_steps, unit="steps", settings=vars(arguments)) as tracker:
+        for step in range(1, n_steps + 1):
+            loss = ...
+            tracker.update(done=step, loss=loss)       # call freely: it writes at most once a second
 
 Watching the policies walk: `uv run --extra sim python scripts/locomotion/watch_policy.py` (or `just watch`) opens the MuJoCo
 viewer with a chase camera and a control window. Its dropdown lists the scripted trot and every `weights/locomotion_policy*.npz`, and

@@ -27,6 +27,9 @@ for the overview, `docs/RESULTS.md` and `docs/PHYSICS.md` for results, `docs/USA
 - Numbers in the README, the plan or a reply must come from a run, normally
   `results/*.json`. Say what was measured and on what. Never round a result
   in the flattering direction.
+- Every training run reports through `mojito.training_progress.ProgressTracker` (progress, time left, losses, behaviour;
+  `scripts/tracking/watch_training.py` shows it). A new trainer uses it, calls `update` at least every few seconds, and
+  never builds its own progress printing.
 - State plainly what a result does not show. Stages 0 and 1 are pure
   geometry: no physics, so nothing about balance, torque or grip.
 - All robot dimensions and joint limits are **placeholders** until the owner
@@ -37,7 +40,8 @@ for the overview, `docs/RESULTS.md` and `docs/PHYSICS.md` for results, `docs/USA
 ```
 mojito/                the library, in six subpackages (each holds at most about a dozen files), plus
                        results.py (write_result: results JSON with a provenance block; paths from the repo root)
-                       and palette.py (the one plot palette)
+                       palette.py (the one plot palette), training_progress.py (ProgressTracker for every training run, written to
+                       runs/) and local_server.py (the 127.0.0.1 Host and Origin checks of every local server)
   geometry/            urdf.py (read and write URDF, no NumPy), spec.py (URDF + manifest -> LimbSpec / RobotSpec),
                        kinematics.py (FK, Jacobian, numeric IK for any serial chain), robots.py (generators for robots/),
                        placeholders.py (placeholder dimensions; QuadrupedDesign, STAGE1_QUADRUPED, SIM_QUADRUPED with masses), limb_model.py (LimbModel interface, Mirror)
@@ -49,7 +53,7 @@ mojito/                the library, in six subpackages (each holds at most about
                        torch_policy.py (the MLP in PyTorch + value network), vec_env.py (envs in worker processes), ppo.py (PPO, network on CUDA)
   gpusim/              GPU physics (needs --extra gpu-sim): kinematics.py (batched IK and trot, torch), servo.py (servo model as a Warp kernel),
                        physics.py (BatchedRobot on MuJoCo Warp: per-world mass and friction, CUDA graph per control period), env.py
-                       (BatchedLocomotionEnv, the CPU env's maths per world), train.py (PPO with rollouts on the GPU), progress.py (training progress line)
+                       (BatchedLocomotionEnv, the CPU env's maths per world), train.py (PPO with rollouts on the GPU)
   sim/                 mjcf.py (MuJoCo model from a URDF), actuators.py (servo model), sensors.py (joint sensor, IMU),
                        robot.py (SimRobot: the actuated model, joint lookups, foot loads, pose readouts), stand.py, gait_replay.py, clearance.py (servo-box distances),
                        design_sweep.py, gait_plots.py, live_sim.py (need mujoco, except actuators and sensors)
@@ -68,8 +72,9 @@ scripts/               entry points, one folder per topic
   gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds),
                        evaluate_policy (re-evaluate saved weights), commanded_speed_sweep (scripted trot and a policy at 11 commanded speeds), summarise_seeds (mean and spread over seeds)
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
-tests/                 unittest suites, mirroring the layout: geometry/, robot/, learning/, sim/, locomotion/, gpusim/, website/;
-                       test_results.py for mojito/results.py (and that scripts use it and the palette); test_naming.py (renamed shortenings stay gone)
+  tracking/            watch_training (+ watch_training.html): the local page for training runs
+tests/                 unittest suites, mirroring the layout: geometry/, robot/, learning/, sim/, locomotion/, gpusim/, website/, tracking/;
+                       test_results.py for mojito/results.py (and that scripts use it and the palette); test_training_progress.py; test_naming.py (renamed shortenings stay gone)
 weights/ik_leg.npz     the trained leg network
 results/               generated, committed: learning/, body/, stand/, design/, gait/, locomotion/, gpusim/ (json metrics, png plots, gif animations); gait/sweeps/ has period/, parameters/, servo_gains/, combined/; gpusim/ppo/ has training/, evaluation/
 docs/NAMING.md         naming and equation-commenting conventions
@@ -114,6 +119,7 @@ python scripts/design/design_sweep.py         # results/design/design_sweep.json
 python scripts/stand/make_stand_demo.py          # results/stand/stand_demo.gif, sit_to_stand_demo.gif (needs mujoco)
 python scripts/gait/gait_replay.py              # results/gait/gait_replay.json (needs mujoco)
 python scripts/gait/try_gait.py --help          # try other gait timings in physics, GIF in results/gait/try/
+python scripts/tracking/watch_training.py      # local page of training progress (just watch-training); --once prints it
 python scripts/gait/live_gait.py                # browser UI at 127.0.0.1:8765: sliders change the gait while it runs; keyboard or gamepad drive it (walk mode, or pose mode that tilts the body), chase camera
 python scripts/locomotion/watch_policy.py       # MuJoCo viewer + control window: switch between the scripted trot and every weights/locomotion_policy*.npz while it walks (just watch)
 uv sync --extra sim --extra torch-gpu --extra gpu-sim   # GPU learning: CUDA PyTorch and MuJoCo Warp (NVIDIA GPU)

@@ -17,6 +17,7 @@ from mojito.locomotion.rollout import EVAL_SEEDS, summarise
 from mojito.locomotion.train import train
 from mojito.palette import BLUE, GREY, INK, ORANGE, line_look
 from mojito.results import repo_path, results_path, write_result
+from mojito.training_progress import ProgressTracker
 
 FAST_COMMAND = (0.30, 0.0, 0.0)     # faster than the training range (0.05 to 0.25 m/s): the scripted trot fails here
 
@@ -29,7 +30,9 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     config = EnvConfig()
-    policy, history = train(config, iterations=args.iterations, pairs=args.pairs, workers=args.workers, seed=args.seed)
+    with ProgressTracker(f"train_evolution_seed{args.seed}", total=args.iterations, unit="iterations", settings=vars(args)) as tracker:
+        policy, history = train(config, iterations=args.iterations, pairs=args.pairs, workers=args.workers, seed=args.seed,
+                                log=lambda line: None, tracker=tracker)
     policy.save(repo_path("weights", "locomotion_policy.npz"))
     env = LocomotionEnv(config)
     nominal = LocomotionEnv(EnvConfig(randomisation=Randomisation.none()))

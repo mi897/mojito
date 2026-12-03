@@ -21,31 +21,14 @@ import os
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
 
+from mojito.local_server import host_is_local, origin_is_local
 from mojito.results import repo_path
 from mojito.sim import live_sim
 
 PAGE = os.path.join(os.path.dirname(__file__), "live_gait.html")
 ASSETS = repo_path("site", "assets", "playground")  # drive.js and touchpad.js are shared with the playground
 FRAME_SECONDS = 1.0 / 60.0
-LOOPBACK = ("127.0.0.1", "localhost", "[::1]")
-
-
-def host_is_local(host_header):
-    """True if a Host header names this machine: 127.0.0.1, localhost or [::1], with or without a port."""
-    host = (host_header or "").strip().lower()
-    name = host.rsplit(":", 1)[0] if not host.endswith("]") and ":" in host else host
-    return name in LOOPBACK
-
-
-def origin_is_local(origin_header):
-    """True if there is no Origin (a non-browser client) or it is a loopback page."""
-    if not origin_header:
-        return True
-    return host_is_local(urlparse(origin_header).netloc)
-
-
 class Runner:
     """Owns the simulation and a thread that advances it at `speed` times real time."""
 

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mojito training</title>
+<style>
+  :root { --bg: #fcfcfb; --panel: #fff; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781; --line: #e6e5e0; --blue: #2a78d6; --orange: #eb6834; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121212; --panel: #1b1b1a; --ink: #ecebe6; --ink2: #b4b2aa; --muted: #86847d; --line: #33322f; --blue: #5b9bea; --orange: #f08a5c; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.25rem; margin: 0 0 12px; } h2 { font-size: 1.05rem; margin: 22px 0 8px; } h4 { margin: 0 0 4px; font-size: .92rem; }
+  select { font: inherit; padding: 6px 8px; max-width: 100%; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .bar { height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; margin: 4px 0 10px; }
+  .bar i { display: block; height: 100%; background: var(--blue); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+  .tile b { display: block; font-size: 1.2rem; } .tile span { color: var(--ink2); font-size: .8rem; overflow-wrap: anywhere; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
+  .warning { border-color: var(--orange); }
+  .state { font-weight: 700; } .muted { color: var(--muted); }
+  .chart { position: relative; } .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart text { fill: var(--ink2); font: 11.5px system-ui, sans-serif; }
+  .chart .gridline { stroke: var(--line); stroke-width: 1; } .chart .axisline { stroke: var(--muted); stroke-width: 1; } .chart .hit { fill: transparent; }
+  #tip { position: fixed; display: none; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: .8rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Training runs</h1>
+  <select id="runs" aria-label="run"></select>
+  <div id="summary"></div>
+  <h2>Losses and behaviour</h2>
+  <div class="tiles" id="metricTiles"></div>
+  <div class="charts" id="metricCharts" style="margin-top:12px"></div>
+  <h2>Machine</h2>
+  <div class="tiles" id="machineTiles"></div>
+  <div class="charts" id="machineCharts" style="margin-top:12px"></div>
+</main>
+<div id="tip"></div>
+<script>
+  const tipBox = document.getElementById('tip');
+  window.MojitoSite = { tip(html, x, y) {
+    if (html == null) { tipBox.style.display = 'none'; return; }
+    tipBox.innerHTML = html; tipBox.style.display = 'block'; tipBox.style.left = (x + 12) + 'px'; tipBox.style.top = (y + 12) + 'px';
+  } };
+</script>
+<script src="/charts.js"></script>
+<script>
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const number = v => v == null ? 'not finite' : (Math.abs(v) >= 1e5 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(2) : String(+v.toPrecision(4)));
+  const duration = s => {
+    if (s == null) return '-';
+    s = Math.max(Math.round(s), 0);
+    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    return h ? `${h}h${String(m).padStart(2, '0')}m` : `${m}m${String(s % 60).padStart(2, '0')}s`;
+  };
+  let chosen = null, followNewest = true, drawnAt = null;
+
+  byId('runs').addEventListener('change', e => { chosen = e.target.value; followNewest = e.target.selectedIndex === 0; drawnAt = null; refresh(); });
+
+  const bar = (label, fraction, text) => `<div>${esc(label)} <span class="muted">${esc(text)}</span></div><div class="bar" role="progressbar" aria-valuenow="${Math.round(100 * fraction)}"><i style="width:${100 * fraction}%"></i></div>`;
+
+  function summary(status) {
+    const latest = status.latest, state = status.shown_state;
+    const notes = {
+      dead: 'The process is gone without saying it finished: it was killed.',
+      stale: 'No update for a while: a long step that reports nothing, or a hang.',
+      failed: 'The run raised an error.', stopped: 'The run was interrupted.',
+    };
+    const bad = state in notes || (latest.non_finite || []).length;
+    let html = `<div class="card${bad ? ' warning' : ''}" style="margin-top:12px"><div><span class="state">${esc(state)}</span> · elapsed ${duration(latest.elapsed)}`
+      + ` · left ${state === 'running' ? '≈ ' + duration(latest.seconds_left) : '-'} · last update ${duration(status.seconds_since_update)} ago</div>`;
+    if (notes[state]) html += `<div>${esc(notes[state])} ${esc(status.error || '')}</div>`;
+    if ((latest.non_finite || []).length) html += `<div>Not finite: ${esc(latest.non_finite.join(', '))}</div>`;
+    html += bar('Whole run', latest.fraction, `${(100 * latest.fraction).toFixed(1)}% · ${+latest.done.toFixed(2)} of ${latest.total} ${status.unit}`);
+    if (latest.phase) {
+      const total = latest.phase_total;
+      html += total ? bar(`Now: ${latest.phase}`, Math.min(latest.phase_done / total, 1), `${latest.phase_done} of ${total} ${latest.phase_unit} · left ≈ ${duration(latest.phase_seconds_left)}`)
+        : `<div>Now: ${esc(latest.phase)} <span class="muted">(reports no count)</span></div>`;
+    }
+    html += `<details><summary class="muted">settings</summary><pre>${esc(JSON.stringify(status.settings, null, 1))}</pre></details></div>`;
+    byId('summary').innerHTML = html;
+  }
+
+  function panel(kind, latest, records) {
+    byId(kind + 'Tiles').innerHTML = Object.entries(latest).map(([key, value]) => `<div class="card tile${value == null ? ' warning' : ''}"><b>${number(value)}</b><span>${esc(key)}</span></div>`).join('')
+      || '<span class="muted">nothing reported yet</span>';
+    const holder = byId(kind + 'Charts');
+    holder.innerHTML = '';
+    Object.keys(latest).forEach((key, index) => {
+      const points = records.filter(r => r[kind === 'metric' ? 'metrics' : 'machine']?.[key] != null)
+        .map(r => [r.elapsed / 60, r[kind === 'metric' ? 'metrics' : 'machine'][key]]);
+      if (points.length < 2) return;
+      const card = document.createElement('div');
+      card.className = 'card';
+      const values = points.map(p => p[1]);
+      const log = /loss|error/.test(key) && Math.min(...values) > 0 && Math.max(...values) > 20 * Math.min(...values);
+      card.innerHTML = `<h4>${esc(key)}${log ? ' <span class="muted">(log scale)</span>' : ''}</h4><div></div>`;
+      holder.append(card);
+      Charts.line(card.lastChild, { series: [{ name: key, color: index % 2 ? 'var(--orange)' : 'var(--blue)', points, markers: true }],
+        x: { label: 'minutes' }, y: { log, label: '' }, aspect: 2.1, alt: key });
+    });
+  }
+
+  async function refresh() {
+    try {
+      const runs = await (await fetch('/api/runs')).json();
+      if (!runs.length) { byId('summary').innerHTML = '<p class="muted">No runs yet.</p>'; return; }
+      if (followNewest || !runs.some(r => r.run_id === chosen)) chosen = runs[0].run_id;
+      byId('runs').innerHTML = runs.map(r => `<option value="${esc(r.run_id)}"${r.run_id === chosen ? ' selected' : ''}>${esc(r.run_id)} — ${esc(r.shown_state)} ${(100 * r.latest.fraction).toFixed(0)}%</option>`).join('');
+      const { status, records } = await (await fetch('/api/run?id=' + encodeURIComponent(chosen))).json();
+      summary(status);
+      const stamp = chosen + status.updated;
+      if (stamp !== drawnAt) {  // redraw charts only when something was written, so tooltips stay put
+        drawnAt = stamp;
+        panel('metric', status.latest.metrics, records);
+        panel('machine', status.latest.machine || {}, records);
+      }
+    } catch (error) {
+      byId('summary').innerHTML = `<p class="muted">Cannot reach the server (${esc(error.message)}).</p>`;
+    }
+  }
+  (async function loop() {
+    if (document.activeElement !== byId('runs')) await refresh();
+    setTimeout(loop, 2000);
+  })();
+</script>
+</body>
+</html>
