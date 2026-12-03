@@ -1016,6 +1016,10 @@ Each is one branch-sized step. Tick them off here as they land.
          states, and the cloned student on the 40 held-out CPU episodes against the expert and the scripted trot (tracking
          error, torque share above 0.8 of stall, falls, clamped share). Done when the clone walks with no falls and tracks
          within, say, 20% of the expert's error (first choice).
+         *To settle first:* (a) policy weight files do not record their action mode or IK, and `watch_policy.py`,
+         `evaluate_policy.py` and `commanded_speed_sweep.py` assume the residual mode, so store both in the weights and refuse a
+         mismatch; (b) the expert's observation holds its own previous residual action (values 30 to 41), not the student's
+         absolute one, so keep the expert's last action beside the environment and put it there before asking for a label.
       4. `stage-2-foot-policy-ppo`: PPO from the clone, 5 seeds (`train_ppo_gpu.py --action absolute --ik network --init
          <clone> --tag foot --seed N`). Evaluate as in 3 and in `commanded_speed_sweep.py`, plus a gait picture (foot heights
          over time) against the expert's. Control arm: the same with the closed-form IK (`--ik analytic`); the difference is
