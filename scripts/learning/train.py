@@ -20,6 +20,7 @@ from mojito.geometry import spec as specmod
 from mojito.learning.backend import add_backend_argument
 from mojito.results import portable_path, repo_path, results_path, write_result
 from mojito.robot import leg
+from mojito.training_progress import ProgressTracker
 
 
 def main():
@@ -60,18 +61,22 @@ def main():
     val_p, val_len, _ = leg.sample_batch(np.random.default_rng(10_000 + args.seed), 20000, config)
 
     log, t0 = [], time.time()
-    for step in range(1, args.steps + 1):
-        learning_rate = 1e-5 + 0.5 * (args.learning_rate - 1e-5) * (1 + np.cos(np.pi * step / args.steps))
-        p, lengths, _ = leg.sample_batch(rng, args.batch, config)
-        net.train_step(p, lengths, learning_rate)
+    name = f"train_ik_{os.path.splitext(os.path.basename(args.out))[0]}"
+    with ProgressTracker(name, total=args.steps, unit="steps", settings={**vars(args), "backend": net.backend}) as tracker:
+        for step in range(1, args.steps + 1):
+            learning_rate = 1e-5 + 0.5 * (args.learning_rate - 1e-5) * (1 + np.cos(np.pi * step / args.steps))
+            p, lengths, _ = leg.sample_batch(rng, args.batch, config)
+            loss = net.train_step(p, lengths, learning_rate)
+            measured = {}
 
-        if step % 500 == 0 or step == 1:
-            err = np.linalg.norm(config.forward(net.predict(val_p, val_len), val_len) - val_p, axis=1) * 1000
-            row = dict(step=step, median_mm=float(np.median(err)), p95_mm=float(np.percentile(err, 95)),
-                       max_mm=float(err.max()), seconds=time.time() - t0)
-            log.append(row)
-            if step % 5000 == 0 or step == 1:
-                print("step {step:6d}  median {median_mm:8.4f} mm  p95 {p95_mm:8.4f} mm  max {max_mm:8.3f} mm  {seconds:6.0f}s".format(**row), flush=True)
+            if step % 500 == 0 or step == 1:
+                err = np.linalg.norm(config.forward(net.predict(val_p, val_len), val_len) - val_p, axis=1) * 1000
+                row = dict(step=step, median_mm=float(np.median(err)), p95_mm=float(np.percentile(err, 95)),
+                           max_mm=float(err.max()), seconds=time.time() - t0)
+                log.append(row)
+                measured = {"validation_median_error_mm": row["median_mm"], "validation_95th_percentile_error_mm": row["p95_mm"],
+                            "validation_max_error_mm": row["max_mm"]}
+            tracker.update(done=step, loss=loss, learning_rate=learning_rate, **measured)
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     net.save(args.out)

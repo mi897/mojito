@@ -1,0 +1,61 @@
+{
+ "foot_half_range_m": [
+  0.16,
+  0.07,
+  0.05
+ ],
+ "unreachable_share_of_box": 0.19253874999999998,
+ "weights": "weights/locomotion_policy_ppo_gpu_margin_seed0.npz",
+ "random_episodes": 60,
+ "command_corner_episodes": 8,
+ "command_range": [
+  [
+   0.05,
+   0.25
+  ],
+  [
+   -0.03,
+   0.03
+  ],
+  [
+   -0.3,
+   0.3
+  ]
+ ],
+ "n_foot_targets": 81600,
+ "axes": [
+  "x",
+  "y",
+  "z"
+ ],
+ "minimum_m": [
+  -0.14378847080420862,
+  -0.05818829770929024,
+  -0.019971871714986378
+ ],
+ "maximum_m": [
+  0.13397630477197853,
+  0.057518136249482876,
+  0.034033719641792554
+ ],
+ "largest_absolute_m": [
+  0.14378847080420862,
+  0.05818829770929024,
+  0.034033719641792554
+ ],
+ "percentile_99_9_absolute_m": [
+  0.1399976688918912,
+  0.05350824876404979,
+  0.0323080160315159
+ ],
+ "provenance": {
+  "git_commit": "fa8b659163fd494edf61dc1f61de01bf298c0701",
+  "git_dirty": false,
+  "script": "scripts/locomotion/measure_expert_feet.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-03T15:19:29Z",
+  "mujoco": "3.16.0"
+ }
+}

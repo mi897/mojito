@@ -71,6 +71,10 @@ live *args:
 watch *args:
     {{py}} scripts/locomotion/watch_policy.py {{args}}
 
+# Training progress at http://127.0.0.1:8770 (--once prints it instead)
+watch-training *args:
+    {{py}} scripts/tracking/watch_training.py {{args}}
+
 # Build the website data from results/
 site-build:
     {{py}} scripts/website/build_site.py
@@ -106,6 +110,7 @@ results-from-weights:
 
 # Static torque, stand, gait replays and the faster sweeps (minutes each)
 results-physics:
+    {{py}} scripts/locomotion/measure_expert_feet.py
     {{py}} scripts/body/torque_envelope.py
     {{py}} scripts/stand/stand_test.py
     {{py}} scripts/stand/sit_to_stand.py

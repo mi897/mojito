@@ -68,7 +68,8 @@ class TestSwitch(unittest.TestCase):
                 subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "learning", "train.py"), "--steps", "2",
                                 "--batch", "32", "--hidden", "8", "--backend", name,
                                 "--out", os.path.join(d, "w.npz"), "--log", os.path.join(d, "log.json")],
-                               cwd=ROOT, capture_output=True, text=True, check=True)
+                               cwd=ROOT, capture_output=True, text=True, check=True,
+                               env={**os.environ, "MOJITO_RUNS": os.path.join(d, "runs")})  # not into the repository's runs/
                 net = mojito.load_model(os.path.join(d, "w.npz"), backend="numpy")
                 np.testing.assert_array_equal(net.config.limits, leg.JOINT_LIMITS)
 

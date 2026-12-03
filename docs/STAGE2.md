@@ -997,14 +997,50 @@ Each is one branch-sized step. Tick them off here as they land.
          (`tests/learning/test_simulation_leg_network.py`, `tests/gpusim/test_kinematics.py`): it is trained around the
          simulator's lengths and meets the scaled bar; all four legs, right legs mirrored, land within it; the GPU port equals
          the NumPy network to 1e-9 rad in float64 and 1e-4 rad in float32. Wiring it into the two environments is step 2.
-      2. `stage-2-foot-policy`: an action mode `absolute` in `EnvConfig` (the default stays `residual`, so every existing result
-         reproduces) for both environments, with an `ik` choice of closed-form or network. Tests: a zero action holds the stand;
-         clamping keeps every target reachable; an absolute action equal to the expert's foot targets reproduces the expert's
-         rollout with the closed-form IK; CPU and GPU environments agree.
-      3. `stage-2-foot-policy-imitation`: record the expert, behaviour cloning, DAgger. Report imitation error on held-out
+      2. [x] `stage-2-foot-policy`: `EnvConfig.action_mode` (`residual`, the default, so existing results are unaffected, or
+         `absolute`) and `EnvConfig.ik` (`analytic`, the default, or `network`), in the CPU and GPU environments. *Action range:*
+         seed 0's foot targets go up to 143.8, 58.2 and 34.0 mm from standing along x, y, z
+         (`scripts/locomotion/measure_expert_feet.py`, `results/locomotion/expert_foot_excursion.json`; 60 randomised episodes
+         and the 8 corners of the command ranges), so `FOOT_HALF_RANGE` is 160, 70 and 50 mm (the first guess of 80 mm
+         forward and back was half what is needed). 19.3% of targets drawn uniformly in that box are out of a leg's
+         reach. *Two differences from the plan above:* out-of-reach targets are not clamped in foot space; the closed-form
+         joint angles are clipped to the joint limits (the network's cannot leave them) and the share of unreachable legs is
+         reported in `info` (CPU environment only). And the smoothness term is on the action, so in absolute mode it also
+         charges for the gait's own motion, in other units than the expert's: its weight may need revisiting in step 4.
+         Tests (`tests/locomotion/test_action_modes.py`, `tests/gpusim/test_env_absolute.py`): a zero action holds the stand
+         with either IK; the expert's foot targets written as absolute actions reproduce its 2 s rollout (closed-form IK,
+         positions to 1e-8); every target gives joint targets inside the limits; the network IK reaches targets within
+         2.5 mm at the 95th percentile; the GPU environment follows the CPU one with both IKs. `train_ppo_gpu.py` has no
+         flags for these yet (step 4).
+      3. [x] `stage-2-foot-policy-imitation`: record the expert, behaviour cloning, DAgger. Report imitation error on held-out
          states, and the cloned student on the 40 held-out CPU episodes against the expert and the scripted trot (tracking
          error, torque share above 0.8 of stall, falls, clamped share). Done when the clone walks with no falls and tracks
          within, say, 20% of the expert's error (first choice).
+         Settled before it: policy files record their action mode and IK and a mismatched environment refuses them; the expert
+         is given its own previous action when it labels (`mojito/gpusim/imitation.py`, tested against a residual environment).
+         *Done* (`scripts/gpusim/train_imitation_gpu.py --seed 0`, `results/gpusim/imitation/foot_imitation_seed0.json` and `.png`,
+         `weights/locomotion_policy_foot_imitation_seed0.npz`; network IK, 128 x 128 hidden units, 4096 GPU worlds, 300 steps of
+         cloning then 6 DAgger rounds of 150, 20 epochs a fit, 4.4 million labelled states, 466 s on an RTX 5070).
+         Along the expert's own foot path the IK network is off by 0.13 mm at the median, 0.41 mm at the 95th percentile,
+         2.42 mm at worst. Cloning alone matches the expert to 0.69 mm (median) on the expert's states but is
+         41 mm off when it drives, tracking 0.155 m/s on 512 GPU worlds: the drift DAgger is for. After one round it
+         tracks 0.0257 m/s, after six 0.0232 m/s (expert 0.0228), 0.34 mm from the expert at the median.
+         On the 40 held-out CPU episodes (expert: residual, closed-form IK; student: absolute, network IK):
+
+         | | tracking error m/s | steps above 0.8 of stall | falls | legs asked out of reach |
+         | --- | --- | --- | --- | --- |
+         | scripted trot, randomised | 0.0806 | 54.0% | 0 / 40 | 0.64% |
+         | expert, randomised | 0.0228 | 54.7% | 0 / 40 | 0.26% |
+         | student, randomised | 0.0237 | 55.7% | 0 / 40 | 0.22% |
+         | scripted trot, 0.30 m/s | 0.1362 | 79.5% | 0 / 40 | 10.50% |
+         | expert, 0.30 m/s | 0.0393 | 82.3% | 0 / 40 | 2.38% |
+         | student, 0.30 m/s | 0.0565 | 81.0% | 0 / 40 | 1.47% |
+
+         *Shows:* in this simulation a network without the scripted trot, driving the IK network, reproduces the expert's walk:
+         no falls, tracking error 1.04 times the expert's on randomised episodes (the bar set above was 1.2). *Does not show:* that
+         it is better than the expert (it is a copy); it generalises less well: at 0.30 m/s, above the training range, its error is
+         1.44 times the expert's. Torque use is the expert's problem unchanged (every episode reaches stall). One training run,
+         one seed; the closed-form-IK control arm is step 4; placeholders everywhere.
       4. `stage-2-foot-policy-ppo`: PPO from the clone, 5 seeds (`train_ppo_gpu.py --action absolute --ik network --init
          <clone> --tag foot --seed N`). Evaluate as in 3 and in `commanded_speed_sweep.py`, plus a gait picture (foot heights
          over time) against the expert's. Control arm: the same with the closed-form IK (`--ik analytic`); the difference is

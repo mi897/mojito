@@ -88,9 +88,12 @@ target around and change the link lengths live.
 |---|---|---|
 | `scripts/learning/train.py` | Train the leg network (933 s on a 4-CPU Linux container with NumPy 2.5.4 on Python 3.12, the run in `results/learning/training_log.json`; about 12 minutes on 2 cores when first timed) | `weights/ik_leg.npz`, `results/learning/training_log.json` |
 | `just train-simulation-leg` | The same training for the simulator's 50 / 150 / 150 mm leg | `weights/ik_leg_simulation.npz`, `results/learning/training_log_simulation.json` |
+| `scripts/tracking/watch_training.py` | Local page: progress, time left, losses, behaviour and machine use of every training run | nothing (reads `runs/`) |
 | `scripts/learning/evaluate.py` | Compare the network with exact IK | `results/learning/metrics.json`, four plots |
 | `scripts/learning/evaluate_simulation_leg.py` | Foot error of the network trained for the simulator's leg (`weights/ik_leg_simulation.npz`), [results](docs/RESULTS.md#the-network-for-the-simulators-leg) | `results/learning/simulation_leg_ik.json` and `.png` |
 | `scripts/learning/calibrate.py` | Adapt to a simulated leg with unknown lengths | `results/learning/calibration.json` |
+| `scripts/gpusim/train_imitation_gpu.py` | GPU: a foot-position policy imitates the residual expert (behaviour cloning, DAgger) | `weights/locomotion_policy_foot_imitation_seed0.npz`, `results/gpusim/imitation/` |
+| `scripts/locomotion/measure_expert_feet.py` | How far the expert policy's foot targets go from standing (sets the action range of the foot-position policy) | `results/locomotion/expert_foot_excursion.json` |
 | `scripts/learning/make_demo.py` | Single-leg demos | `results/learning/step_demo.gif`, `docs/demo.html` |
 | `scripts/body/make_body_demos.py` | Posture, trot and crawl animations (`--no-gif` for numbers only) | four GIFs, `results/body/body_metrics.json` |
 

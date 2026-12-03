@@ -29,7 +29,7 @@ def _score(job):
 
 
 def train(config: EnvConfig | None = None, iterations: int = 60, pairs: int = 16, episodes_per_candidate: int = 2, sigma: float = 0.05,
-          learning_rate: float = 0.03, workers: int = 4, seed: int = 0, log=print):
+          learning_rate: float = 0.03, workers: int = 4, seed: int = 0, log=print, tracker=None):
     """Returns (policy, history). history lists, per iteration, the mean and best candidate return and the wall time (s).
 
     Each iteration draws `pairs` noise vectors, scores theta +- sigma noise on the same `episodes_per_candidate` random
@@ -48,11 +48,21 @@ def train(config: EnvConfig | None = None, iterations: int = 60, pairs: int = 16
             noise = rng.normal(size=(pairs, parameters.size))
             seeds = [int(value) for value in rng.integers(1 << 30, size=episodes_per_candidate)]
             jobs = [(parameters + sign * sigma * epsilon, seeds) for sign in (1, -1) for epsilon in noise]
-            returns = np.array(pool.map(_score, jobs, chunksize=1))
+            if tracker:
+                tracker.phase(f"scoring candidates, iteration {iteration + 1}", total=len(jobs), unit="candidates")
+            scores = []
+            for score in pool.imap(_score, jobs, chunksize=1):  # in order, one at a time, so progress can be reported
+                scores.append(score)
+                if tracker:
+                    tracker.update(done=iteration + len(scores) / len(jobs), phase_done=len(scores), candidate_return=score)
+            returns = np.array(scores)
             gradient = es.es_gradient(returns[:pairs], returns[pairs:], noise, sigma)
             parameters = optimiser.step(parameters, gradient)
             history.append({"iteration": iteration, "mean_return": float(returns.mean()), "best_return": float(returns.max()),
                             "seconds": time.time() - started})
+            if tracker:
+                tracker.update(done=iteration + 1, mean_return=returns.mean(), best_return=returns.max(),
+                               gradient_norm=np.linalg.norm(gradient), iteration_seconds=history[-1]["seconds"])
             log(f"iteration {iteration:3d}  mean return {returns.mean():8.2f}  best {returns.max():8.2f}  {time.time() - started:5.1f} s")
     policy.set_parameters(parameters)
     return policy, history

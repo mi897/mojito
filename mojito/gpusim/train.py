@@ -49,15 +49,26 @@ def gae(rewards, values, next_values, terminated, done, gamma: float, gae_lambda
     return advantages
 
 
+def _step_metrics(result) -> dict:
+    """How the robots behaved in one environment step, over the worlds that were policy steps: functions, read lazily."""
+    def mean(values):  # None (nothing to report) while every world is still standing
+        return lambda: values[result.valid].mean() if result.valid.any() else None
+
+    return {"step_reward_mean": mean(result.rewards), "step_peak_torque_fraction": mean(result.peak_torque_fraction),
+            "step_tracking_error_m_s": mean(torch.linalg.norm(result.velocity_body[:, :2] - result.commands[:, :2], dim=-1)),
+            "step_fallen_worlds": lambda: result.terminated.sum()}
+
+
 def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = None, iterations: int = 500, seed: int = 0,
-          device: str = "cuda", log=print, on_iteration=None):
+          device: str = "cuda", log=print, on_iteration=None, tracker=None):
     """Returns (policy, history). history has, per iteration, the episodes that ended in it (count, mean return, falls,
     tracking error, peak torque fraction), losses, exploration std, samples so far and the time spent stepping and updating.
     `log` gets each iteration's line of text, `on_iteration` (if given) its history row."""
     settings = settings or GPUPPOSettings()
     torch.manual_seed(seed)
     env = BatchedLocomotionEnv(settings.n_worlds, config, seed=seed, device=device, stagger_first_episodes=True)
-    policy = TorchMLPPolicy(N_OBSERVATIONS, N_ACTIONS, hidden=settings.hidden, seed=seed, device=device, initial_log_std=settings.initial_log_std)
+    policy = TorchMLPPolicy(N_OBSERVATIONS, N_ACTIONS, hidden=settings.hidden, seed=seed, device=device, initial_log_std=settings.initial_log_std,
+                            action_mode=env.config.action_mode, ik=env.config.ik)
     value_network = ValueNetwork(N_OBSERVATIONS, hidden=settings.hidden, seed=seed + 1, device=device)
     parameters = [*policy.parameters(), *value_network.parameters()]
     optimiser = torch.optim.Adam(parameters, lr=settings.learning_rate)
@@ -78,6 +89,8 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
     for iteration in range(iterations):
         started = time.perf_counter()
         finished = []
+        if tracker:
+            tracker.phase(f"stepping, iteration {iteration + 1}", total=n_steps, unit="steps")
         for step in range(n_steps):
             with torch.no_grad():
                 distribution = policy.distribution(observations)
@@ -102,6 +115,9 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
             for tensor in (episode_return, episode_error, episode_peak, episode_steps):
                 tensor.masked_fill_(ended, 0.0)
             observations = result.observations
+            if tracker:  # metrics as functions: the GPU is only asked when the tracker writes
+                tracker.update(done=iteration + 0.9 * (step + 1) / n_steps, phase_done=step + 1,
+                               **_step_metrics(result))
         if torch.device(device).type == "cuda":
             torch.cuda.synchronize(device)  # so the collect time is the stepping, not queued work
         collected = time.perf_counter()
@@ -117,6 +133,9 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
         minibatch_size = max(n_samples // settings.n_minibatches, 1)
         losses = torch.zeros(3, device=device)
         n_updates = 0
+        if tracker:
+            total_updates = settings.epochs * len(range(0, n_samples - minibatch_size + 1, minibatch_size))
+            tracker.phase(f"updating, iteration {iteration + 1}", total=total_updates, unit="updates")
         for _ in range(settings.epochs):
             order = torch.randperm(n_samples, device=device)
             for start in range(0, n_samples - minibatch_size + 1, minibatch_size):
@@ -135,6 +154,9 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
                 optimiser.step()
                 losses += torch.stack([policy_loss.detach(), value_loss.detach(), entropy.detach()])
                 n_updates += 1
+                if tracker:
+                    tracker.update(done=iteration + 0.9 + 0.1 * n_updates / total_updates, phase_done=n_updates,
+                                   policy_loss=policy_loss.detach(), value_loss=value_loss.detach(), entropy=entropy.detach())
         episodes = torch.cat(finished).cpu().numpy()  # (episodes, 5): return, tracking error, peak torque, steps, fell
         losses = (losses / max(n_updates, 1)).cpu().numpy()
         updated = time.perf_counter()
@@ -148,6 +170,11 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
                "action_std": float(policy.log_std.exp().mean().item()),
                "collect_seconds": collected - started, "update_seconds": updated - collected}
         history.append(row)
+        if tracker:
+            tracker.update(done=iteration + 1, samples_per_second=n_samples / (updated - started),
+                           **{key: row[key] for key in ("samples", "episodes", "mean_return", "mean_tracking_error_m_s",
+                                                        "mean_peak_torque_fraction", "mean_steps", "fell_fraction", "action_std",
+                                                        "collect_seconds", "update_seconds") if row[key] is not None})
         shown = "    -   " if row["mean_return"] is None else f"{row['mean_return']:8.2f}"
         fell = "  -  " if row["fell_fraction"] is None else f"{row['fell_fraction']:.3f}"
         log(f"iteration {iteration:4d}  samples {samples:10d}  episodes {row['episodes']:5d}  return {shown}  fell {fell}  "

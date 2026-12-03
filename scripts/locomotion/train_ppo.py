@@ -23,6 +23,7 @@ from mojito.locomotion.rollout import EVAL_SEEDS, summarise
 from mojito.locomotion.torch_policy import resolve_device
 from mojito.palette import BLUE, GREY, INK
 from mojito.results import repo_path, results_path, write_result
+from mojito.training_progress import ProgressTracker
 
 FAST_COMMAND = (0.30, 0.0, 0.0)  # faster than the training range (0.05 to 0.25 m/s), as in train_policy.py
 
@@ -44,7 +45,10 @@ def main():
     config = EnvConfig()
     settings = PPOSettings(n_envs=args.envs, steps_per_env=args.steps_per_env, learning_rate=args.learning_rate)
     started = time.time()
-    policy, history = train(config, settings, iterations=args.iterations, seed=args.seed, device=str(device))
+    with ProgressTracker(f"train_ppo_seed{args.seed}", total=args.iterations, unit="iterations",
+                         settings={**vars(args), **asdict(settings)}) as tracker:
+        policy, history = train(config, settings, iterations=args.iterations, seed=args.seed, device=str(device),
+                                log=lambda line: None, tracker=tracker)
     training_seconds = time.time() - started
     suffix = f"seed{args.seed}"
     policy.save(repo_path("weights", f"locomotion_policy_ppo_{suffix}.npz"))

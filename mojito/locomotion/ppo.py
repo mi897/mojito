@@ -70,7 +70,7 @@ def clipped_surrogate_loss(new_log_probs, old_log_probs, advantages, clip_range:
 
 
 def train(config: EnvConfig | None = None, settings: PPOSettings | None = None, iterations: int = 200, seed: int = 0,
-          device: str = "auto", log=print):
+          device: str = "auto", log=print, tracker=None):
     """Returns (policy, history). history lists, per iteration, the episodes that finished in it (mean return, length, falls,
     tracking error), the losses, the exploration std and the wall time split between stepping and updating (s)."""
     settings = settings or PPOSettings()
@@ -95,6 +95,8 @@ def train(config: EnvConfig | None = None, settings: PPOSettings | None = None, 
                       (("observations", (N_OBSERVATIONS,)), ("actions", (N_ACTIONS,)), ("log_probs", ()), ("values", ()),
                        ("next_values", ()), ("rewards", ()), ("terminated", ()), ("done", ()))}
             finished = []
+            if tracker:
+                tracker.phase(f"stepping, iteration {iteration + 1}", total=n_steps, unit="steps")
             for step in range(n_steps):
                 with torch.no_grad():
                     observation_tensor = tensor(observations)
@@ -115,6 +117,8 @@ def train(config: EnvConfig | None = None, settings: PPOSettings | None = None, 
                 buffer["done"][step] = terminated | truncated
                 finished += episodes
                 observations = next_observations
+                if tracker:
+                    tracker.update(done=iteration + 0.9 * (step + 1) / n_steps, phase_done=step + 1, step_reward_mean=rewards.mean())
             collected = time.time()
 
             advantages = gae(buffer["rewards"], buffer["values"], buffer["next_values"], buffer["terminated"], buffer["done"],
@@ -125,6 +129,9 @@ def train(config: EnvConfig | None = None, settings: PPOSettings | None = None, 
                      ("advantages", advantages), ("returns", returns))}
             losses = []
             minibatch_size = batch_size // settings.n_minibatches
+            n_updates = settings.epochs * len(range(0, batch_size, minibatch_size))
+            if tracker:
+                tracker.phase(f"updating, iteration {iteration + 1}", total=n_updates, unit="updates")
             for _ in range(settings.epochs):
                 order = torch.randperm(batch_size, device=device)
                 for start in range(0, batch_size, minibatch_size):
@@ -142,6 +149,9 @@ def train(config: EnvConfig | None = None, settings: PPOSettings | None = None, 
                     torch.nn.utils.clip_grad_norm_([*policy.parameters(), *value_network.parameters()], settings.max_gradient_norm)
                     optimiser.step()
                     losses.append((policy_loss.item(), value_loss.item(), entropy.item()))
+                    if tracker:
+                        tracker.update(done=iteration + 0.9 + 0.1 * len(losses) / n_updates, phase_done=len(losses),
+                                       policy_loss=losses[-1][0], value_loss=losses[-1][1], entropy=losses[-1][2])
             updated = time.time()
 
             losses = np.mean(losses, axis=0)
@@ -154,6 +164,9 @@ def train(config: EnvConfig | None = None, settings: PPOSettings | None = None, 
                    "action_std": float(policy.log_std.exp().mean().item()),
                    "collect_seconds": collected - started, "update_seconds": updated - collected}
             history.append(row)
+            if tracker:
+                tracker.update(done=iteration + 1, **{key: value for key, value in row.items()
+                                                      if key not in ("iteration", "policy_loss", "value_loss", "entropy")})
             shown = "    -   " if row["mean_return"] is None else f"{row['mean_return']:8.2f}"
             log(f"iteration {iteration:4d}  episodes {len(finished):3d}  mean return {shown}  value loss {losses[1]:8.3f}  "
                 f"std {row['action_std']:.3f}  collect {row['collect_seconds']:5.1f} s  update {row['update_seconds']:5.2f} s")

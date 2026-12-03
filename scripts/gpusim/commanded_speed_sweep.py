@@ -13,7 +13,7 @@ import numpy as np
 
 from mojito.locomotion.env import EnvConfig, LocomotionEnv
 from mojito.locomotion.policy import MLPPolicy
-from mojito.locomotion.rollout import EVAL_SEEDS, rollout
+from mojito.locomotion.rollout import EVAL_SEEDS, config_for, rollout
 from mojito.results import relative_to_root, results_path, write_result
 
 COMMANDED_SPEEDS = tuple(round(0.05 + 0.025 * i, 3) for i in range(11))  # 0.05 to 0.30 m/s; training covered 0.05 to 0.25
@@ -23,7 +23,7 @@ def run_one(job):
     """One episode: (controller, commanded speed, seed) -> (controller, speed, mean forward velocity, fell)."""
     controller, speed, seed, weights = job
     policy = None if controller == "scripted_trot" else MLPPolicy.load(weights)
-    result = rollout(LocomotionEnv(EnvConfig()), policy, seed, command=(speed, 0.0, 0.0))
+    result = rollout(LocomotionEnv(config_for(policy)), policy, seed, command=(speed, 0.0, 0.0))
     return controller, speed, result["mean_velocity_m_s"][0], bool(result["fell"])
 
 
