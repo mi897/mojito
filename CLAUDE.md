@@ -44,8 +44,7 @@ mojito/                the library, in six subpackages (each holds at most about
   robot/               leg.py (3-joint leg, closed-form IK reference), body.py (legs on a body: frames, posture, per-leg solving),
                        gaits.py (trot, crawl, stability margin), statics.py (static joint torques, mass bound), budget.py (mass budget, printed-link strength), fit.py (servo boxes, electronics packing)
   learning/            base.py (IKNetBase shared by both backends, reconcile), model.py (IK network, NumPy, Adam),
-                       torch_model.py (PyTorch backend), backend.py (make_model, load_model),
-                       scaled_solver.py (ScaledNetworkSolver: the network on a leg of any size, scaled to the trained one)
+                       torch_model.py (PyTorch backend), backend.py (make_model, load_model)
   locomotion/          env.py (LocomotionEnv: scripted trot + policy foot offsets), policy.py (NumPy MLP), es.py (evolution strategies), rollout.py, train.py (ES),
                        torch_policy.py (the MLP in PyTorch + value network), vec_env.py (envs in worker processes), ppo.py (PPO, network on CUDA)
   gpusim/              GPU physics (needs --extra gpu-sim): kinematics.py (batched IK and trot, torch; NetworkKinematics: the IK network), servo.py (servo model as a Warp kernel),
@@ -71,7 +70,7 @@ scripts/               entry points, one folder per topic
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
 tests/                 unittest suites, mirroring the layout: geometry/, robot/, learning/, sim/, locomotion/, gpusim/, website/;
                        test_results.py for mojito/results.py (and that scripts use it and the palette); test_naming.py (renamed shortenings stay gone)
-weights/ik_leg.npz     the trained leg network
+weights/ik_leg.npz     the trained leg network (ik_leg_simulation.npz: the same for the simulator's 50/150/150 mm leg)
 results/               generated, committed: learning/, body/, stand/, design/, gait/, locomotion/, gpusim/ (json metrics, png plots, gif animations); gait/sweeps/ has period/, parameters/, servo_gains/, combined/; gpusim/ppo/ has training/, evaluation/
 docs/NAMING.md         naming and equation-commenting conventions
 docs/USAGE.md  RESULTS.md  PHYSICS.md   usage, geometry results, physics results
