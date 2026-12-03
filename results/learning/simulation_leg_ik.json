@@ -1,0 +1,37 @@
+{
+ "weights": "weights/ik_leg_simulation.npz",
+ "network_nominal_lengths_m": [
+  0.05,
+  0.15,
+  0.15
+ ],
+ "network_length_tolerance": 0.1,
+ "simulator_lengths_m": [
+  0.05,
+  0.15,
+  0.15
+ ],
+ "n_samples": 100000,
+ "seed": 12345,
+ "nominal_leg": {
+  "median_mm": 0.19276816449833017,
+  "percentile_95_mm": 0.9566646131200017,
+  "percentile_99_mm": 1.8823339802730217,
+  "max_mm": 6.895562880766535
+ },
+ "varied_legs": {
+  "median_mm": 0.2117472392555681,
+  "percentile_95_mm": 1.0371863199390736,
+  "percentile_99_mm": 1.9595987067153784,
+  "max_mm": 8.41506354490346
+ },
+ "provenance": {
+  "git_commit": "005eac593c28606c8058e994a0fa8d14c900fd0c",
+  "git_dirty": false,
+  "script": "scripts/learning/evaluate_simulation_leg.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-03T15:01:04Z"
+ }
+}

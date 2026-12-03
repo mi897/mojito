@@ -55,6 +55,27 @@ class BatchedKinematics:
         return analytic_ik(canonical, self.lengths) * self.angle_flip
 
 
+class NetworkKinematics(BatchedKinematics):
+    """`BatchedKinematics` with the leg IK network instead of the closed-form IK: joint_angles = network(canonical, lengths).
+
+    network   a trained `TorchIKNet` on `device` whose training range holds the robot's lengths (for the simulator's leg,
+              weights/ik_leg_simulation.npz). Not differentiated through: the policy is trained by RL, which needs no
+              gradient through the IK."""
+
+    def __init__(self, robot: body.Robot, network, device, dtype=torch.float32):
+        if getattr(network, "backend", None) != "torch":
+            raise TypeError("NetworkKinematics needs the torch backend of the IK network")
+        super().__init__(robot, device, dtype)
+        self.network = network
+        self.network_lengths = self.lengths.to(network.dtype)     # (4, 3)
+
+    def solve(self, feet_body):
+        canonical = ((feet_body - self.shoulders) * self.target_flip).to(device=self.network.device, dtype=self.network.dtype)
+        with torch.no_grad():
+            joint_angles = self.network.angles(canonical, torch.broadcast_to(self.network_lengths, canonical.shape))
+        return joint_angles.to(dtype=feet_body.dtype) * self.angle_flip
+
+
 def smoothstep(x):
     """`stand.smoothstep`: x^3 (10 - 15 x + 6 x^2) on x clipped to [0, 1]."""
     x = torch.clamp(x, 0.0, 1.0)

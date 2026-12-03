@@ -46,6 +46,29 @@ hands the lengths to the same network. Nothing is retrained.
 
 ![Three leg sizes tracing the same step](../results/learning/step_demo.gif)
 
+## The network for the simulator's leg
+
+The simulator's leg (50 / 150 / 150 mm) is 1.25 times the Stage 0 leg and outside the ±10% range the first network saw, so
+it has its own network, `weights/ik_leg_simulation.npz`: the same size and training settings around the new lengths, trained
+on the GPU (PyTorch, RTX 5070, 40000 steps in 447 s; `just train-simulation-leg --backend torch --device cuda`,
+`results/learning/training_log_simulation.json`). Measured on 100,000 reachable targets per row
+(`scripts/learning/evaluate_simulation_leg.py`, `results/learning/simulation_leg_ik.json`):
+
+| Foot position error | Median | 95th pct | 99th pct | Worst |
+|---|---|---|---|---|
+| Simulator's leg | 0.19 mm | 0.96 mm | 1.88 mm | 6.9 mm |
+| Lengths varied ±10% | 0.21 mm | 1.04 mm | 1.96 mm | 8.4 mm |
+| *First network on its own leg, × 1.25* | 0.20 mm | 0.97 mm | 1.89 mm | 6.7 mm |
+| *First network, lengths varied, × 1.25* | 0.21 mm | 1.05 mm | 1.96 mm | 9.2 mm |
+
+*Shows:* both rows are inside the Stage 0 bar scaled to the larger leg (median 1.25 mm, 95th percentile 2.5 mm), and up to the
+99th percentile the new network is about as accurate, relative to leg size, as the first one (italic rows:
+`results/learning/metrics.json`, 200,000 targets each, multiplied by 1.25 for comparison). *Does not show:*
+the worst cases compared fairly (the worst of a sample depends on its size, which differs); the error along any gait's foot
+path; anything about walking or hardware. Each network is one training run.
+
+![Training curve and error distribution of the simulator-leg network](../results/learning/simulation_leg_ik.png)
+
 ## Stage 1: whole body
 
 One shared network drives all four legs. In each animation the side panels
