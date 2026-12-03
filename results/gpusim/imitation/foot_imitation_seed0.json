@@ -1,0 +1,266 @@
+{
+ "what": "A foot-position (absolute action) policy imitating the residual expert: behaviour cloning, then DAgger",
+ "settings": {
+  "expert": "weights/locomotion_policy_ppo_gpu_margin_seed0.npz",
+  "ik": "network",
+  "seed": 0,
+  "worlds": 4096,
+  "evaluation_worlds": 512,
+  "cloning_steps": 300,
+  "dagger_rounds": 6,
+  "dagger_steps": 150,
+  "epochs": 20,
+  "batch_size": 8192,
+  "learning_rate": 0.003,
+  "hidden": [
+   128,
+   128
+  ],
+  "device": "cuda",
+  "tag": "foot_imitation",
+  "foot_half_range_m": [
+   0.16,
+   0.07,
+   0.05
+  ]
+ },
+ "weights": "weights/locomotion_policy_foot_imitation_seed0.npz",
+ "training_seconds": 466.03217257699,
+ "expert_gpu_episodes": {
+  "tracking_error_m_s": 0.02275124258361757,
+  "fell_fraction": 0.0,
+  "policy_steps": 153600
+ },
+ "ik_error_along_expert_path": {
+  "median_mm": 0.13102805336417025,
+  "percentile_95_mm": 0.4132168925842878,
+  "max_mm": 2.424917220564559,
+  "n_targets": 61358
+ },
+ "rounds": [
+  {
+   "round": 0,
+   "samples": 1037459,
+   "loss": 4.009375466950356e-05,
+   "tracking_error_m_s": 0.15478968945642313,
+   "fell_fraction": 0.0,
+   "policy_steps": 153600,
+   "foot_error_median_mm": 40.98586654663086,
+   "foot_error_mean_mm": 52.3223762512207,
+   "foot_error_percentile_95_mm": 141.39144897460938,
+   "expert_states_foot_error_median_mm": 0.6862964034080505,
+   "expert_states_foot_error_mean_mm": 0.8615208268165588,
+   "seconds": 98.39364235196263
+  },
+  {
+   "round": 1,
+   "samples": 1609267,
+   "loss": 0.00012111047054735982,
+   "tracking_error_m_s": 0.025655061521877846,
+   "fell_fraction": 0.0,
+   "policy_steps": 153600,
+   "foot_error_median_mm": 0.8667269945144653,
+   "foot_error_mean_mm": 1.073020339012146,
+   "foot_error_percentile_95_mm": 2.498659133911133,
+   "expert_states_foot_error_median_mm": 0.7376337051391602,
+   "expert_states_foot_error_mean_mm": 0.892268717288971,
+   "seconds": 147.9333289032802
+  },
+  {
+   "round": 2,
+   "samples": 2172506,
+   "loss": 9.050651119565065e-05,
+   "tracking_error_m_s": 0.02423552001516024,
+   "fell_fraction": 0.0,
+   "policy_steps": 153600,
+   "foot_error_median_mm": 0.6055153012275696,
+   "foot_error_mean_mm": 0.7603610754013062,
+   "foot_error_percentile_95_mm": 1.7956833839416504,
+   "expert_states_foot_error_median_mm": 0.5526500344276428,
+   "expert_states_foot_error_mean_mm": 0.6719282269477844,
+   "seconds": 204.21230027731508
+  },
+  {
+   "round": 3,
+   "samples": 2744346,
+   "loss": 6.350547964893171e-05,
+   "tracking_error_m_s": 0.0236892036969463,
+   "fell_fraction": 0.0,
+   "policy_steps": 153600,
+   "foot_error_median_mm": 0.4852714538574219,
+   "foot_error_mean_mm": 0.6028650999069214,
+   "foot_error_percentile_95_mm": 1.4145152568817139,
+   "expert_states_foot_error_median_mm": 0.4552536606788635,
+   "expert_states_foot_error_mean_mm": 0.5556719303131104,
+   "seconds": 261.4596082889475
+  },
+  {
+   "round": 4,
+   "samples": 3307295,
+   "loss": 4.86265193144086e-05,
+   "tracking_error_m_s": 0.02347166493224601,
+   "fell_fraction": 0.0,
+   "policy_steps": 153600,
+   "foot_error_median_mm": 0.4162841737270355,
+   "foot_error_mean_mm": 0.5161648392677307,
+   "foot_error_percentile_95_mm": 1.21354079246521,
+   "expert_states_foot_error_median_mm": 0.3948638141155243,
+   "expert_states_foot_error_mean_mm": 0.4826202392578125,
+   "seconds": 324.5159883243032
+  },
+  {
+   "round": 5,
+   "samples": 3879229,
+   "loss": 3.9213531932165455e-05,
+   "tracking_error_m_s": 0.023324589418868225,
+   "fell_fraction": 0.0,
+   "policy_steps": 153600,
+   "foot_error_median_mm": 0.3702445924282074,
+   "foot_error_mean_mm": 0.45986923575401306,
+   "foot_error_percentile_95_mm": 1.0844184160232544,
+   "expert_states_foot_error_median_mm": 0.3532479405403137,
+   "expert_states_foot_error_mean_mm": 0.43199315667152405,
+   "seconds": 394.16638045432046
+  },
+  {
+   "round": 6,
+   "samples": 4441899,
+   "loss": 3.275946057590611e-05,
+   "tracking_error_m_s": 0.023226757543161513,
+   "fell_fraction": 0.0,
+   "policy_steps": 153600,
+   "foot_error_median_mm": 0.33598384261131287,
+   "foot_error_mean_mm": 0.4171276092529297,
+   "foot_error_percentile_95_mm": 0.9829639792442322,
+   "expert_states_foot_error_median_mm": 0.3214710056781769,
+   "expert_states_foot_error_mean_mm": 0.3935362994670868,
+   "seconds": 466.03208555607125
+  }
+ ],
+ "eval_seeds": [
+  10000,
+  10040
+ ],
+ "fast_command": [
+  0.3,
+  0.0,
+  0.0
+ ],
+ "cpu_evaluation": {
+  "scripted_trot_randomised": {
+   "episodes": 40,
+   "mean_return": 294.2128577014594,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08055736580823557,
+   "mean_peak_torque_fraction": 0.965497726562664,
+   "mean_step_peak_torque_fraction": 0.7655159306797237,
+   "share_of_steps_above_margin": 0.5401666666666667,
+   "mean_action_change": 0.0,
+   "mean_unreachable_share": 0.006395833333333334
+  },
+  "policy_randomised": {
+   "episodes": 40,
+   "mean_return": 424.06071948220614,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.023692762299421587,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7788223806823075,
+   "share_of_steps_above_margin": 0.5570833333333333,
+   "mean_action_change": 0.007886077651810475,
+   "mean_unreachable_share": 0.0021874999999999998
+  },
+  "scripted_trot_nominal": {
+   "episodes": 40,
+   "mean_return": 303.75685389132644,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08182506384345405,
+   "mean_peak_torque_fraction": 0.9384286753972801,
+   "mean_step_peak_torque_fraction": 0.7308281990802613,
+   "share_of_steps_above_margin": 0.44299999999999995,
+   "mean_action_change": 0.0,
+   "mean_unreachable_share": 0.006395833333333334
+  },
+  "policy_nominal": {
+   "episodes": 40,
+   "mean_return": 427.4110670340742,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.023713714577178142,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7446875017181813,
+   "share_of_steps_above_margin": 0.49174999999999996,
+   "mean_action_change": 0.007881162486704256,
+   "mean_unreachable_share": 0.0024375
+  },
+  "scripted_trot_fast_command": {
+   "episodes": 40,
+   "mean_return": 199.54115291765703,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.13624150968106058,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.8495202552718248,
+   "share_of_steps_above_margin": 0.7950833333333333,
+   "mean_action_change": 0.0,
+   "mean_unreachable_share": 0.10500000000000001
+  },
+  "policy_fast_command": {
+   "episodes": 40,
+   "mean_return": 326.30488875621165,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.05649333330982535,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.8521746843282074,
+   "share_of_steps_above_margin": 0.8105,
+   "mean_action_change": 0.012742136375154197,
+   "mean_unreachable_share": 0.014666666666666666
+  },
+  "expert_randomised": {
+   "episodes": 40,
+   "mean_return": 427.389586868325,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.022793813527554885,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7760221848200959,
+   "share_of_steps_above_margin": 0.547,
+   "mean_action_change": 0.06353145322643969,
+   "mean_unreachable_share": 0.0025624999999999997
+  },
+  "expert_nominal": {
+   "episodes": 40,
+   "mean_return": 429.16347764332824,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.023116972897095085,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7428392914528879,
+   "share_of_steps_above_margin": 0.48583333333333334,
+   "mean_action_change": 0.06320633854023937,
+   "mean_unreachable_share": 0.002875
+  },
+  "expert_fast_command": {
+   "episodes": 40,
+   "mean_return": 368.20271803422946,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.039341713165235756,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.8584223414123094,
+   "share_of_steps_above_margin": 0.8229166666666667,
+   "mean_action_change": 0.07473177145301088,
+   "mean_unreachable_share": 0.02375
+  }
+ },
+ "provenance": {
+  "git_commit": "92ffd264f0eb2db1eb2b5175193e858e5f7570e4",
+  "git_dirty": false,
+  "script": "scripts/gpusim/train_imitation_gpu.py",
+  "argv": [
+   "--seed",
+   "0"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-03T15:57:13Z",
+  "mujoco": "3.16.0",
+  "torch": "2.11.0+cu128",
+  "warp": "1.18.0",
+  "mujoco_warp": "3.16.0"
+ }
+}

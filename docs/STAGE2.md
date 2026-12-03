@@ -1012,14 +1012,35 @@ Each is one branch-sized step. Tick them off here as they land.
          positions to 1e-8); every target gives joint targets inside the limits; the network IK reaches targets within
          2.5 mm at the 95th percentile; the GPU environment follows the CPU one with both IKs. `train_ppo_gpu.py` has no
          flags for these yet (step 4).
-      3. `stage-2-foot-policy-imitation`: record the expert, behaviour cloning, DAgger. Report imitation error on held-out
+      3. [x] `stage-2-foot-policy-imitation`: record the expert, behaviour cloning, DAgger. Report imitation error on held-out
          states, and the cloned student on the 40 held-out CPU episodes against the expert and the scripted trot (tracking
          error, torque share above 0.8 of stall, falls, clamped share). Done when the clone walks with no falls and tracks
          within, say, 20% of the expert's error (first choice).
-         *To settle first:* (a) policy weight files do not record their action mode or IK, and `watch_policy.py`,
-         `evaluate_policy.py` and `commanded_speed_sweep.py` assume the residual mode, so store both in the weights and refuse a
-         mismatch; (b) the expert's observation holds its own previous residual action (values 30 to 41), not the student's
-         absolute one, so keep the expert's last action beside the environment and put it there before asking for a label.
+         Settled before it: policy files record their action mode and IK and a mismatched environment refuses them; the expert
+         is given its own previous action when it labels (`mojito/gpusim/imitation.py`, tested against a residual environment).
+         *Done* (`scripts/gpusim/train_imitation_gpu.py --seed 0`, `results/gpusim/imitation/foot_imitation_seed0.json` and `.png`,
+         `weights/locomotion_policy_foot_imitation_seed0.npz`; network IK, 128 x 128 hidden units, 4096 GPU worlds, 300 steps of
+         cloning then 6 DAgger rounds of 150, 20 epochs a fit, 4.4 million labelled states, 466 s on an RTX 5070).
+         Along the expert's own foot path the IK network is off by 0.13 mm at the median, 0.41 mm at the 95th percentile,
+         2.42 mm at worst. Cloning alone matches the expert to 0.69 mm (median) on the expert's states but is
+         41 mm off when it drives, tracking 0.155 m/s on 512 GPU worlds: the drift DAgger is for. After one round it
+         tracks 0.0257 m/s, after six 0.0232 m/s (expert 0.0228), 0.34 mm from the expert at the median.
+         On the 40 held-out CPU episodes (expert: residual, closed-form IK; student: absolute, network IK):
+
+         | | tracking error m/s | steps above 0.8 of stall | falls | legs asked out of reach |
+         | --- | --- | --- | --- | --- |
+         | scripted trot, randomised | 0.0806 | 54.0% | 0 / 40 | 0.64% |
+         | expert, randomised | 0.0228 | 54.7% | 0 / 40 | 0.26% |
+         | student, randomised | 0.0237 | 55.7% | 0 / 40 | 0.22% |
+         | scripted trot, 0.30 m/s | 0.1362 | 79.5% | 0 / 40 | 10.50% |
+         | expert, 0.30 m/s | 0.0393 | 82.3% | 0 / 40 | 2.38% |
+         | student, 0.30 m/s | 0.0565 | 81.0% | 0 / 40 | 1.47% |
+
+         *Shows:* in this simulation a network without the scripted trot, driving the IK network, reproduces the expert's walk:
+         no falls, tracking error 1.04 times the expert's on randomised episodes (the bar set above was 1.2). *Does not show:* that
+         it is better than the expert (it is a copy); it generalises less well: at 0.30 m/s, above the training range, its error is
+         1.44 times the expert's. Torque use is the expert's problem unchanged (every episode reaches stall). One training run,
+         one seed; the closed-form-IK control arm is step 4; placeholders everywhere.
       4. `stage-2-foot-policy-ppo`: PPO from the clone, 5 seeds (`train_ppo_gpu.py --action absolute --ik network --init
          <clone> --tag foot --seed N`). Evaluate as in 3 and in `commanded_speed_sweep.py`, plus a gait picture (foot heights
          over time) against the expert's. Control arm: the same with the closed-form IK (`--ik analytic`); the difference is
