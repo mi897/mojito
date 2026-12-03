@@ -65,22 +65,37 @@ class ExpertLabeller:
         self.previous_action = torch.where(ended[:, None], torch.zeros_like(previous), previous)
 
 
+def _behaviour(result) -> dict:
+    """How the robots behaved in one environment step, over the worlds that were policy steps: functions, read lazily."""
+    def mean(values):  # None (nothing to report) while every world is still standing
+        return lambda: values[result.valid].mean() if result.valid.any() else None
+
+    return {"step_tracking_error_m_s": mean(torch.linalg.norm(result.velocity_body[:, :2] - result.commands[:, :2], dim=-1)),
+            "step_peak_torque_fraction": mean(result.peak_torque_fraction),
+            "step_fallen_worlds": lambda: result.terminated.sum()}
+
+
 @torch.no_grad()
-def collect(env: BatchedLocomotionEnv, labeller: ExpertLabeller, n_steps: int, student=None):
+def collect(env: BatchedLocomotionEnv, labeller: ExpertLabeller, n_steps: int, student=None, on_progress=None):
     """`n_steps` environment steps, driven by the expert (`student` None: behaviour cloning) or by the student's mean action
-    (DAgger). Returns (observations (m, N_OBSERVATIONS), labels (m, 12)) of the policy steps, on the device."""
+    (DAgger). Returns (observations (m, N_OBSERVATIONS), labels (m, 12)) of the policy steps, on the device.
+
+    on_progress(done, total, metrics), here and in `fit` and `evaluate_episode`, is called often; metrics are functions, to be
+    read only when wanted (reading one synchronises with the GPU)."""
     observations, labels = [], []
-    for _ in range(n_steps):
+    for step in range(n_steps):
         observation = env.observation()
         label, _ = labeller.label()
         result = env.step(label if student is None else student.mean_action(observation))
         labeller.advance(result)
         observations.append(observation[result.valid])
         labels.append(label[result.valid])
+        if on_progress is not None:
+            on_progress(step + 1, n_steps, _behaviour(result))
     return torch.cat(observations), torch.cat(labels)
 
 
-def fit(student, observations, labels, epochs: int, batch_size: int, learning_rate: float, generator) -> float:
+def fit(student, observations, labels, epochs: int, batch_size: int, learning_rate: float, generator, on_progress=None) -> float:
     """Regress the student's mean action on the labels: Adam on mean((action - label)^2), the learning rate falling along a
     half cosine to 1% of `learning_rate`. Returns the mean loss of the last epoch."""
     optimiser = torch.optim.Adam([*student.weights, *student.biases], lr=learning_rate)
@@ -100,6 +115,8 @@ def fit(student, observations, labels, epochs: int, batch_size: int, learning_ra
             loss.backward()
             optimiser.step()
             total, count, update = total + loss.detach(), count + 1, update + 1
+            if on_progress is not None:
+                on_progress(update, n_updates, {"imitation_loss": loss.detach(), "learning_rate": optimiser.param_groups[0]["lr"]})
         last = float(total) / count
     return last
 
@@ -112,7 +129,7 @@ def foot_errors_mm(env: BatchedLocomotionEnv, student, observations, labels):
 
 
 @torch.no_grad()
-def evaluate_episode(env: BatchedLocomotionEnv, labeller: ExpertLabeller, seed: int, student=None) -> dict:
+def evaluate_episode(env: BatchedLocomotionEnv, labeller: ExpertLabeller, seed: int, student=None, on_progress=None) -> dict:
     """One full episode in every world from the same seeded start each call, driven by the student (None: the expert).
 
     Measures, over each world's first episode: the planar velocity tracking error (m/s), the share of worlds that fell, and
@@ -123,7 +140,8 @@ def evaluate_episode(env: BatchedLocomotionEnv, labeller: ExpertLabeller, seed: 
     running = torch.ones(env.n_worlds, dtype=torch.bool, device=env.torch_device)
     error_sum, steps, fell = 0.0, 0, 0
     observations, labels = [], []
-    for _ in range(env.n_stand_steps + env.n_episode_steps):
+    n_steps = env.n_stand_steps + env.n_episode_steps
+    for step in range(n_steps):
         observation = env.observation()
         label, _ = labeller.label()
         result = env.step(label if student is None else student.mean_action(observation))
@@ -135,6 +153,8 @@ def evaluate_episode(env: BatchedLocomotionEnv, labeller: ExpertLabeller, seed: 
         observations.append(observation[sample])
         labels.append(label[sample])
         running = running & ~(result.terminated | result.truncated)
+        if on_progress is not None:
+            on_progress(step + 1, n_steps, _behaviour(result))
     observations, labels = torch.cat(observations), torch.cat(labels)
     measures = {"tracking_error_m_s": error_sum / steps, "fell_fraction": fell / env.n_worlds, "policy_steps": steps}
     if student is not None:

@@ -21,10 +21,11 @@ from mojito.gpusim import imitation
 from mojito.gpusim.env import BatchedLocomotionEnv
 from mojito.locomotion.env import FOOT_HALF_RANGE, IK_CHOICES, N_ACTIONS, N_OBSERVATIONS, EnvConfig, LocomotionEnv, Randomisation
 from mojito.locomotion.policy import MLPPolicy
-from mojito.locomotion.rollout import EVAL_SEEDS, FAST_COMMAND, config_for, held_out_comparison, print_comparison, summarise
+from mojito.locomotion.rollout import EVAL_SEEDS, FAST_COMMAND, N_COMPARISON_EPISODES, config_for, held_out_comparison, print_comparison, summarise
 from mojito.locomotion.torch_policy import TorchMLPPolicy
 from mojito.palette import BLUE, ORANGE, line_look, panel_style
 from mojito.results import relative_to_root, repo_path, results_path, write_result
+from mojito.training_progress import ProgressTracker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -114,23 +115,45 @@ def main():
     observations = torch.empty(0, N_OBSERVATIONS, device=env.torch_device)
     labels = torch.empty(0, N_ACTIONS, device=env.torch_device)
     rounds = []
-    for index in range(arguments.dagger_rounds + 1):
-        cloning = index == 0
-        new_observations, new_labels = imitation.collect(env, labeller, arguments.cloning_steps if cloning else arguments.dagger_steps,
-                                                         None if cloning else student)
-        observations, labels = torch.cat([observations, new_observations]), torch.cat([labels, new_labels])
-        loss = imitation.fit(student, observations, labels, arguments.epochs, arguments.batch_size, arguments.learning_rate, generator)
-        measured = imitation.evaluate_episode(evaluation_env, evaluation_labeller, EVALUATION_SEED, student)
-        on_expert_states = imitation.foot_errors_mm(evaluation_env, student, held_out["observations"], held_out["labels"])
-        row = {"round": index, "samples": int(observations.shape[0]), "loss": loss,
-               **{key: value for key, value in measured.items() if key not in ("observations", "labels")},
-               "expert_states_foot_error_median_mm": float(on_expert_states.median()),
-               "expert_states_foot_error_mean_mm": float(on_expert_states.mean()),
-               "seconds": time.perf_counter() - started}
-        rounds.append(row)
-        print(f"round {index}  samples {row['samples']:8d}  loss {loss:.2e}  tracking {row['tracking_error_m_s']:.4f} m/s  "
-              f"fell {row['fell_fraction']:.3f}  foot error median {row['foot_error_median_mm']:.2f} mm "
-              f"(expert's states {row['expert_states_foot_error_median_mm']:.2f})  {row['seconds']:.0f} s", flush=True)
+    with ProgressTracker(f"train_{arguments.tag}_seed{arguments.seed}", total=arguments.dagger_rounds + 1, unit="rounds",
+                         settings=vars(arguments)) as tracker:
+        for index in range(arguments.dagger_rounds + 1):
+            cloning = index == 0
+            title = "behaviour cloning" if cloning else f"DAgger round {index}"
+
+            def part(name, unit, start, share, phase_total, index=index, title=title):
+                """on_progress for one part of round `index`, which covers [start, start + share] of it."""
+                tracker.phase(f"{title}: {name}", total=phase_total, unit=unit)
+
+                def on_progress(done, total, metrics):
+                    tracker.update(done=index + start + share * done / total, phase_done=done, **metrics)
+
+                return on_progress
+
+            steps = arguments.cloning_steps if cloning else arguments.dagger_steps
+            new_observations, new_labels = imitation.collect(env, labeller, steps, None if cloning else student,
+                                                             part("collecting", "steps", 0.0, 0.3, steps))
+            observations, labels = torch.cat([observations, new_observations]), torch.cat([labels, new_labels])
+            n_updates = arguments.epochs * (observations.shape[0] // min(arguments.batch_size, observations.shape[0]))
+            loss = imitation.fit(student, observations, labels, arguments.epochs, arguments.batch_size, arguments.learning_rate,
+                                 generator, part("fitting", "updates", 0.3, 0.6, n_updates))
+            n_steps = evaluation_env.n_stand_steps + evaluation_env.n_episode_steps
+            measured = imitation.evaluate_episode(evaluation_env, evaluation_labeller, EVALUATION_SEED, student,
+                                                  part("evaluating", "steps", 0.9, 0.1, n_steps))
+            on_expert_states = imitation.foot_errors_mm(evaluation_env, student, held_out["observations"], held_out["labels"])
+            row = {"round": index, "samples": int(observations.shape[0]), "loss": loss,
+                   **{key: value for key, value in measured.items() if key not in ("observations", "labels")},
+                   "expert_states_foot_error_median_mm": float(on_expert_states.median()),
+                   "expert_states_foot_error_mean_mm": float(on_expert_states.mean()),
+                   "seconds": time.perf_counter() - started}
+            rounds.append(row)
+            tracker.update(done=index + 1, force=True, samples=row["samples"], round_loss=loss,
+                           round_tracking_error_m_s=row["tracking_error_m_s"], round_fell_fraction=row["fell_fraction"],
+                           round_foot_error_median_mm=row["foot_error_median_mm"],
+                           round_foot_error_95th_percentile_mm=row["foot_error_percentile_95_mm"])
+            tracker.note(f"round {index}  samples {row['samples']:8d}  loss {loss:.2e}  tracking {row['tracking_error_m_s']:.4f} m/s  "
+                         f"fell {row['fell_fraction']:.3f}  foot error median {row['foot_error_median_mm']:.2f} mm "
+                         f"(expert's states {row['expert_states_foot_error_median_mm']:.2f})  {row['seconds']:.0f} s")
     training_seconds = time.perf_counter() - started
 
     weights = repo_path("weights", f"locomotion_policy_{arguments.tag}_seed{arguments.seed}.npz")
@@ -142,13 +165,24 @@ def main():
               "expert_gpu_episodes": expert_gpu, "ik_error_along_expert_path": ik_errors, "rounds": rounds}
     if not arguments.no_cpu_evaluation:
         policy = MLPPolicy.load(weights)
-        evaluation = held_out_comparison(policy, EnvConfig())
         residual = MLPPolicy.load(repo_path(arguments.expert))
         residual_config = config_for(residual)
         nominal = EnvConfig(randomisation=Randomisation.none())
-        evaluation["expert_randomised"] = summarise(LocomotionEnv(residual_config), residual)
-        evaluation["expert_nominal"] = summarise(LocomotionEnv(nominal), residual, randomise=False)
-        evaluation["expert_fast_command"] = summarise(LocomotionEnv(residual_config), residual, command=FAST_COMMAND)
+        with ProgressTracker(f"evaluate_{arguments.tag}_seed{arguments.seed}", total=N_COMPARISON_EPISODES + 3 * len(EVAL_SEEDS),
+                             unit="episodes") as tracker:
+            count = 0
+
+            def on_episode(run):
+                nonlocal count
+                count += 1
+                tracker.update(done=count, episode_return=run["return"], tracking_error_m_s=run["tracking_error_m_s"],
+                               peak_torque_fraction=run["peak_torque_fraction"], fell=float(run["fell"]))
+
+            evaluation = held_out_comparison(policy, EnvConfig(), on_episode)
+            evaluation["expert_randomised"] = summarise(LocomotionEnv(residual_config), residual, on_episode=on_episode)
+            evaluation["expert_nominal"] = summarise(LocomotionEnv(nominal), residual, on_episode=on_episode, randomise=False)
+            evaluation["expert_fast_command"] = summarise(LocomotionEnv(residual_config), residual, on_episode=on_episode,
+                                                          command=FAST_COMMAND)
         print_comparison(evaluation)
         result.update(eval_seeds=[EVAL_SEEDS.start, EVAL_SEEDS.stop], fast_command=FAST_COMMAND, cpu_evaluation=evaluation)
     path = write_result(results_path("gpusim", "imitation", f"{arguments.tag}_seed{arguments.seed}.json"), result)

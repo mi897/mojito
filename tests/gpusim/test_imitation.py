@@ -60,6 +60,25 @@ class TestImitation(unittest.TestCase):
         imitation.fit(student, observations, labels, epochs=60, batch_size=32, learning_rate=3e-3, generator=generator)
         self.assertLess(float(imitation.foot_errors_mm(env, student, observations, labels).mean()), 0.3 * before)
 
+    def test_progress_is_reported_from_every_part(self):
+        env = self.make_env(4, action_mode="absolute")
+        labeller = imitation.ExpertLabeller(env, self.expert)
+        seen = []
+
+        def on_progress(done, total, metrics):
+            values = {key: value() if callable(value) else value for key, value in metrics.items()}
+            seen.append((done, total, {key: float(value) for key, value in values.items() if value is not None}))
+
+        observations, labels = imitation.collect(env, labeller, env.n_stand_steps + 3, on_progress=on_progress)
+        self.assertEqual([done for done, _, _ in seen], list(range(1, env.n_stand_steps + 4)))
+        self.assertIn("step_tracking_error_m_s", seen[-1][2])
+        seen.clear()
+        student = TorchMLPPolicy(locomotion_env.N_OBSERVATIONS, locomotion_env.N_ACTIONS, device=self.device, action_mode="absolute")
+        generator = torch.Generator(device=self.device).manual_seed(0)
+        imitation.fit(student, observations, labels, 2, 4, 1e-3, generator, on_progress=on_progress)
+        self.assertEqual(seen[-1][:2], (6, 6))
+        self.assertIn("imitation_loss", seen[-1][2])
+
     def test_needs_an_absolute_environment(self):
         with self.assertRaises(ValueError):
             imitation.ExpertLabeller(self.make_env(1), self.expert)
