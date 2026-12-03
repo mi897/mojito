@@ -20,7 +20,9 @@ import numpy as np
 import torch
 
 from ..geometry.placeholders import SIM_QUADRUPED
-from ..locomotion.env import ACTION_SCALE, CONTROL_PERIOD, N_ACTIONS, RAMP_TIME, STAND_TIME, EnvConfig
+from ..learning.backend import load_model
+from ..locomotion.env import ACTION_SCALE, CONTROL_PERIOD, FOOT_HALF_RANGE, N_ACTIONS, RAMP_TIME, STAND_TIME, EnvConfig
+from ..results import repo_path
 from ..robot import statics
 from ..sim import actuators, mjcf, sensors
 from ..sim.gait_replay import TROT_SERVO, TROT_STANCE_HEIGHT
@@ -71,7 +73,14 @@ class BatchedLocomotionEnv:
                                     frictions=frictions, design=SIM_QUADRUPED, height=TROT_STANCE_HEIGHT, timestep=config.timestep,
                                     sensor_delay_steps=sensor_delay, device=warp_device, use_graph=use_graph)
         reference = self.physics.reference
-        self.kinematics = kinematics.BatchedKinematics(reference.kinematics, self.torch_device)
+        self.kinematics = kinematics.BatchedKinematics(reference.kinematics, self.torch_device)  # closed form
+        # what turns foot targets into joint targets (EnvConfig.ik)
+        self.command_kinematics = self.kinematics
+        if config.ik == "network":
+            network = load_model(repo_path(config.ik_weights), backend="torch", device=str(self.torch_device))
+            self.command_kinematics = kinematics.NetworkKinematics(reference.kinematics, network, self.torch_device)
+        self.foot_half_range = torch.tensor(FOOT_HALF_RANGE, dtype=torch.float32, device=self.torch_device)
+        self.joint_limits = torch.as_tensor(reference.kinematics.limits, dtype=torch.float32, device=self.torch_device)
         self.home = torch.as_tensor(reference.kinematics.stance(TROT_STANCE_HEIGHT), dtype=torch.float32, device=self.torch_device)
         self.home_angles = self.kinematics.solve(self.home).reshape(12)
         self.command_low, self.command_high = (torch.tensor([bounds[i] for bounds in config.command_range], device=self.torch_device)
@@ -175,16 +184,31 @@ class BatchedLocomotionEnv:
         ], dim=-1)
 
     # ----- stepping -----
+    def foot_command(self, actions, policy_time):
+        """(n, 4, 3) body-frame foot targets for `actions` (n, 12) at `policy_time` (n,), as LocomotionEnv.foot_command."""
+        offsets = actions.reshape(-1, 4, 3)
+        if self.config.action_mode == "absolute":
+            return self.home + self.foot_half_range * offsets
+        scripted = kinematics.commanded_feet(self.config.gait, self.home, policy_time, RAMP_TIME, self.commands[:, :2],
+                                             self.commands[:, 2])
+        return scripted + ACTION_SCALE * offsets
+
+    def joint_targets(self, feet):
+        """(n, 12) joint targets for foot targets (n, 4, 3), as LocomotionEnv.joint_targets."""
+        joint_angles = self.command_kinematics.solve(feet)
+        if self.config.action_mode == "absolute":
+            flip = self.kinematics.angle_flip
+            joint_angles = torch.clamp(joint_angles * flip, self.joint_limits[:, 0], self.joint_limits[:, 1]) * flip
+        return joint_angles.reshape(-1, 12)
+
     def step(self, actions) -> StepResult:
         """Apply `actions` (n, 12) for one control period (ignored for worlds still standing)."""
         config = self.config
         actions = torch.clamp(actions.to(torch.float32), -1.0, 1.0)
         in_policy = self.step_in_episode >= self.n_stand_steps
         policy_time = (self.step_in_episode - self.n_stand_steps).clamp(min=0).to(torch.float32) * CONTROL_PERIOD
-        scripted = kinematics.commanded_feet(config.gait, self.home, policy_time, RAMP_TIME, self.commands[:, :2], self.commands[:, 2])
-        # foot_target = scripted_trot_target + ACTION_SCALE action; home while the world stands
-        feet = torch.where(in_policy[:, None, None], scripted + ACTION_SCALE * actions.reshape(-1, 4, 3), self.home.expand_as(scripted))
-        self.physics.targets.copy_(self.kinematics.solve(feet).reshape(-1, 12))
+        feet = torch.where(in_policy[:, None, None], self.foot_command(actions, policy_time), self.home)  # home while standing
+        self.physics.targets.copy_(self.joint_targets(feet))
         self.physics.run_period()
 
         self.measured = self._read_joint_sensor(self.physics.angles_for_sensor)

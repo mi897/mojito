@@ -110,6 +110,7 @@ results-from-weights:
 
 # Static torque, stand, gait replays and the faster sweeps (minutes each)
 results-physics:
+    {{py}} scripts/locomotion/measure_expert_feet.py
     {{py}} scripts/body/torque_envelope.py
     {{py}} scripts/stand/stand_test.py
     {{py}} scripts/stand/sit_to_stand.py

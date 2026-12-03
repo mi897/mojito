@@ -9,6 +9,17 @@ The policy acts in foot space through the IK layer:
 so the action is a residual on `gaits.foot_targets`, not a joint command (the comparison with joint targets is work package 8).
 A zero action is exactly the scripted trot, which is the baseline every learned policy is judged against.
 
+That is `EnvConfig.action_mode = "residual"`, the default. With `"absolute"` there is no scripted trot in the loop: the policy
+places the feet itself, and a zero action stands still:
+
+    foot_target = standing_feet + FOOT_HALF_RANGE * action      (per axis x, y, z)
+
+`EnvConfig.ik` chooses what turns foot targets into joint targets: `"analytic"` (closed form, the default) or `"network"`
+(the leg IK network of `EnvConfig.ik_weights`). In absolute mode the closed-form angles are clipped to the joint limits (the
+network's cannot leave them), so every target gives a legal pose; the share of targets the leg cannot reach is in `info`.
+The observation is the same in every mode; its "previous action" is the previous action of the mode in use. The smoothness
+term is on the action, so the same foot motion costs differently in the two modes.
+
 What the policy sees (`observation`) is only what the hardware would measure: joint angles from `sensors.JointSensor`
 (noise, quantisation, delay), their finite difference, the IMU's angular rate and specific force, the previous action, the gait
 phase (a clock, as the scripted trot has one) and the command. Ground truth (body velocity, tilt, height) is used for the reward
@@ -34,13 +45,20 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..geometry.placeholders import SIM_QUADRUPED
-from ..robot import gaits, statics
+from ..learning.backend import load_model
+from ..results import repo_path
+from ..robot import body, gaits, statics
 from ..sim import actuators, mjcf, sensors
 from ..sim.gait_replay import TROT_SERVO, TROT_STANCE_HEIGHT, commanded_feet
 from ..sim.robot import SimRobot
 
 CONTROL_PERIOD = 0.02  # s between policy actions (50 Hz); equals the servo latency default, a multiple of the physics step
-ACTION_SCALE = 0.02    # m of foot offset at action = 1
+ACTION_SCALE = 0.02    # m of foot offset at action = 1 (residual mode)
+# Absolute mode: m of foot travel from standing at action = 1, along x, y, z. Chosen to cover the expert's foot targets
+# (PPO margin seed 0 goes up to 144, 58 and 34 mm from standing: results/locomotion/expert_foot_excursion.json) with margin.
+FOOT_HALF_RANGE = (0.16, 0.07, 0.05)
+ACTION_MODES = ("residual", "absolute")
+IK_CHOICES = ("analytic", "network")
 STAND_TIME = 0.5       # s standing before the gait blends in
 RAMP_TIME = 0.5        # s to blend from the standing feet to the trot
 N_OBSERVATIONS = 12 + 12 + 3 + 3 + 12 + 2 + 3
@@ -89,6 +107,14 @@ class EnvConfig:
     reward: RewardWeights = field(default_factory=RewardWeights)
     randomisation: Randomisation = field(default_factory=Randomisation)
     timestep: float = 0.002
+    action_mode: str = "residual"               # one of ACTION_MODES (module docstring)
+    ik: str = "analytic"                        # one of IK_CHOICES
+    ik_weights: str = "weights/ik_leg_simulation.npz"   # for ik="network"; relative to the repository root
+
+    def __post_init__(self):
+        for name, choices in (("action_mode", ACTION_MODES), ("ik", IK_CHOICES)):
+            if getattr(self, name) not in choices:
+                raise ValueError(f"{name} must be one of {choices}, got {getattr(self, name)!r}")
 
 
 class LocomotionEnv:
@@ -99,6 +125,7 @@ class LocomotionEnv:
         self.config = config or EnvConfig()
         self.n_physics_steps = int(round(CONTROL_PERIOD / self.config.timestep))
         self.n_episode_steps = int(round(self.config.episode_time / CONTROL_PERIOD))
+        self.ik_network = load_model(repo_path(self.config.ik_weights), backend="numpy") if self.config.ik == "network" else None
 
     # ----- episode -----
     def reset(self, seed: int = 0, command=None, randomise: bool = True) -> np.ndarray:
@@ -119,6 +146,10 @@ class LocomotionEnv:
             self.physics.model.geom_friction[geom_id, 0] = self.domain["friction"]
         self.kinematics = self.physics.kinematics
         self.home = self.kinematics.stance(TROT_STANCE_HEIGHT)
+        # what turns foot targets into joint targets; self.kinematics (closed form) stays for reachability and the observation
+        self.command_kinematics = self.kinematics if self.ik_network is None else body.Robot(
+            self.ik_network, lengths=SIM_QUADRUPED.lengths, body_length=SIM_QUADRUPED.body_length,
+            body_width=SIM_QUADRUPED.body_width)
         self.servo = actuators.Servo(actuators.ServoParams(**TROT_SERVO, torque_scale=self.domain["torque_scale"],
                                                           latency=self.domain["latency"]))
         self.joint_sensor = sensors.JointSensor(seed=int(rng.integers(1 << 31)))
@@ -140,7 +171,7 @@ class LocomotionEnv:
     def _stand_hold(self) -> None:
         """Run the stand phase with the scripted command (no policy yet), as the gait replays do."""
         n_stand = int(round(STAND_TIME / self.config.timestep))
-        joint_targets = self.kinematics.solve(self.home).ravel()
+        joint_targets = self.joint_targets(self.home)
         for _ in range(n_stand):
             self._physics_step(joint_targets)
         # the first policy step's velocity estimate differences against the end of the stand, not the reading at reset
@@ -153,6 +184,22 @@ class LocomotionEnv:
         targets, _ = commanded_feet(self.config.gait, self.home, [time], 0.0, RAMP_TIME, tuple(self.command[:2]), float(self.command[2]))
         return targets[0]
 
+    def foot_command(self, action) -> np.ndarray:
+        """(4, 3) body-frame foot targets for `action` (12,) in [-1, 1] at the current policy time (module docstring)."""
+        offsets = np.asarray(action, float).reshape(4, 3)
+        if self.config.action_mode == "absolute":
+            return self.home + np.asarray(FOOT_HALF_RANGE) * offsets
+        return self.scripted_feet(self.time) + ACTION_SCALE * offsets
+
+    def joint_targets(self, feet) -> np.ndarray:
+        """(12,) joint targets for body-frame foot targets (4, 3), through `config.ik`."""
+        joint_angles = self.command_kinematics.solve(feet)
+        if self.config.action_mode == "absolute":
+            # clip in the canonical (left-leg) frame, where the limits are written; the network is inside them already
+            limits = self.kinematics.limits
+            joint_angles = np.clip(joint_angles * body._MIRROR_ANGLES, limits[:, 0], limits[:, 1]) * body._MIRROR_ANGLES
+        return joint_angles.ravel()
+
     def _physics_step(self, joint_targets) -> None:
         dt = self.config.timestep
         torques = self.servo.step(joint_targets, self.physics.joint_angles(), self.physics.joint_velocities(), dt)
@@ -164,11 +211,10 @@ class LocomotionEnv:
         """Apply `action` (12,), clipped to [-1, 1], for one control period. Returns (observation, reward, done, info)."""
         config = self.config
         action = np.clip(np.asarray(action, float), -1.0, 1.0)
-        feet = self.scripted_feet(self.time) + ACTION_SCALE * action.reshape(4, 3)
-        # foot_target = scripted_trot_target + ACTION_SCALE action; unreachable targets are not solved for (the IK clamps),
-        # they are counted in `info` so a run that leans on them shows it
-        reachable = bool(self.kinematics.reachable(feet).all())
-        joint_targets = self.kinematics.solve(feet).ravel()
+        feet = self.foot_command(action)
+        # unreachable targets are not solved for (the IK clamps), they are counted in `info` so a run that leans on them shows it
+        reachable_legs = self.kinematics.reachable(feet)
+        joint_targets = self.joint_targets(feet)
         torque_sum = np.zeros(12)
         peak_torque = 0.0
         for _ in range(self.n_physics_steps):
@@ -185,7 +231,8 @@ class LocomotionEnv:
         height = self.physics.origin()[2]
         fell = bool(tilt > config.max_tilt_deg or height < 0.5 * (TROT_STANCE_HEIGHT + mjcf.FOOT_RADIUS))
         done = fell or self.step_count >= self.n_episode_steps
-        info = {"fell": fell, "reachable": reachable, "tilt_deg": tilt, "terms": terms,
+        info = {"fell": fell, "reachable": bool(reachable_legs.all()), "unreachable_share": float(1.0 - reachable_legs.mean()),
+                "feet_target": feet, "tilt_deg": tilt, "terms": terms,
                 "velocity_body": self.body_velocity(), "peak_torque_fraction": peak_torque_fraction}
         return self.observation(), reward, done, info
 
