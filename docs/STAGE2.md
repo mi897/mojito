@@ -944,13 +944,77 @@ Each is one branch-sized step. Tick them off here as they land.
       first, then the observation grows by 4 values and the policy is retrained. Open for the owner: sensor type (contact switch,
       force-sensitive resistor, load cell), wiring to the ESP32, and what the pad and floor allow. Compare with and without it on
       the same seeds. It shows nothing about real sensors until one is chosen and measured.
+   5. *Foot-position policy through the learned IK network, learned by imitation then RL (planned, nothing below has been
+      run).* Every policy so far is a residual: it adds at most 20 mm (`ACTION_SCALE`) to the scripted trot and solves with the
+      closed-form IK, so the gait itself is still the script's. This step removes the script. The policy outputs the four foot
+      positions itself, the learned IK network (`weights/ik_leg.npz`) turns them into joint angles, and those go to the servo
+      model:
+
+          observation (sensors + command)  ->  policy  ->  foot_positions (4, 3), body frame
+          ->  IK network (right legs mirrored)  ->  joint_targets (12)  ->  servo model  ->  MuJoCo
+
+      It is trained in two passes: first it imitates an expert, then PPO improves it. The expert is the residual PPO policy
+      `weights/locomotion_policy_ppo_gpu_margin_seed0.npz` (scripted trot plus its learned offsets, closed-form IK), the best of
+      the five margin seeds on both tracking (0.0228 m/s) and torque (54.7% of steps above 0.8 of stall).
+      *Decisions (first choices, the owner may change them):*
+      - *Input.* The same 47 sensor-only values as the expert: 12 joint angles from the standing pose, 12 finite-difference
+        joint velocities, gyro (3), gravity direction from the accelerometer (3), the previous action (12), the gait clock
+        (sin, cos), the command (3). Ground truth stays out (open question 3). The clock stays because the expert's motion is
+        timed by it; a run without the clock is a later comparison. No scripted trot anywhere in the student's loop.
+      - *Output.* Absolute foot positions: `foot = home + half_range * action`, action in [-1, 1] per axis, `home` the standing
+        foot positions. A zero action stands still. `half_range` is chosen from the expert's own foot targets (their largest
+        excursion from `home` per axis plus a margin), so the expert's motion is representable; the share of expert targets
+        outside the range is reported, and every student target is clamped to the IK network's training workspace, with the
+        share clamped reported.
+      - *IK.* The IK network in its PyTorch backend, batched on the GPU beside the physics (4096 worlds x 4 legs per control
+        step; right legs mirrored as `predict_leg(right=True)` does). The network was trained on the Stage 0-1 leg (40 / 120 /
+        120 mm, ±10%), and the simulator's leg (`SIM_QUADRUPED`, 50 / 150 / 150 mm) is 1.25 times that, outside its range.
+        Because the scale is uniform, IK is exact under scaling: `angles(target, lengths) = angles(target / s, lengths / s)`
+        with s = 1.25, so the network can be used unchanged. Test that against `leg.analytic_ik` on the simulator leg first;
+        if the error is above the Stage 0 bar (median 1 mm, 95th percentile 2 mm, times 1.25), train a network for the
+        simulator leg instead.
+      - *Imitation: behaviour cloning, then DAgger, not a GAN.* The expert is a policy we can query in any state, so supervised
+        imitation is direct: log (observation, expert foot targets) pairs, where the expert's foot targets are the scripted
+        trot's plus `ACTION_SCALE` times its action, written in the student's action form; fit the student by regression
+        (mean squared error on the action). Cloning alone drifts (small errors take the robot to states the expert never
+        visited), so then DAgger: the student drives, the expert labels the states the student reaches, the labels join the
+        data set, refit; a few rounds. Only the action is copied, never ground truth. An adversarial method (GAIL, or the
+        Adversarial Motion Priors of Peng et al. 2021) needs only recorded motion, not an expert to query; here it is kept for
+        the RL pass (below) if needed.
+      - *RL.* PPO on the GPU (`mojito/gpusim/train.py`), started from the cloned weights, with the same reward, randomisation
+        and commands as the margin runs. To keep PPO from undoing the imitation early: fit the value network on rollouts of the
+        frozen student first, start the exploration spread small, and optionally add a penalty on the distance to the expert's
+        action that decays to zero over training (weight and schedule stated). If PPO drifts into motion that tracks well but
+        looks wrong (shuffling, vibrating), add an AMP-style discriminator trained on the expert's motion as a style reward.
+      *Work, one branch each:*
+      1. `stage-2-foot-policy-ik`: the IK network in the batched environment (`mojito/gpusim/kinematics.py`, beside
+         `BatchedKinematics`, with the scale above) and in the CPU `LocomotionEnv` for evaluation. Tests: equal to `analytic_ik` on
+         the simulator leg within the network's error; GPU and CPU versions agree; right legs mirror.
+      2. `stage-2-foot-policy`: an action mode `absolute` in `EnvConfig` (the default stays `residual`, so every existing result
+         reproduces) for both environments, with an `ik` choice of closed-form or network. Tests: a zero action holds the stand;
+         clamping keeps every target reachable; an absolute action equal to the expert's foot targets reproduces the expert's
+         rollout with the closed-form IK; CPU and GPU environments agree.
+      3. `stage-2-foot-policy-imitation`: record the expert, behaviour cloning, DAgger. Report imitation error on held-out
+         states, and the cloned student on the 40 held-out CPU episodes against the expert and the scripted trot (tracking
+         error, torque share above 0.8 of stall, falls, clamped share). Done when the clone walks with no falls and tracks
+         within, say, 20% of the expert's error (first choice).
+      4. `stage-2-foot-policy-ppo`: PPO from the clone, 5 seeds (`train_ppo_gpu.py --action absolute --ik network --init
+         <clone> --tag foot --seed N`). Evaluate as in 3 and in `commanded_speed_sweep.py`, plus a gait picture (foot heights
+         over time) against the expert's. Control arm: the same with the closed-form IK (`--ik analytic`); the difference is
+         what the IK network's error costs. This is also arm (d) of package 8. A further control is PPO from random weights,
+         to show what the imitation pass buys.
+      5. If it walks: add the policies to `watch_policy.py`'s dropdown, and the results to the docs and site.
+      *Will not show:* anything about hardware; whether the gait would hold on real servos (all figures placeholders); what
+      the IK network does outside its training workspace, beyond the clamp count. A student that only matches the expert shows
+      the network can represent the gait without the script, not that it is better.
 8. [ ] **Action-space comparison: joint targets versus foot offsets** (later; needs 7). *Why:* Gait in Eight
    (Bohlinger et al. 2025, arXiv 2503.08375) compared joint-target offsets with a CPG whose policy output is a Cartesian
    foot offset converted by analytic IK, and reported that they trade off (joint targets for agile high speed, foot offsets for
    stable natural gaits). Our plan assumes foot space through the IK layer without having shown it is better here, so we run the
    same comparison in our simulator to compare with the paper. Same learner, simulator, reward and servo model, several seeds;
    arms: (a) joint-target offsets clipped around the nominal stance, (b) foot-offset residual on the scripted trot through the
-   closed-form IK, (c) the same through the learned IK network. Report speed tracking, share of valid runs, falls, peak joint torque,
+   closed-form IK, (c) the same through the learned IK network, (d) absolute foot positions with no scripted trot, through the closed-form
+   IK or the network (package 7, next step 5). Report speed tracking, share of valid runs, falls, peak joint torque,
    action smoothness and learning curves. It shows nothing about hardware or hobby servos. Detail and related ideas:
    `docs/PAPER_COMPARISONS.md`.
 
