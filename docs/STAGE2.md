@@ -947,7 +947,7 @@ Each is one branch-sized step. Tick them off here as they land.
    5. *Foot-position policy through the learned IK network, learned by imitation then RL (planned, nothing below has been
       run).* Every policy so far is a residual: it adds at most 20 mm (`ACTION_SCALE`) to the scripted trot and solves with the
       closed-form IK, so the gait itself is still the script's. This step removes the script. The policy outputs the four foot
-      positions itself, the learned IK network (`weights/ik_leg.npz`) turns them into joint angles, and those go to the servo
+      positions itself, the learned IK network (`weights/ik_leg_simulation.npz`) turns them into joint angles, and those go to the servo
       model:
 
           observation (sensors + command)  ->  policy  ->  foot_positions (4, 3), body frame
