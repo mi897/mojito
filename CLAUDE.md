@@ -70,7 +70,7 @@ scripts/               entry points, one folder per topic
                        and a plot_<name> for each (outputs in results/gait/sweeps/{period,parameters,servo_gains,combined}/)
   locomotion/          train_policy (ES, CPU), train_ppo (PPO, PyTorch, CUDA when available), watch_policy (MuJoCo viewer, dropdown of scripted trot and saved policies), measure_expert_feet
   gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds), train_imitation_gpu (foot-position policy imitating the expert),
-                       evaluate_policy (re-evaluate saved weights), commanded_speed_sweep (scripted trot and a policy at 11 commanded speeds), summarise_seeds (mean and spread over seeds)
+                       evaluate_policy (re-evaluate saved weights), plot_foot_heights (gait picture of several policies), commanded_speed_sweep (scripted trot and a policy at 11 commanded speeds), summarise_seeds (mean and spread over seeds)
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
   tracking/            watch_training (+ watch_training.html): the local page for training runs
 tests/                 unittest suites, mirroring the layout: geometry/, robot/, learning/, sim/, locomotion/, gpusim/, website/, tracking/;
