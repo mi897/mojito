@@ -1,0 +1,237 @@
+{
+ "what": "Commanded against achieved forward speed (mean forward body velocity over each episode, start-up included), scripted trot and a saved policy on the same held-out episodes of the randomised CPU environment",
+ "weights": "weights/foot_policy/scratch/locomotion_policy_ppo_gpu_foot_scratch_seed0.npz",
+ "eval_seeds": [
+  10000,
+  10040
+ ],
+ "training_command_range": [
+  [
+   0.05,
+   0.25
+  ],
+  [
+   -0.03,
+   0.03
+  ],
+  [
+   -0.3,
+   0.3
+  ]
+ ],
+ "randomisation": {
+  "mass_scale": [
+   0.8,
+   1.2
+  ],
+  "friction": [
+   0.6,
+   1.2
+  ],
+  "torque_scale": [
+   0.8,
+   1.0
+  ],
+  "latency": [
+   0.01,
+   0.04
+  ]
+ },
+ "results": {
+  "scripted_trot": [
+   {
+    "commanded_m_s": 0.05,
+    "achieved_mean_m_s": 0.032894186526780396,
+    "achieved_std_m_s": 0.002606899479959137,
+    "ratio": 0.6578837305356079,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.075,
+    "achieved_mean_m_s": 0.05329021042804858,
+    "achieved_std_m_s": 0.0031563917131667498,
+    "ratio": 0.7105361390406477,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.1,
+    "achieved_mean_m_s": 0.0734315228946639,
+    "achieved_std_m_s": 0.003705810453560936,
+    "ratio": 0.7343152289466389,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.125,
+    "achieved_mean_m_s": 0.09159821929920844,
+    "achieved_std_m_s": 0.0037161877323757036,
+    "ratio": 0.7327857543936676,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.15,
+    "achieved_mean_m_s": 0.11117472880493498,
+    "achieved_std_m_s": 0.0038080651364976728,
+    "ratio": 0.7411648586995666,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.175,
+    "achieved_mean_m_s": 0.1298102026567842,
+    "achieved_std_m_s": 0.004046524062079613,
+    "ratio": 0.7417725866101954,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.2,
+    "achieved_mean_m_s": 0.14999698936763178,
+    "achieved_std_m_s": 0.004285398541380637,
+    "ratio": 0.7499849468381589,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.225,
+    "achieved_mean_m_s": 0.17066413739249767,
+    "achieved_std_m_s": 0.004547420521301219,
+    "ratio": 0.7585072772999896,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.25,
+    "achieved_mean_m_s": 0.19172474436658157,
+    "achieved_std_m_s": 0.0051682565434774935,
+    "ratio": 0.7668989774663263,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.275,
+    "achieved_mean_m_s": 0.20539974734327981,
+    "achieved_std_m_s": 0.004650387616950824,
+    "ratio": 0.746908172157381,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.3,
+    "achieved_mean_m_s": 0.21860829297476023,
+    "achieved_std_m_s": 0.004717863387936336,
+    "ratio": 0.7286943099158675,
+    "episodes": 40,
+    "falls": 0
+   }
+  ],
+  "policy": [
+   {
+    "commanded_m_s": 0.05,
+    "achieved_mean_m_s": 0.0017734281589982046,
+    "achieved_std_m_s": 4.61944582738957e-05,
+    "ratio": 0.035468563179964094,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.075,
+    "achieved_mean_m_s": 0.0018273114988150649,
+    "achieved_std_m_s": 5.749042003381984e-05,
+    "ratio": 0.0243641533175342,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.1,
+    "achieved_mean_m_s": 0.0015973517001071779,
+    "achieved_std_m_s": 8.977123810096316e-05,
+    "ratio": 0.015973517001071778,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.125,
+    "achieved_mean_m_s": 0.0014905721213402307,
+    "achieved_std_m_s": 7.143725128167673e-05,
+    "ratio": 0.011924576970721846,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.15,
+    "achieved_mean_m_s": 0.0014170199385774116,
+    "achieved_std_m_s": 4.038551215492088e-05,
+    "ratio": 0.009446799590516078,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.175,
+    "achieved_mean_m_s": 0.0013794505129119607,
+    "achieved_std_m_s": 8.724835588142382e-05,
+    "ratio": 0.007882574359496918,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.2,
+    "achieved_mean_m_s": 0.0012328275073284572,
+    "achieved_std_m_s": 5.0755716487102745e-05,
+    "ratio": 0.006164137536642285,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.225,
+    "achieved_mean_m_s": 0.0012126202209779458,
+    "achieved_std_m_s": 5.413370145464881e-05,
+    "ratio": 0.005389423204346425,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.25,
+    "achieved_mean_m_s": 0.0008173018008380839,
+    "achieved_std_m_s": 7.155553621447761e-05,
+    "ratio": 0.0032692072033523355,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.275,
+    "achieved_mean_m_s": 0.0008520798560709078,
+    "achieved_std_m_s": 9.171532469063873e-05,
+    "ratio": 0.00309847220389421,
+    "episodes": 40,
+    "falls": 0
+   },
+   {
+    "commanded_m_s": 0.3,
+    "achieved_mean_m_s": 0.0007810564344566717,
+    "achieved_std_m_s": 5.136712335146393e-05,
+    "ratio": 0.002603521448188906,
+    "episodes": 40,
+    "falls": 0
+   }
+  ]
+ },
+ "provenance": {
+  "git_commit": "4328da031de4b4d64eb8fe877c95b9193888c742",
+  "git_dirty": false,
+  "script": "scripts/gpusim/commanded_speed_sweep.py",
+  "argv": [
+   "weights/foot_policy/scratch/locomotion_policy_ppo_gpu_foot_scratch_seed0.npz",
+   "--group",
+   "foot_policy/scratch",
+   "--out",
+   "commanded_speed_sweep_foot_scratch_seed0.json"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-04T11:25:52Z"
+ }
+}
