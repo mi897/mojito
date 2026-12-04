@@ -1,0 +1,190 @@
+{
+ "what": "GPU-trained PPO policy against the scripted trot on held-out episodes (40 seeds each) of the CPU environment",
+ "torch": "2.11.0+cu128",
+ "device_name": "NVIDIA GeForce RTX 5070",
+ "training_seconds": 2234.6294968128204,
+ "iterations": 530,
+ "seed": 1,
+ "tag": "foot_network",
+ "action_mode": "absolute",
+ "ik": "network",
+ "initialised_from": "weights/locomotion_policy_foot_imitation_seed0.npz",
+ "initial_std_mm": 1.0,
+ "value_warmup_iterations": 30,
+ "settings": {
+  "n_worlds": 4096,
+  "steps_per_world": 24,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "epochs": 5,
+  "n_minibatches": 4,
+  "learning_rate": 0.0003,
+  "policy_learning_rate": 3e-05,
+  "value_weight": 0.5,
+  "entropy_weight": 0.0,
+  "max_gradient_norm": 0.5,
+  "initial_log_std": -1.0,
+  "initial_std_mm": 1.0,
+  "value_warmup_iterations": 30,
+  "hidden": [
+   128,
+   128
+  ]
+ },
+ "samples": 48002509,
+ "eval_seeds": [
+  10000,
+  10040
+ ],
+ "command_range": [
+  [
+   0.05,
+   0.25
+  ],
+  [
+   -0.03,
+   0.03
+  ],
+  [
+   -0.3,
+   0.3
+  ]
+ ],
+ "fast_command": [
+  0.3,
+  0.0,
+  0.0
+ ],
+ "randomisation": {
+  "mass_scale": [
+   0.8,
+   1.2
+  ],
+  "friction": [
+   0.6,
+   1.2
+  ],
+  "torque_scale": [
+   0.8,
+   1.0
+  ],
+  "latency": [
+   0.01,
+   0.04
+  ]
+ },
+ "reward_weights": {
+  "tracking_width": 0.1,
+  "tracking": 1.0,
+  "yaw_tracking": 0.5,
+  "upright": 2.0,
+  "torque": 0.02,
+  "smooth": 0.05,
+  "alive": 0.2,
+  "torque_margin": 10.0,
+  "torque_margin_threshold": 0.8
+ },
+ "results": {
+  "scripted_trot_randomised": {
+   "episodes": 40,
+   "mean_return": 294.2128577014594,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08055736580823557,
+   "mean_peak_torque_fraction": 0.965497726562664,
+   "mean_step_peak_torque_fraction": 0.7655159306797237,
+   "share_of_steps_above_margin": 0.5401666666666667,
+   "mean_action_change": 0.0,
+   "mean_unreachable_share": 0.006395833333333334
+  },
+  "policy_randomised": {
+   "episodes": 40,
+   "mean_return": 431.3382774084578,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.021230589696842456,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7718207840425095,
+   "share_of_steps_above_margin": 0.55325,
+   "mean_action_change": 0.007102047720572206,
+   "mean_unreachable_share": 0.006875000000000001
+  },
+  "scripted_trot_nominal": {
+   "episodes": 40,
+   "mean_return": 303.75685389132644,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08182506384345405,
+   "mean_peak_torque_fraction": 0.9384286753972801,
+   "mean_step_peak_torque_fraction": 0.7308281990802613,
+   "share_of_steps_above_margin": 0.44299999999999995,
+   "mean_action_change": 0.0,
+   "mean_unreachable_share": 0.006395833333333334
+  },
+  "policy_nominal": {
+   "episodes": 40,
+   "mean_return": 432.52673364038526,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.021966717223247813,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7392345765787429,
+   "share_of_steps_above_margin": 0.4909166666666668,
+   "mean_action_change": 0.0071265642895639815,
+   "mean_unreachable_share": 0.007895833333333333
+  },
+  "scripted_trot_fast_command": {
+   "episodes": 40,
+   "mean_return": 199.54115291765703,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.13624150968106058,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.8495202552718248,
+   "share_of_steps_above_margin": 0.7950833333333333,
+   "mean_action_change": 0.0,
+   "mean_unreachable_share": 0.10500000000000001
+  },
+  "policy_fast_command": {
+   "episodes": 40,
+   "mean_return": 344.6311929250851,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.05045527423143801,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.8523477402999007,
+   "share_of_steps_above_margin": 0.8146666666666667,
+   "mean_action_change": 0.012074623337185024,
+   "mean_unreachable_share": 0.027916666666666666
+  }
+ },
+ "provenance": {
+  "git_commit": "d01d09aa6acc6dec16739f07ba1a7b7514ad263e",
+  "git_dirty": false,
+  "script": "scripts/gpusim/train_ppo_gpu.py",
+  "argv": [
+   "--action",
+   "absolute",
+   "--iterations",
+   "530",
+   "--value-warmup",
+   "30",
+   "--initial-std-mm",
+   "1.0",
+   "--policy-learning-rate",
+   "3e-5",
+   "--group",
+   "foot_policy/network",
+   "--tag",
+   "foot_network",
+   "--seed",
+   "1",
+   "--ik",
+   "network",
+   "--init",
+   "weights/locomotion_policy_foot_imitation_seed0.npz"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-04T01:34:23Z",
+  "mujoco": "3.16.0",
+  "torch": "2.11.0+cu128",
+  "warp": "1.18.0",
+  "mujoco_warp": "3.16.0"
+ }
+}
