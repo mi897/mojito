@@ -7,7 +7,8 @@ policy's offsets (residual) or as the policy places it (absolute). It is the com
     uv run --extra sim python scripts/gpusim/plot_foot_heights.py \
         expert=weights/locomotion_policy_ppo_gpu_margin_seed0.npz imitation=weights/locomotion_policy_foot_imitation_seed0.npz
 
-Writes results/gpusim/foot_policy/gait/<name>.json and .png.
+Writes results/gpusim/foot_policy/gait/<name>.json (heights, and per leg their peak, mean and range from --plot-from on) and
+.png; --no-plot writes the JSON alone, for any number of policies.
 """
 import argparse
 
@@ -63,14 +64,15 @@ def plot(heights: dict, path: str, start: float):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("policies", nargs="+", help="label=weights.npz, at most four")
+    parser.add_argument("policies", nargs="+", help="label=weights.npz, at most four unless --no-plot")
+    parser.add_argument("--no-plot", action="store_true", help="write the JSON only")
     parser.add_argument("--command", type=float, nargs=3, default=(0.15, 0.0, 0.0), help="vx, vy (m/s), yaw rate (rad/s)")
     parser.add_argument("--seed", type=int, default=10_000)
     parser.add_argument("--seconds", type=float, default=5.4)
     parser.add_argument("--plot-from", type=float, default=2.0, help="s; the figure starts here, the JSON holds everything")
     parser.add_argument("--name", default="foot_heights", help="file name (without ending) in results/gpusim/foot_policy/gait/")
     args = parser.parse_args()
-    if len(args.policies) > len(COLOURS):
+    if len(args.policies) > len(COLOURS) and not args.no_plot:
         raise SystemExit(f"at most {len(COLOURS)} policies")
     weights = dict(entry.split("=", 1) for entry in args.policies)
     heights = {name: foot_heights_mm(MLPPolicy.load(repo_path(path)), tuple(args.command), args.seed, args.seconds)
@@ -83,8 +85,11 @@ def main():
         "weights": {name: relative_to_root(repo_path(path)) for name, path in weights.items()}, "command": list(args.command),
         "seed": args.seed, "control_period_s": CONTROL_PERIOD, "legs": LEG_NAMES, "summary_from_s": args.plot_from,
         "peak_height_mm": {name: values[after:].max(axis=0).tolist() for name, values in heights.items()},
+        "mean_height_mm": {name: values[after:].mean(axis=0).tolist() for name, values in heights.items()},
+        "range_mm": {name: np.ptp(values[after:], axis=0).tolist() for name, values in heights.items()},
         "height_mm": {name: np.round(values, 3).tolist() for name, values in heights.items()}})
-    plot(heights, out.replace(".json", ".png"), args.plot_from)
+    if not args.no_plot:
+        plot(heights, out.replace(".json", ".png"), args.plot_from)
     for name, values in heights.items():
         print(f"{name}: peak foot height {np.round(values[after:].max(axis=0), 1).tolist()} mm")
     print(out)
