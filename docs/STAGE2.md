@@ -1010,8 +1010,8 @@ Each is one branch-sized step. Tick them off here as they land.
          Tests (`tests/locomotion/test_action_modes.py`, `tests/gpusim/test_env_absolute.py`): a zero action holds the stand
          with either IK; the expert's foot targets written as absolute actions reproduce its 2 s rollout (closed-form IK,
          positions to 1e-8); every target gives joint targets inside the limits; the network IK reaches targets within
-         2.5 mm at the 95th percentile; the GPU environment follows the CPU one with both IKs. `train_ppo_gpu.py` has no
-         flags for these yet (step 4).
+         2.5 mm at the 95th percentile; the GPU environment follows the CPU one with both IKs. The `train_ppo_gpu.py` flags
+         for these came with step 4.
       3. [x] `stage-2-foot-policy-imitation`: record the expert, behaviour cloning, DAgger. Report imitation error on held-out
          states, and the cloned student on the 40 held-out CPU episodes against the expert and the scripted trot (tracking
          error, torque share above 0.8 of stall, falls, clamped share). Done when the clone walks with no falls and tracks
@@ -1041,11 +1041,80 @@ Each is one branch-sized step. Tick them off here as they land.
          it is better than the expert (it is a copy); it generalises less well: at 0.30 m/s, above the training range, its error is
          1.44 times the expert's. Torque use is the expert's problem unchanged (every episode reaches stall). One training run,
          one seed; the closed-form-IK control arm is step 4; placeholders everywhere.
-      4. `stage-2-foot-policy-ppo`: PPO from the clone, 5 seeds (`train_ppo_gpu.py --action absolute --ik network --init
-         <clone> --tag foot --seed N`). Evaluate as in 3 and in `commanded_speed_sweep.py`, plus a gait picture (foot heights
-         over time) against the expert's. Control arm: the same with the closed-form IK (`--ik analytic`); the difference is
-         what the IK network's error costs. This is also arm (d) of package 8. A further control is PPO from random weights,
-         to show what the imitation pass buys.
+      4. [x] `stage-2-foot-policy-ppo`: PPO from the clone, 5 seeds, with two controls: the closed-form IK in place of the
+         network, and PPO from random weights.
+         *Added to the trainer* (`mojito/gpusim/train.py`, `scripts/gpusim/train_ppo_gpu.py`): `--init` (start from a saved
+         policy), `--value-warmup` (first iterations fit the value network only, the policy unchanged),
+         `--initial-std-mm` (exploration spread in mm of foot position), `--policy-learning-rate`, `--group`.
+         *Exploration noise was the thing to settle.* Short pilot runs (not saved as result files): the unchanged clone,
+         driven with sampled actions on 512 GPU worlds, returns 424 with no noise, 348 at 1 mm, 137 at 3.5 mm and 30 at
+         7 mm, with servos above 0.8 of stall in 57%, 82%, over 99% and over 99% of steps; the scripted trot at 7 mm fell
+         from 298 to -22, and the residual margin runs started in that regime. At 1 mm with the default learning rate 3e-4,
+         60 PPO iterations destroyed the clone (held-out tracking 0.130 m/s against 0.024); with a policy learning rate of
+         3e-5 they kept it (0.023). So every run from the clone uses 1 mm and 3e-5. The decaying imitation penalty and the
+         AMP style reward of the plan were not added.
+         *Runs* (530 iterations, the first 30 value warm-up, 4096 worlds, 48.0 million samples, RTX 5070, 5 seeds each;
+         `results/gpusim/foot_policy/<arm>/`, weights in `weights/foot_policy/<arm>/`):
+         `--action absolute --iterations 530 --value-warmup 30 --initial-std-mm 1.0 --policy-learning-rate 3e-5` with
+         `--ik network --init <clone>` (`network`), `--ik analytic --init <clone>` (`analytic`), or `--ik network --hidden
+         128 128` and no `--init` (`scratch`). A fourth arm, `scratch_default`, starts from random weights with PPO's own
+         settings: `--action absolute --ik network --hidden 128 128 --iterations 530` (learning rate 3e-4, initial spread
+         0.37 of the action range, no warm-up). Training took 35 to 37 min a run for the first six and 4.3 to 5.6 min for
+         the others, after a reboot, for the same sample counts; the cause of the difference was not looked into.
+         *Held-out CPU episodes, randomised robot* (40 per seed; mean over 5 seeds, range in brackets; the first three rows
+         are one policy each, from `results/gpusim/imitation/foot_imitation_seed0.json`; summaries
+         `ppo_gpu_foot_<arm>_seeds_summary.json`):
+
+         | | tracking error m/s | steps above 0.8 of stall | legs asked out of reach | return | at 0.30 m/s: error m/s |
+         | --- | --- | --- | --- | --- | --- |
+         | scripted trot | 0.0806 | 54.0% | 0.64% | 294.2 | 0.136 |
+         | expert (residual) | 0.0228 | 54.7% | 0.26% | (not comparable) | 0.039 |
+         | clone | 0.0237 | 55.7% | 0.22% | 424.1 | 0.057 |
+         | PPO from clone, network IK | 0.0212 (0.0210 to 0.0213) | 55.5% (55.1 to 56.1) | 0.62% (0.50 to 0.69) | 431.1 (430.6 to 431.3) | 0.052 (0.051 to 0.052) |
+         | PPO from clone, closed-form IK | 0.0210 (0.0205 to 0.0214) | 55.7% (55.3 to 56.1) | 0.44% (0.34 to 0.55) | 431.9 (431.4 to 432.2) | 0.052 (0.051 to 0.053) |
+         | random weights, the clone's settings | 0.156 (0.155 to 0.156) | 0.3% (0.2 to 0.3) | 0% | 157.9 (157.6 to 158.1) | 0.300 (0.299 to 0.300) |
+         | random weights, PPO's own settings | 0.037 (0.033 to 0.040) | 98.5% (97.9 to 99.3) | 27.5% (25.6 to 30.0) | 279.0 (263.2 to 298.1) | 0.039 (0.034 to 0.046) |
+
+         No episode fell in any row. Returns compare only among the absolute-action rows (the smoothness term is on the
+         action).
+         *What the tracking error is made of* (`scripts/gpusim/tracking_breakdown.py`,
+         `results/gpusim/foot_policy/evaluation/tracking_breakdown.json`; same episodes). The error above is the mean over
+         steps of the planar velocity error's size; it has no turning in it.
+
+         | | forward, size m/s | forward, signed m/s | lateral, size m/s | yaw rate, size rad/s |
+         | --- | --- | --- | --- | --- |
+         | expert | 0.0169 | -0.0018 | 0.0119 | 0.057 |
+         | clone | 0.0178 | -0.0020 | 0.0121 | 0.059 |
+         | PPO, network IK, 5 seeds | 0.0158 to 0.0162 | -0.0045 to -0.0029 | 0.0108 to 0.0112 | 0.054 to 0.055 |
+         | PPO, closed-form IK, 5 seeds | 0.0152 to 0.0163 | -0.0045 to -0.0030 | 0.0109 to 0.0111 | 0.054 |
+         | random, own settings, 5 seeds | 0.027 to 0.033 | -0.008 to +0.018 | 0.013 to 0.018 | 0.068 to 0.085 |
+
+         So PPO from the clone strays less from the command from step to step in all three directions, and is on average a
+         little slower going forward than the clone. *Commanded against achieved forward speed* (seed 0 of each arm,
+         `commanded_speed_sweep_foot_*.json`, achieved / commanded at 0.05, 0.15 and 0.30 m/s): scripted trot 0.66, 0.74,
+         0.73; expert 1.00, 0.99, 0.94; clone 0.99, 0.99, 0.90; PPO network IK 0.97, 0.99, 0.89; PPO closed-form IK 0.96,
+         0.99, 0.88; random with own settings 0.74, 0.96, 0.97; random with the clone's settings 0.04, 0.01, 0.00. The PPO
+         seeds from the clone that were swept are below the clone at all 11 speeds.
+         *Gait* (foot target heights, one episode, nominal robot, 0.15 m/s: `results/gpusim/foot_policy/gait/foot_heights.png`;
+         the numbers for all ten PPO-from-clone policies in `foot_heights_seeds.json`). The clone lies on the expert. All
+         ten PPO policies move the same way: the front targets sit higher relative to standing and the rear ones lower
+         (mean heights 13 to 14 and 20 to 21 mm in front against the clone's 11.5 and 16.7; -13 to -10 mm behind against
+         -10 to -7), and the rear right foot's height range shrinks from 36 mm to 26 to 30 mm; the other legs' ranges stay
+         within 3 mm of the clone's. These are the targets asked of the legs, not measured foot clearance; whether it looks
+         worse was not judged in the viewer. Seed 0 of the random start with its own settings steps about four times a
+         second with 62 to 71 mm of range on every leg.
+         *Shows,* in this simulation: PPO from the clone lowers the held-out tracking error from 0.0237 m/s to 0.0205 to
+         0.0214 (10 to 14% less), below the expert's 0.0228, in all ten runs, with no falls; torque use does not change. Swapping the network
+         IK for the closed form during PPO makes no difference outside the spread between seeds. The imitation pass buys a
+         usable gait: from random weights PPO either stands still (the clone's small noise and learning rate; standing earns
+         158, and it did not leave that in 48 million samples) or, with its own settings, walks with servos near stall almost
+         all the time, targets out of reach for over a quarter of legs and 1.5 to 1.9 times the tracking error.
+         *Does not show:* a better walk in every respect: forward speed is a little lower than the clone's, out-of-reach
+         targets are 1.5 to 3 times as common, and above the training range (0.30 m/s) PPO from the clone (0.052) is still
+         behind the expert (0.039), and behind the random start with its own settings (0.039 on average). The sampled-action
+         return was still rising when training stopped. Neither random start was tuned. All PPO runs from the clone start
+         from one clone, so the spread is PPO's alone. The IK control swaps the IK during PPO only: the clone itself was
+         trained through the network. Placeholder robot, servo and friction; nothing about hardware.
       5. If it walks: add the policies to `watch_policy.py`'s dropdown, and the results to the docs and site.
       *Will not show:* anything about hardware; whether the gait would hold on real servos (all figures placeholders); what
       the IK network does outside its training workspace, beyond the clamp count. A student that only matches the expert shows

@@ -93,6 +93,7 @@ target around and change the link lengths live.
 | `scripts/learning/evaluate_simulation_leg.py` | Foot error of the network trained for the simulator's leg (`weights/ik_leg_simulation.npz`), [results](docs/RESULTS.md#the-network-for-the-simulators-leg) | `results/learning/simulation_leg_ik.json` and `.png` |
 | `scripts/learning/calibrate.py` | Adapt to a simulated leg with unknown lengths | `results/learning/calibration.json` |
 | `scripts/gpusim/train_imitation_gpu.py` | GPU: a foot-position policy imitates the residual expert (behaviour cloning, DAgger) | `weights/locomotion_policy_foot_imitation_seed0.npz`, `results/gpusim/imitation/` |
+| `scripts/gpusim/train_ppo_gpu.py --action absolute --init <weights>` | GPU: PPO on the foot-position policy, starting from the imitation policy ([results](docs/STAGE2.md)) | `weights/foot_policy/`, `results/gpusim/foot_policy/` |
 | `scripts/locomotion/measure_expert_feet.py` | How far the expert policy's foot targets go from standing (sets the action range of the foot-position policy) | `results/locomotion/expert_foot_excursion.json` |
 | `scripts/learning/make_demo.py` | Single-leg demos | `results/learning/step_demo.gif`, `docs/demo.html` |
 | `scripts/body/make_body_demos.py` | Posture, trot and crawl animations (`--no-gif` for numbers only) | four GIFs, `results/body/body_metrics.json` |
