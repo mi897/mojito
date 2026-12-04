@@ -40,6 +40,7 @@ def main():
     parser.add_argument("--worlds", type=int, default=GPUPPOSettings.n_worlds)
     parser.add_argument("--steps-per-world", type=int, default=GPUPPOSettings.steps_per_world)
     parser.add_argument("--learning-rate", "--lr", type=float, default=GPUPPOSettings.learning_rate)
+    parser.add_argument("--policy-learning-rate", type=float, help="for the policy alone (default: --learning-rate)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--tag", default="", help="variant name put in every output file name")
     parser.add_argument("--torque-margin-weight", type=float, default=RewardWeights.torque_margin)
@@ -62,7 +63,7 @@ def main():
     config = EnvConfig(reward=RewardWeights(torque_margin=args.torque_margin_weight, torque_margin_threshold=args.torque_margin_threshold),
                        action_mode=args.action, ik=args.ik)
     settings = GPUPPOSettings(n_worlds=args.worlds, steps_per_world=args.steps_per_world, learning_rate=args.learning_rate,
-                              hidden=tuple(args.hidden), initial_std_mm=args.initial_std_mm, value_warmup_iterations=args.value_warmup)
+                              hidden=tuple(args.hidden), initial_std_mm=args.initial_std_mm, policy_learning_rate=args.policy_learning_rate, value_warmup_iterations=args.value_warmup)
     init = None
     if args.init:
         init = repo_path(args.init)

@@ -35,6 +35,7 @@ class GPUPPOSettings:
     epochs: int = 5
     n_minibatches: int = 4
     learning_rate: float = 3e-4
+    policy_learning_rate: float | None = None  # for the policy alone (None: learning_rate, which the value network keeps)
     value_weight: float = 0.5
     entropy_weight: float = 0.0
     max_gradient_norm: float = 0.5
@@ -106,7 +107,9 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
     policy = initial_policy(env.config, settings, seed, device, init)
     value_network = ValueNetwork(N_OBSERVATIONS, hidden=hidden_sizes(policy), seed=seed + 1, device=device)
     parameters = [*policy.parameters(), *value_network.parameters()]
-    optimiser = torch.optim.Adam(parameters, lr=settings.learning_rate)
+    policy_rate = settings.learning_rate if settings.policy_learning_rate is None else settings.policy_learning_rate
+    optimiser = torch.optim.Adam([{"params": list(policy.parameters()), "lr": policy_rate},
+                                  {"params": list(value_network.parameters())}], lr=settings.learning_rate)
     n_steps, n_worlds = settings.steps_per_world, settings.n_worlds
 
     def buffer(*shape, dtype=torch.float32):
@@ -168,7 +171,7 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
         n_samples = flat_observations.shape[0]
         samples += n_samples
         minibatch_size = max(n_samples // settings.n_minibatches, 1)
-        losses = torch.zeros(3, device=device)
+        losses = torch.zeros(4, device=device)
         n_updates = 0
         if tracker:
             total_updates = settings.epochs * len(range(0, n_samples - minibatch_size + 1, minibatch_size))
@@ -191,11 +194,15 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(parameters, settings.max_gradient_norm)
                 optimiser.step()
-                losses += torch.stack([policy_loss.detach(), value_loss.detach(), entropy.detach()])
+                with torch.no_grad():  # KL divergence from the policy that collected the data, estimated as mean((rho - 1) - log rho)
+                    log_ratio = new_log_probs - flat_log_probs[index]
+                    approximate_kl = torch.mean(torch.expm1(log_ratio) - log_ratio)
+                losses += torch.stack([policy_loss.detach(), value_loss.detach(), entropy.detach(), approximate_kl])
                 n_updates += 1
                 if tracker:
                     tracker.update(done=iteration + 0.9 + 0.1 * n_updates / total_updates, phase_done=n_updates,
-                                   policy_loss=policy_loss.detach(), value_loss=value_loss.detach(), entropy=entropy.detach())
+                                   policy_loss=policy_loss.detach(), value_loss=value_loss.detach(), entropy=entropy.detach(),
+                                   approximate_kl=approximate_kl)
         episodes = torch.cat(finished).cpu().numpy()  # (episodes, 5): return, tracking error, peak torque, steps, fell
         losses = (losses / max(n_updates, 1)).cpu().numpy()
         updated = time.perf_counter()
@@ -206,6 +213,7 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
                "mean_steps": float(episodes[:, 3].mean()) if len(episodes) else None,
                "fell_fraction": float(episodes[:, 4].mean()) if len(episodes) else None,
                "policy_loss": float(losses[0]), "value_loss": float(losses[1]), "entropy": float(losses[2]),
+               "approximate_kl": float(losses[3]),
                "action_std": float(policy.log_std.exp().mean().item()),
                "collect_seconds": collected - started, "update_seconds": updated - collected}
         history.append(row)
