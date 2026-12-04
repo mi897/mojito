@@ -1048,7 +1048,7 @@ Each is one branch-sized step. Tick them off here as they land.
          `--initial-std-mm` (exploration spread in mm of foot position), `--policy-learning-rate`, `--group`.
          *Exploration noise was the thing to settle.* Short pilot runs (not saved as result files): the unchanged clone,
          driven with sampled actions on 512 GPU worlds, returns 424 with no noise, 348 at 1 mm, 137 at 3.5 mm and 30 at
-         7 mm, with servos above 0.8 of stall in 57%, 82%, over 99% and over 99% of steps; the scripted trot at 7 mm fell
+         7 mm, with servos above 0.8 of stall in 57%, 82%, over 99% and over 99% of steps; the scripted trot's return at 7 mm dropped
          from 298 to -22, and the residual margin runs started in that regime. At 1 mm with the default learning rate 3e-4,
          60 PPO iterations destroyed the clone (held-out tracking 0.130 m/s against 0.024); with a policy learning rate of
          3e-5 they kept it (0.023). So every run from the clone uses 1 mm and 3e-5. The decaying imitation penalty and the
@@ -1092,7 +1092,7 @@ Each is one branch-sized step. Tick them off here as they land.
          So PPO from the clone strays less from the command from step to step in all three directions, and is on average a
          little slower going forward than the clone. *Commanded against achieved forward speed* (seed 0 of each arm,
          `commanded_speed_sweep_foot_*.json`, achieved / commanded at 0.05, 0.15 and 0.30 m/s): scripted trot 0.66, 0.74,
-         0.73; expert 1.00, 0.99, 0.94; clone 0.99, 0.99, 0.90; PPO network IK 0.97, 0.99, 0.89; PPO closed-form IK 0.96,
+         0.73; expert 1.00, 0.99, 0.94; clone 0.99, 0.99, 0.90; PPO network IK 0.97, 0.99, 0.88; PPO closed-form IK 0.96,
          0.99, 0.88; random with own settings 0.74, 0.96, 0.97; random with the clone's settings 0.04, 0.01, 0.00. The PPO
          seeds from the clone that were swept are below the clone at all 11 speeds.
          *Gait* (foot target heights, one episode, nominal robot, 0.15 m/s: `results/gpusim/foot_policy/gait/foot_heights.png`;
@@ -1104,13 +1104,13 @@ Each is one branch-sized step. Tick them off here as they land.
          worse was not judged in the viewer. Seed 0 of the random start with its own settings steps about four times a
          second with 62 to 71 mm of range on every leg.
          *Shows,* in this simulation: PPO from the clone lowers the held-out tracking error from 0.0237 m/s to 0.0205 to
-         0.0214 (10 to 14% less), below the expert's 0.0228, in all ten runs, with no falls; torque use does not change. Swapping the network
+         0.0214 (9.6 to 13.4% less), below the expert's 0.0228, in all ten runs, with no falls; torque use does not change. Swapping the network
          IK for the closed form during PPO makes no difference outside the spread between seeds. The imitation pass buys a
          usable gait: from random weights PPO either stands still (the clone's small noise and learning rate; standing earns
          158, and it did not leave that in 48 million samples) or, with its own settings, walks with servos near stall almost
-         all the time, targets out of reach for over a quarter of legs and 1.5 to 1.9 times the tracking error.
+         all the time, targets out of reach for over a quarter of legs and 1.5 to 2.0 times the tracking error of the PPO runs from the clone.
          *Does not show:* a better walk in every respect: forward speed is a little lower than the clone's, out-of-reach
-         targets are 1.5 to 3 times as common, and above the training range (0.30 m/s) PPO from the clone (0.052) is still
+         targets are 1.5 to 3.2 times as common, and above the training range (0.30 m/s) PPO from the clone (0.052) is still
          behind the expert (0.039), and behind the random start with its own settings (0.039 on average). The sampled-action
          return was still rising when training stopped. Neither random start was tuned. All PPO runs from the clone start
          from one clone, so the spread is PPO's alone. The IK control swaps the IK during PPO only: the clone itself was

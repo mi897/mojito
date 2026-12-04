@@ -4,7 +4,7 @@
   "expert": "weights/locomotion_policy_ppo_gpu_margin_seed0.npz",
   "imitation": "weights/locomotion_policy_foot_imitation_seed0.npz",
   "PPO from imitation": "weights/foot_policy/network/locomotion_policy_ppo_gpu_foot_network_seed0.npz",
-  "PPO from random": "weights/foot_policy/scratch_default/locomotion_policy_ppo_gpu_foot_scratch_default_seed0.npz"
+  "random, own settings": "weights/foot_policy/scratch_default/locomotion_policy_ppo_gpu_foot_scratch_default_seed0.npz"
  },
  "command": [
   0.15,
@@ -39,7 +39,7 @@
    -0.5041743682228372,
    6.282235699466648
   ],
-  "PPO from random": [
+  "random, own settings": [
    42.47096643993259,
    40.39507863909761,
    29.886979762707767,
@@ -65,7 +65,7 @@
    -13.261932356203577,
    -10.257170017831854
   ],
-  "PPO from random": [
+  "random, own settings": [
    13.33784480791546,
    15.069859198075584,
    -2.862705764337633,
@@ -91,7 +91,7 @@
    21.617285485117293,
    27.374469885252218
   ],
-  "PPO from random": [
+  "random, own settings": [
    70.90808839165672,
    62.38537724105509,
    69.21312722559958,
@@ -4965,7 +4965,7 @@
     -10.594
    ]
   ],
-  "PPO from random": [
+  "random, own settings": [
    [
     10.385,
     10.736,
@@ -6589,18 +6589,18 @@
   ]
  },
  "provenance": {
-  "git_commit": "295b0843e79f6d7dc1a82a4d72ebf49a19bd6219",
+  "git_commit": "db09ea9fce95a77fae5aaba2dce5ebd6f7ab1512",
   "git_dirty": false,
   "script": "scripts/gpusim/plot_foot_heights.py",
   "argv": [
    "expert=weights/locomotion_policy_ppo_gpu_margin_seed0.npz",
    "imitation=weights/locomotion_policy_foot_imitation_seed0.npz",
    "PPO from imitation=weights/foot_policy/network/locomotion_policy_ppo_gpu_foot_network_seed0.npz",
-   "PPO from random=weights/foot_policy/scratch_default/locomotion_policy_ppo_gpu_foot_scratch_default_seed0.npz"
+   "random, own settings=weights/foot_policy/scratch_default/locomotion_policy_ppo_gpu_foot_scratch_default_seed0.npz"
   ],
   "python": "3.12.3",
   "numpy": "2.5.4",
-  "utc": "2026-12-04T12:23:15Z",
+  "utc": "2026-12-04T12:28:54Z",
   "mujoco": "3.16.0"
  }
 }
