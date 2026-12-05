@@ -16,14 +16,14 @@ import numpy as np
 
 from mojito.results import relative_to_root, results_path, write_result
 
-FOLDER, TRAINING = ("gpusim", "ppo", "evaluation"), ("gpusim", "ppo", "training")
 MEASURES = ("mean_return", "fell_fraction", "mean_tracking_error_m_s", "mean_peak_torque_fraction",
             "mean_step_peak_torque_fraction", "share_of_steps_above_margin", "mean_action_change")
+OPTIONAL_MEASURES = ("mean_unreachable_share",)  # not in evaluations made before it was measured
 
 
-def evaluation_file(variant: str, seed: int) -> str:
+def evaluation_file(folder, variant: str, seed: int) -> str:
     for kind in ("reeval", "eval"):
-        path = results_path(*FOLDER, f"{variant}_{kind}_seed{seed}.json")
+        path = results_path(*folder, f"{variant}_{kind}_seed{seed}.json")
         if os.path.exists(path):
             return path
     raise SystemExit(f"no evaluation for {variant} seed {seed}")
@@ -32,10 +32,12 @@ def evaluation_file(variant: str, seed: int) -> str:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", default="")
+    parser.add_argument("--group", default="ppo", help="folder under results/gpusim/, as train_ppo_gpu.py --group")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     args = parser.parse_args()
     variant = f"ppo_gpu_{args.tag}" if args.tag else "ppo_gpu"
-    files = {seed: evaluation_file(variant, seed) for seed in args.seeds}
+    folder, training_folder = (("gpusim", *args.group.split("/"), name) for name in ("evaluation", "training"))
+    files = {seed: evaluation_file(folder, variant, seed) for seed in args.seeds}
     evaluations = {}
     for seed, path in files.items():
         with open(path, encoding="utf-8") as handle:
@@ -45,21 +47,22 @@ def main():
         raise SystemExit("the seeds were evaluated with different reward weights")
     training = {}
     for seed in args.seeds:
-        with open(results_path(*TRAINING, f"{variant}_training_log_seed{seed}.json"), encoding="utf-8") as handle:
+        with open(results_path(*training_folder, f"{variant}_training_log_seed{seed}.json"), encoding="utf-8") as handle:
             log = json.load(handle)
         training[str(seed)] = {"training_seconds": log["training_seconds"], "samples": log["samples"], "n_worlds": log["settings"]["n_worlds"],
                                "iterations": log["iterations"], "device_name": log["device_name"]}
     rows = {}
     for row in evaluations[args.seeds[0]]["results"]:
         rows[row] = {}
-        for measure in MEASURES:
+        optional = [m for m in OPTIONAL_MEASURES if all(m in evaluations[seed]["results"][row] for seed in args.seeds)]
+        for measure in (*MEASURES, *optional):
             values = [evaluations[seed]["results"][row][measure] for seed in args.seeds]
             rows[row][measure] = {"per_seed": values, "mean": float(np.mean(values)), "std": float(np.std(values, ddof=1)),
                                   "min": float(np.min(values)), "max": float(np.max(values))}
     for row, measures in rows.items():
         print(f"{row:28s} " + "  ".join(f"{measure.replace('mean_', '')} {values['mean']:.3f}±{values['std']:.3f}"
                                          for measure, values in measures.items() if measure in MEASURES[2:6]))
-    write_result(results_path(*FOLDER, f"{variant}_seeds_summary.json"), {
+    write_result(results_path(*folder, f"{variant}_seeds_summary.json"), {
         "what": "GPU PPO against the scripted trot on held-out CPU-environment episodes, spread over training seeds",
         "seeds": args.seeds, "files": {str(seed): relative_to_root(path) for seed, path in files.items()},
         "reward_weights": evaluations[args.seeds[0]]["reward_weights"], "training": training,

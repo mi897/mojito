@@ -70,13 +70,13 @@ scripts/               entry points, one folder per topic
                        and a plot_<name> for each (outputs in results/gait/sweeps/{period,parameters,servo_gains,combined}/)
   locomotion/          train_policy (ES, CPU), train_ppo (PPO, PyTorch, CUDA when available), watch_policy (MuJoCo viewer, dropdown of scripted trot and saved policies), measure_expert_feet
   gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds), train_imitation_gpu (foot-position policy imitating the expert),
-                       evaluate_policy (re-evaluate saved weights), commanded_speed_sweep (scripted trot and a policy at 11 commanded speeds), summarise_seeds (mean and spread over seeds)
+                       evaluate_policy (re-evaluate saved weights), plot_foot_heights (gait picture of several policies), commanded_speed_sweep (scripted trot and a policy at 11 commanded speeds), tracking_breakdown (forward, lateral and turning errors), summarise_seeds (mean and spread over seeds)
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
   tracking/            watch_training (+ watch_training.html): the local page for training runs
 tests/                 unittest suites, mirroring the layout: geometry/, robot/, learning/, sim/, locomotion/, gpusim/, website/, tracking/;
                        test_results.py for mojito/results.py (and that scripts use it and the palette); test_training_progress.py; test_naming.py (renamed shortenings stay gone)
-weights/ik_leg.npz     the trained leg network (ik_leg_simulation.npz: the same for the simulator's 50/150/150 mm leg)
-results/               generated, committed: learning/, body/, stand/, design/, gait/, locomotion/, gpusim/ (json metrics, png plots, gif animations); gait/sweeps/ has period/, parameters/, servo_gains/, combined/; gpusim/ppo/ has training/, evaluation/; gpusim/imitation/
+weights/ik_leg.npz     the trained leg network (ik_leg_simulation.npz: the same for the simulator's 50/150/150 mm leg); weights/foot_policy/ has one folder per PPO arm
+results/               generated, committed: learning/, body/, stand/, design/, gait/, locomotion/, gpusim/ (json metrics, png plots, gif animations); gait/sweeps/ has period/, parameters/, servo_gains/, combined/; gpusim/ppo/ has training/, evaluation/; gpusim/imitation/; gpusim/foot_policy/ has network/, analytic/, scratch/, scratch_default/ (PPO arms, each training/ and evaluation/), evaluation/, gait/
 docs/NAMING.md         naming and equation-commenting conventions
 docs/USAGE.md  RESULTS.md  PHYSICS.md   usage, geometry results, physics results
 docs/PLAN.md           roadmap;  docs/LITERATURE.md  literature review (arXiv, 2021-2026);  docs/PAPER_COMPARISONS.md  comparisons with papers and things to try;  docs/STAGE2.md  current stage;  docs/demo.html  interactive leg demo (generated)

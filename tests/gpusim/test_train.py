@@ -1,4 +1,6 @@
-"""PPO on the batched environment: the masked GAE against `locomotion.ppo.gae`, and a short run."""
+"""PPO on the batched environment: the masked GAE against `locomotion.ppo.gae`, a short run, and starting from a policy."""
+import os
+import tempfile
 import unittest
 
 import numpy as np
@@ -10,7 +12,9 @@ if HAS_GPUSIM:
 
     from mojito.gpusim import train
     from mojito.locomotion import ppo
-    from mojito.locomotion.env import EnvConfig
+    from mojito.locomotion.env import FOOT_HALF_RANGE, N_ACTIONS, N_OBSERVATIONS, EnvConfig
+    from mojito.locomotion.rollout import PolicyMismatch
+    from mojito.locomotion.torch_policy import TorchMLPPolicy
 
 
 @unittest.skipUnless(HAS_GPUSIM, SKIP_REASON)
@@ -61,6 +65,51 @@ class TestGPUPPO(unittest.TestCase):
         self.assertEqual(len(history), 2)
         self.assertGreater(history[-1]["episodes"], 0)  # 25 standing + 10 walking steps per episode
         self.assertTrue(np.all(np.isfinite(policy.flat_parameters())))
+
+    def saved_clone(self, folder, action_mode="absolute"):
+        clone = TorchMLPPolicy(N_OBSERVATIONS, N_ACTIONS, hidden=(8,), seed=3, device="cpu", action_mode=action_mode, ik="network")
+        with torch.no_grad():
+            clone.weights[-1].normal_(0.0, 0.01, generator=torch.Generator().manual_seed(4))
+        path = os.path.join(folder, "clone.npz")
+        clone.save(path)
+        return clone, path
+
+    def test_initial_policy_takes_the_file_and_the_environment_ik_and_spreads_in_millimetres(self):
+        with tempfile.TemporaryDirectory() as folder:
+            clone, path = self.saved_clone(folder)
+            settings = train.GPUPPOSettings(initial_std_mm=7.0)
+            policy = train.initial_policy(EnvConfig(action_mode="absolute", ik="analytic"), settings, 0, "cpu", path)
+        np.testing.assert_array_equal(policy.flat_parameters(), clone.flat_parameters())
+        self.assertEqual(policy.ik, "analytic")
+        spread_mm = policy.log_std.exp().detach().numpy().reshape(4, 3) * np.array(FOOT_HALF_RANGE) * 1000.0
+        np.testing.assert_allclose(spread_mm, 7.0, rtol=1e-6)
+
+    def test_initial_policy_refuses_another_action_mode_and_millimetres_for_a_residual(self):
+        with tempfile.TemporaryDirectory() as folder:
+            _, path = self.saved_clone(folder)
+            with self.assertRaises(PolicyMismatch):
+                train.initial_policy(EnvConfig(), train.GPUPPOSettings(), 0, "cpu", path)
+        with self.assertRaises(ValueError):
+            train.initial_policy(EnvConfig(), train.GPUPPOSettings(initial_std_mm=7.0), 0, "cpu")
+
+    def test_value_warm_up_leaves_the_policy_unchanged(self):
+        config = EnvConfig(episode_time=0.2, action_mode="absolute")
+        with tempfile.TemporaryDirectory() as folder:
+            clone, path = self.saved_clone(folder)
+
+            def run(warmup):
+                settings = train.GPUPPOSettings(n_worlds=8, steps_per_world=30, epochs=1, n_minibatches=2, initial_std_mm=7.0,
+                                                value_warmup_iterations=warmup)
+                return train.train(config, settings, iterations=2, seed=0, device=test_device(), log=lambda line: None, init=path)
+
+            frozen, history = run(2)
+            trained, _ = run(1)
+        np.testing.assert_array_equal(frozen.flat_parameters(), clone.flat_parameters())
+        spread_mm = frozen.log_std.exp().detach().cpu().numpy()[:3] * np.array(FOOT_HALF_RANGE) * 1000.0
+        np.testing.assert_allclose(spread_mm, 7.0, rtol=1e-6)
+        self.assertEqual([row["value_warmup"] for row in history], [True, True])
+        self.assertGreater(np.abs(trained.flat_parameters() - clone.flat_parameters()).max(), 0.0)
+        self.assertNotEqual(history[0]["value_loss"], history[1]["value_loss"])
 
 
 if __name__ == "__main__":

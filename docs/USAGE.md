@@ -56,6 +56,15 @@ writes the mean and spread over seeds; `scripts/gpusim/evaluate_policy.py` re-ev
 kernels (about a minute, then cached in `~/.cache/warp`). `scripts/gpusim/benchmark_backends.py` times CPU MuJoCo, MuJoCo Warp
 and, if installed by hand, MJX. The tests in `tests/gpusim/` run without a GPU on Warp's CPU device.
 
+**Foot-position policy** (`docs/STAGE2.md`, package 7). `train_ppo_gpu.py --action absolute --ik network --init
+weights/locomotion_policy_foot_imitation_seed0.npz --iterations 530 --value-warmup 30 --initial-std-mm 1.0
+--policy-learning-rate 3e-5 --group foot_policy/network --tag foot_network --seed N` starts PPO from the imitation policy;
+`--group` puts the files in `results/gpusim/<group>/{training,evaluation}/` and `weights/<group>/`, and
+`summarise_seeds.py` and `commanded_speed_sweep.py` take the same `--group`. `scripts/gpusim/plot_foot_heights.py
+label=weights.npz ...` draws the foot target heights of up to four policies (`--no-plot`: any number, JSON only), and
+`scripts/gpusim/tracking_breakdown.py label=weights.npz ...` splits the tracking error into forward, lateral and turning
+parts. Both write to `results/gpusim/foot_policy/`.
+
 **Watching training.** Every training script (the leg IK network, evolution strategies, CPU and GPU PPO) reports to
 `mojito/training_progress.py`, which writes a folder per run under `runs/` (not committed) about once a second.
 
