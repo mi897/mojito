@@ -31,7 +31,9 @@ SCRIPTED = "Scripted trot"
 # folder in weights/foot_policy/ -> how that arm's policies were trained (docs/STAGE2.md, package 7)
 FOOT_POLICY_ARMS = {"network": "PPO from imitation (IK network)", "analytic": "PPO from imitation (closed-form IK)",
                     "scratch": "PPO from random weights, imitation's settings",
-                    "scratch_default": "PPO from random weights, default settings"}
+                    "scratch_default": "PPO from random weights, default settings",
+                    "level_pilot": "level set point, pilot", "level": "level set point", "setpoints": "set points within 5 degrees",
+                    "long": "PPO from imitation, long run without the attitude term"}
 
 
 def controller_names() -> dict:
@@ -47,7 +49,9 @@ def controller_names() -> dict:
         controllers[label] = path
     for path in sorted(Path(repo_path("weights", "foot_policy")).glob("*/locomotion_policy*.npz")):
         arm = path.parent.name
-        controllers[f"Foot positions, {FOOT_POLICY_ARMS.get(arm, arm)}, seed {path.stem.rsplit('seed', 1)[-1]}"] = path
+        tag, seed = path.stem.removeprefix("locomotion_policy_ppo_gpu_foot_").rsplit("_seed", 1)
+        variant = tag.removeprefix(arm).strip("_")  # a folder may hold several settings, as the pilots do
+        controllers[f"Foot positions, {FOOT_POLICY_ARMS.get(arm, arm)}{f' [{variant}]' if variant else ''}, seed {seed}"] = path
     return controllers
 
 
