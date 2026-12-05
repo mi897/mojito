@@ -121,7 +121,7 @@ python scripts/gait/gait_replay.py              # results/gait/gait_replay.json 
 python scripts/gait/try_gait.py --help          # try other gait timings in physics, GIF in results/gait/try/
 python scripts/tracking/watch_training.py      # local page of training progress (just watch-training); --once prints it
 python scripts/gait/live_gait.py                # browser UI at 127.0.0.1:8765: sliders change the gait while it runs; keyboard or gamepad drive it (walk mode, or pose mode that tilts the body), chase camera
-python scripts/locomotion/watch_policy.py       # MuJoCo viewer + control window: switch between the scripted trot and every weights/locomotion_policy*.npz while it walks (just watch)
+python scripts/locomotion/watch_policy.py       # MuJoCo viewer + control window: switch between the scripted trot and every saved policy (weights/ and weights/foot_policy/) while it walks (just watch)
 uv sync --extra sim --extra torch-gpu --extra gpu-sim   # GPU learning: CUDA PyTorch and MuJoCo Warp (NVIDIA GPU)
 python scripts/gpusim/train_ppo_gpu.py --iterations 500 --seed 0   # PPO on 4096 GPU worlds, evaluated on the CPU env -> results/gpusim/ppo/{training,evaluation}/
 python scripts/gpusim/train_imitation_gpu.py --seed 0       # foot-position policy imitating PPO margin seed 0 -> results/gpusim/imitation/

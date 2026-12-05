@@ -2,10 +2,11 @@
 
     uv run --extra sim python scripts/locomotion/watch_policy.py      (or: just watch)
 
-The control window has a dropdown of controllers (the scripted trot and every weights/locomotion_policy*.npz), switched on the fly
-without resetting the robot, plus the speed command, playback speed, randomisation and a reset button. Runs the CPU
-LocomotionEnv (the one the policies are evaluated on). The scripted trot is the zero action; a policy adds foot offsets to it.
-Resets when the robot falls. Close either window to quit. Needs mujoco, tkinter and a display; writes no results.
+The control window has a dropdown of controllers (the scripted trot, every weights/locomotion_policy*.npz and every
+weights/foot_policy/<arm>/locomotion_policy*.npz), switched on the fly, plus the speed command, playback speed, randomisation
+and a reset button. Runs the CPU LocomotionEnv (the one the policies are evaluated on). The scripted trot is the zero action of
+a residual policy, which adds foot offsets to it; a foot-position policy places the feet itself. Switching between the two
+kinds, or between the closed-form and the network IK, restarts the robot; otherwise it keeps walking. Resets when the robot falls. Close either window to quit. Needs mujoco, tkinter and a display; writes no results.
 """
 import argparse
 import collections
@@ -26,6 +27,10 @@ from mojito.locomotion.rollout import config_for
 from mojito.results import repo_path
 
 SCRIPTED = "Scripted trot"
+# folder in weights/foot_policy/ -> how that arm's policies were trained (docs/STAGE2.md, package 7)
+FOOT_POLICY_ARMS = {"network": "PPO from imitation (IK network)", "analytic": "PPO from imitation (closed-form IK)",
+                    "scratch": "PPO from random weights, imitation's settings",
+                    "scratch_default": "PPO from random weights, default settings"}
 
 
 def controller_names() -> dict:
@@ -39,6 +44,9 @@ def controller_names() -> dict:
             label = "ES policy (CPU)" if not stem else (
                 "PPO (GPU)" + (", margin reward" if "margin" in stem else "") + ", seed " + stem.rsplit("seed", 1)[-1])
         controllers[label] = path
+    for path in sorted(Path(repo_path("weights", "foot_policy")).glob("*/locomotion_policy*.npz")):
+        arm = path.parent.name
+        controllers[f"Foot positions, {FOOT_POLICY_ARMS.get(arm, arm)}, seed {path.stem.rsplit('seed', 1)[-1]}"] = path
     return controllers
 
 
@@ -55,7 +63,7 @@ class Controls:
         frame.grid()
         ttk.Label(frame, text="Controller").grid(row=0, column=0, sticky="w")
         self.controller = tk.StringVar(value=initial)
-        ttk.Combobox(frame, textvariable=self.controller, values=names, state="readonly", width=32).grid(row=0, column=1, sticky="we")
+        ttk.Combobox(frame, textvariable=self.controller, values=names, state="readonly", width=68).grid(row=0, column=1, sticky="we")
         ttk.Button(frame, text="Toggle scripted / last policy", command=self.toggle).grid(row=1, column=1, sticky="we", pady=(4, 8))
         self.vx = tk.DoubleVar(value=vx)
         self.yaw = tk.DoubleVar(value=0.0)

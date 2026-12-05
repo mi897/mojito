@@ -71,6 +71,23 @@ body velocity over the episode, start-up from standing included): the scripted t
 (0.111 m/s at 0.15), the policy 0.936 to 1.009 (0.1497 m/s at 0.15). The policy's ratio falls with speed from 0.175 m/s
 (0.985) to 0.936 at 0.30, beyond its training range. No falls. One seed only; the other four were not swept.
 
+**A network that places the feet itself.** A second policy has no scripted trot: it outputs the foot positions and drives the
+learned leg IK network. It imitated margin seed 0 (the expert) and was then trained further with PPO, five seeds, 48.0 million
+samples each (`docs/STAGE2.md`, package 7, next step 5; the same 40 randomised held-out episodes;
+`results/gpusim/imitation/foot_imitation_seed0.json` and
+`results/gpusim/foot_policy/network/evaluation/ppo_gpu_foot_network_seeds_summary.json`):
+
+| randomised robot | tracking error m/s | steps above 0.8 of stall | legs asked out of reach | falls |
+| --- | --- | --- | --- | --- |
+| expert (scripted trot + offsets) | 0.0228 | 54.7% | 0.26% | 0 of 40 |
+| imitation, one run | 0.0237 | 55.7% | 0.22% | 0 of 40 |
+| PPO from imitation, 5 seeds (mean, range) | 0.0212 (0.0210 to 0.0213) | 55.5% (55.1 to 56.1) | 0.62% (0.50 to 0.69) | 0 of 40 in every seed |
+
+PPO lowers the tracking error and leaves torque use about where it was, but asks for more targets a leg cannot reach, walks a
+little slower going forward than the imitation policy, and moves the rear right foot over less height. At 0.30 m/s it is still
+behind the expert. From random weights PPO either stood still or walked near stall almost all the time, depending on its
+settings; neither was tuned. Controls, figures and limits in `docs/STAGE2.md`. Placeholder everything.
+
 ## Running the live gait explorer on your machine
 
 The physics runs in Python on your computer; the browser only draws and sends slider changes. Nothing leaves your machine (the

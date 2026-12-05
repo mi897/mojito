@@ -34,7 +34,7 @@
     Under each chart: what was measured, and what it does not show.</p>
   <div class="notice"><b>Read this before trusting any number.</b> Stages 0 and 1 are pure geometry: nothing here says the robot balances, that its servos are strong enough, or that its feet grip.
     The physics results (Stage 2) are MuJoCo with placeholder dimensions, masses, gains and friction, and unverified servo figures; most are one run per case.</div>
-  <nav class="small" aria-label="Sections"><a href="#s0">Stage 0: one leg</a> · <a href="#s1">Stage 1: whole body</a> · <a href="#s2a">Stage 2: how heavy</a> · <a href="#s2b">Stage 2: standing</a> · <a href="#s2c">Stage 2: walking in physics</a> · <a href="#s2d">Stage 2: learning to walk</a> · <a href="#plots">Original plots</a></nav>
+  <nav class="small" aria-label="Sections"><a href="#s0">Stage 0: one leg</a> · <a href="#s1">Stage 1: whole body</a> · <a href="#s2a">Stage 2: how heavy</a> · <a href="#s2b">Stage 2: standing</a> · <a href="#s2c">Stage 2: walking in physics</a> · <a href="#s2d">Stage 2: learning to walk</a> · <a href="#s2e">Stage 2: a network that places the feet</a> · <a href="#plots">Original plots</a></nav>
 
   <h2 id="s0">Stage 0: one leg, learned inverse kinematics</h2>
   <p>One network (3 hidden layers of 128, about 34,000 weights) maps a foot target and the leg's three link lengths to joint angles. Tested on <span data-bind="metrics.test_targets" data-fmt="0"></span> foot targets and leg sizes it never saw. The leg reaches <span data-bind="metrics.reach_mm" data-fmt="0"></span> mm.</p>
@@ -164,6 +164,14 @@
   <p class="small muted">The robot standing under the servo's PD torque, no gait or policy; median of three timings on one desktop GPU that was also driving the display. MJX was installed by hand for this comparison only.</p>
   <div class="card"><table id="t-gpu"></table></div>
   <div class="callout limit"><b>What this does not show.</b> Anything about the real robot: every dimension, mass, servo figure and friction value is a placeholder, and the policy has never run on hardware. Only straight-line walking was tested; no turning, slopes or rough ground. Every episode, scripted or learned, still reaches the servo's stall torque at least once: the placeholder robot is heavy for its servos, and the penalty did not make the policies gentler than the scripted trot. Only one run was made without the penalty, so whether the penalty changes torque use at all is not settled. Five seeds give a rough spread, not a confidence interval.</div>
+
+  <h2 id="s2e">Stage 2: a network that places the feet itself</h2>
+  <p>This policy has no scripted trot under it. From the same sensor values and the command it outputs where each foot should be; the learned leg IK network turns that into joint angles for the servo model. It first copied the policy above (seed 0, called the expert here) by behaviour cloning and DAgger, giving the <em>imitation</em> policy, and PPO then continued from that copy with a small exploration noise and a small policy learning rate, five seeds. Controls: the same with the closed-form IK in place of the network, and PPO from random weights, once with those settings and once with PPO's usual ones. All are judged on the CPU simulation's held-out episodes.</p>
+  <div class="card"><table id="t-foot"></table></div>
+  <p class="read" id="foot-read"></p>
+  <div class="card chart-card"><h4>Forward speed: achieved as a share of commanded</h4><p class="sub">randomised robot, mean of 40 held-out episodes per point; 1 is exactly the commanded speed; one seed of each trained policy. PPO from random weights with the imitation start's settings barely moves and is left off.</p><div id="c-foot-speed"></div></div>
+  <figure class="card"><img src="media/foot_heights.png" alt="Height of each foot target over time for the expert, the imitation policy, PPO from imitation and PPO from random weights with its own settings" loading="lazy" style="width:100%;max-width:800px;display:block;margin:0 auto"><figcaption>Height asked of each foot above its standing position, one episode on the nominal robot at 0.15&nbsp;m/s, seed 0 of each (<code>results/gpusim/foot_policy/gait/foot_heights.png</code>). The imitation line lies on the expert's. These are targets, not measured foot clearance.</figcaption></figure>
+  <div class="callout limit"><b>What this does not show.</b> A better walk in every respect: PPO from imitation walks a little slower going forward than the imitation policy, asks for more targets a leg cannot reach, and changes the gait (above), which has not been judged by eye. All runs from imitation start from one imitation policy, so their spread is PPO's alone. The IK control swaps the IK during PPO only: the imitation policy was trained through the network. Neither start from random weights was tuned, and training return was still rising when the runs from imitation stopped. Placeholder robot, servo model and friction; nothing about hardware.</div>
 
   <h2 id="plots">Original plots</h2>
   <div class="gallery" id="plots-g"></div>
@@ -384,6 +392,40 @@
       $('t-ppo').innerHTML = '<tr><th>condition</th><th class="num">tracking error m/s, scripted</th><th class="num">policy (5 seeds, mean ± sd)</th><th class="num">steps above 0.8 of stall, scripted</th><th class="num">policy</th><th class="num">falls, worst seed</th></tr>'
         + cond.map(([k, l]) => { const sc = rows['scripted_trot_' + k], po = rows['policy_' + k];
           return `<tr><td>${l}</td><td class="num">${f(sc.mean_tracking_error_m_s.mean, 4)}</td><td class="num" style="white-space:nowrap">${pm(po.mean_tracking_error_m_s, 4)}</td><td class="num">${f(100 * sc.share_of_steps_above_margin.mean, 1)}%</td><td class="num" style="white-space:nowrap">${pm(po.share_of_steps_above_margin, 1, 100)}%</td><td class="num">${f(Math.max(sc.fell_fraction.max, po.fell_fraction.max) * 40, 0)} of 40</td></tr>`; }).join('');
+    }
+    const FOOT = R.foot_imitation_seed0, ARMS = [['PPO from imitation, IK network', R.ppo_gpu_foot_network_seeds_summary], ['PPO from imitation, closed-form IK', R.ppo_gpu_foot_analytic_seeds_summary],
+      ['PPO from random weights, the same settings', R.ppo_gpu_foot_scratch_seeds_summary], ['PPO from random weights, usual settings', R.ppo_gpu_foot_scratch_default_seeds_summary]];
+    if (FOOT && ARMS.every(a => a[1])) {
+      const cpu = FOOT.cpu_evaluation, cols = [['randomised', 'mean_tracking_error_m_s', 1, 4], ['randomised', 'share_of_steps_above_margin', 100, 1], ['randomised', 'mean_unreachable_share', 100, 2], ['fast_command', 'mean_tracking_error_m_s', 1, 3]];
+      const unit = k => k === 100 ? '%' : '';
+      const one = (label, who) => `<tr><td>${label}</td>` + cols.map(([c, m, k, d]) => `<td class="num">${f(k * cpu[who + '_' + c][m], d)}${unit(k)}</td>`).join('') + '</tr>';
+      const five = ([label, s]) => `<tr><td>${label} (${s.seeds.length} seeds)</td>` + cols.map(([c, m, k, d]) => { const v = s.results['policy_' + c][m];
+        return `<td class="num">${f(k * v.mean, d)}${unit(k)}<br><span class="small muted">${f(k * v.min, d)} to ${f(k * v.max, d)}</span></td>`; }).join('') + '</tr>';
+      $('t-foot').innerHTML = '<tr><th>policy</th><th class="num">tracking error, m/s</th><th class="num">steps above 0.8 of stall</th><th class="num">legs asked out of reach</th><th class="num">tracking error at 0.30 m/s</th></tr>'
+        + one('scripted trot', 'scripted_trot') + one('expert (scripted trot + offsets)', 'expert') + one('imitation (one run)', 'policy') + ARMS.map(five).join('');
+      const clone = cpu.policy_randomised, fromClone = [ARMS[0][1], ARMS[1][1]];
+      const all = m => fromClone.flatMap(s => s.results.policy_randomised[m].per_seed);
+      const error = all('mean_tracking_error_m_s'), reach = all('mean_unreachable_share');
+      const falls = Math.max(...ARMS.map(a => a[1].results.policy_randomised.fell_fraction.max));
+      let text = `<b>Tracking:</b> the ${error.length} runs from imitation lower the error by ${f(100 * (1 - Math.max(...error) / clone.mean_tracking_error_m_s), 1)} to ${f(100 * (1 - Math.min(...error) / clone.mean_tracking_error_m_s), 1)}% from the imitation policy's. <b>Reach:</b> they ask for targets out of reach ${f(Math.min(...reach) / clone.mean_unreachable_share, 1)} to ${f(Math.max(...reach) / clone.mean_unreachable_share, 1)} times as often.${falls === 0 ? ' No trained policy fell on these episodes.' : ''}`;
+      const B2 = R.tracking_breakdown, GAIT = R.foot_heights_seeds;
+      if (B2) {
+        const slow = Object.keys(B2.results).filter(k => /^(network|analytic)_/.test(k)).map(k => B2.results[k].forward_error_signed_m_s);
+        text += ` <b>Forward speed:</b> on average they are ${f(-1000 * Math.max(...slow), 1)} to ${f(-1000 * Math.min(...slow), 1)} mm/s below the command, against ${f(-1000 * B2.results.imitation.forward_error_signed_m_s, 1)} mm/s for the imitation policy; the lower tracking error comes from straying less from step to step.`;
+      }
+      if (GAIT) {
+        const rear = Object.keys(GAIT.range_mm).filter(k => k !== 'imitation').map(k => GAIT.range_mm[k][3]);
+        text += ` <b>Gait:</b> the rear right foot's target moves over ${f(Math.min(...rear), 0)} to ${f(Math.max(...rear), 0)} mm of height against ${f(GAIT.range_mm.imitation[3], 0)} mm in the imitation policy.`;
+      }
+      $('foot-read').innerHTML = text;
+    }
+    const SWEEPS = [['scripted trot', R.commanded_speed_sweep_foot_expert_seed0, 'scripted_trot', O, 'triangle', false], ['expert', R.commanded_speed_sweep_foot_expert_seed0, 'policy', B, 'circle', false],
+      ['imitation', R.commanded_speed_sweep_foot_imitation_seed0, 'policy', A, 'square', 'dashed'], ['PPO from imitation, IK network', R.commanded_speed_sweep_foot_network_seed0, 'policy', V, 'diamond', 'dotted'],
+      ['PPO from random weights, usual settings', R.commanded_speed_sweep_foot_scratch_default_seed0, 'policy', 'var(--ink2)', 'triangle-down', 'dashed']];
+    if (SWEEPS.every(s => s[1])) {
+      Charts.line($('c-foot-speed'), { x: { label: 'commanded speed, m/s', fmt: v => f(v, 2) }, y: { label: 'achieved / commanded', fmt: v => f(v, 2), domain: [0.6, 1.05] },
+        hlines: [{ y: 1, label: '', color: 'var(--muted)' }], vlines: [{ x: SWEEPS[0][1].training_command_range[0][1], label: 'edge of training range' }],
+        series: SWEEPS.map(([name, data, key, color, markers, dashed]) => ({ name, color, markers, dashed, points: data.results[key].map(r => [r.commanded_m_s, r.ratio]) })) });
     }
     const GPU = R.gpu_backend_benchmark;
     if (GPU) {

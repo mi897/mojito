@@ -83,9 +83,10 @@ A new trainer uses it like this:
             tracker.update(done=step, loss=loss)       # call freely: it writes at most once a second
 
 Watching the policies walk: `uv run --extra sim python scripts/locomotion/watch_policy.py` (or `just watch`) opens the MuJoCo
-viewer with a chase camera and a control window. Its dropdown lists the scripted trot and every `weights/locomotion_policy*.npz`, and
-switches between them while the robot walks (the robot is not reset, so the feet can jump at the switch; press Reset for a clean
-start). Sliders set the forward and yaw-rate commands (the policies were trained on 0.05 to 0.25 m/s forward) and the playback
+viewer with a chase camera and a control window. Its dropdown lists the scripted trot, every `weights/locomotion_policy*.npz` and every
+`weights/foot_policy/<arm>/locomotion_policy*.npz`, and switches between them while the robot walks (the robot is not reset, so
+the feet can jump at the switch; press Reset for a clean start). A switch between a residual and a foot-position policy, or
+between the closed-form and the network IK, restarts the robot. Sliders set the forward and yaw-rate commands (the policies were trained on 0.05 to 0.25 m/s forward) and the playback
 speed; a checkbox randomises mass, friction and servos on the next reset. It runs the CPU `LocomotionEnv` in real time (no GPU
 needed), resets when the robot falls, shows speed over the last 2 s, tilt and peak torque, and writes no results. Needs a
 display and tkinter. Close either window to quit.
