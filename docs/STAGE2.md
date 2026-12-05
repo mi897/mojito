@@ -1110,7 +1110,7 @@ Each is one branch-sized step. Tick them off here as they land.
          158, and it did not leave that in 48 million samples) or, with its own settings, walks with servos near stall almost
          all the time, targets out of reach for over a quarter of legs and 1.5 to 2.0 times the tracking error of the PPO runs from the clone.
          *Does not show:* a better walk in every respect: forward speed is a little lower than the clone's, out-of-reach
-         targets are 1.5 to 3.2 times as common, and above the training range (0.30 m/s) PPO from the clone (0.052) is still
+         targets are 1.6 to 3.2 times as common, and above the training range (0.30 m/s) PPO from the clone (0.052) is still
          behind the expert (0.039), and behind the random start with its own settings (0.039 on average). The sampled-action
          return was still rising when training stopped. Neither random start was tuned. All PPO runs from the clone start
          from one clone, so the spread is PPO's alone. The IK control swaps the IK during PPO only: the clone itself was
