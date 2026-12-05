@@ -27,7 +27,8 @@ class TestWatchPolicy(unittest.TestCase):
         cls.controllers = cls.script.controller_names()
 
     def test_lists_the_scripted_trot_and_every_policy(self):
-        weights = sorted(glob.glob(os.path.join(HERE_ROOT, "weights", "locomotion_policy*.npz")))
+        weights = sorted(glob.glob(os.path.join(HERE_ROOT, "weights", "locomotion_policy*.npz"))
+                         + glob.glob(os.path.join(HERE_ROOT, "weights", "foot_policy", "*", "locomotion_policy*.npz")))
         self.assertEqual(next(iter(self.controllers)), self.script.SCRIPTED)
         self.assertIsNone(self.controllers[self.script.SCRIPTED])
         listed = sorted(os.path.abspath(path) for path in self.controllers.values() if path is not None)
@@ -37,12 +38,15 @@ class TestWatchPolicy(unittest.TestCase):
     def test_every_policy_acts_on_the_current_environment(self):
         from mojito.locomotion.env import N_ACTIONS, LocomotionEnv
         from mojito.locomotion.policy import MLPPolicy
-        observation = LocomotionEnv().reset(seed=0, randomise=False)
+        from mojito.locomotion.rollout import config_for
         for label, path in self.controllers.items():
             if path is None:
                 continue
             with self.subTest(label=label):
-                action = MLPPolicy.load(path).act(observation)
+                policy = MLPPolicy.load(path)
+                env = LocomotionEnv(config_for(policy))  # the policy's own action mode and IK, as the viewer builds it
+                observation, _, _, _ = env.step(policy.act(env.reset(seed=0, randomise=False)))
+                action = policy.act(observation)
                 self.assertEqual(np.shape(action), (N_ACTIONS,))
                 self.assertTrue(np.all(np.isfinite(action)))
 
