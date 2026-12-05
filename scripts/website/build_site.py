@@ -28,7 +28,13 @@ from mojito.sim import actuators, live_sim  # NumPy only (MuJoCo is imported laz
 # results/<name>.json -> key in window.MOJITO_RESULTS
 RESULT_FILES = ["metrics", "calibration", "body_metrics", "torque_envelope", "stand_test", "sit_to_stand", "gait_replay",
                 "gait_speed_diagnosis", "pace_diagnosis", "trot_period_sweep", "trot_period_robustness", "trot_1p7_parameter_sweep", "trot_1p7_one_at_a_time", "trot_1p7_kp_kd_grid_summary", "trot_1p7_combined_summary", "training_log",
-                "ppo_gpu_margin_seeds_summary", "commanded_speed_sweep", "gpu_backend_benchmark"]
+                "ppo_gpu_margin_seeds_summary", "commanded_speed_sweep", "gpu_backend_benchmark",
+                "foot_imitation_seed0", "ppo_gpu_foot_network_seeds_summary", "ppo_gpu_foot_analytic_seeds_summary",
+                "ppo_gpu_foot_scratch_seeds_summary", "ppo_gpu_foot_scratch_default_seeds_summary", "tracking_breakdown",
+                "commanded_speed_sweep_foot_expert_seed0", "commanded_speed_sweep_foot_imitation_seed0",
+                "commanded_speed_sweep_foot_network_seed0", "commanded_speed_sweep_foot_scratch_default_seed0", "foot_heights_seeds"]
+# time series the pages do not draw (they show the committed plot), left out of data/results.js
+UNUSED_KEYS = {"foot_heights_seeds": ("height_mm",)}
 DOCS = {"README": "README.md", "USAGE": "docs/USAGE.md", "RESULTS": "docs/RESULTS.md", "PHYSICS": "docs/PHYSICS.md", "PLAN": "docs/PLAN.md", "STAGE2": "docs/STAGE2.md", "NAMING": "docs/NAMING.md", "CLAUDE": "CLAUDE.md"}
 MEDIA_SUFFIXES = (".gif", ".png")
 # physics_sweep.json keys copied into window.MOJITO_RESULTS.physics_sweep_summary
@@ -112,6 +118,8 @@ def collect_results(results_dir):
         path = find_result(results_dir, name + ".json")
         if path:
             results[name], record = load_result(path)
+            for key in UNUSED_KEYS.get(name, ()):
+                results[name].pop(key, None)
             if record is not None:
                 provenance[name] = record
         else:

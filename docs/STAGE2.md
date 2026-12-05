@@ -1069,10 +1069,10 @@ Each is one branch-sized step. Tick them off here as they land.
          | --- | --- | --- | --- | --- | --- |
          | scripted trot | 0.0806 | 54.0% | 0.64% | 294.2 | 0.136 |
          | expert (residual) | 0.0228 | 54.7% | 0.26% | (not comparable) | 0.039 |
-         | clone | 0.0237 | 55.7% | 0.22% | 424.1 | 0.057 |
-         | PPO from clone, network IK | 0.0212 (0.0210 to 0.0213) | 55.5% (55.1 to 56.1) | 0.62% (0.50 to 0.69) | 431.1 (430.6 to 431.3) | 0.052 (0.051 to 0.052) |
+         | clone | 0.0237 | 55.7% | 0.22% | 424.1 | 0.056 |
+         | PPO from clone, network IK | 0.0212 (0.0210 to 0.0213) | 55.5% (55.1 to 56.1) | 0.62% (0.50 to 0.69) | 431.1 (430.6 to 431.3) | 0.052 (0.050 to 0.052) |
          | PPO from clone, closed-form IK | 0.0210 (0.0205 to 0.0214) | 55.7% (55.3 to 56.1) | 0.44% (0.34 to 0.55) | 431.9 (431.4 to 432.2) | 0.052 (0.051 to 0.053) |
-         | random weights, the clone's settings | 0.156 (0.155 to 0.156) | 0.3% (0.2 to 0.3) | 0% | 157.9 (157.6 to 158.1) | 0.300 (0.299 to 0.300) |
+         | random weights, the clone's settings | 0.156 (0.155 to 0.156) | 0.2% (0.2 to 0.3) | 0% | 157.9 (157.6 to 158.1) | 0.300 (0.299 to 0.300) |
          | random weights, PPO's own settings | 0.037 (0.033 to 0.040) | 98.5% (97.9 to 99.3) | 27.5% (25.6 to 30.0) | 279.0 (263.2 to 298.1) | 0.039 (0.034 to 0.046) |
 
          No episode fell in any row. Returns compare only among the absolute-action rows (the smoothness term is on the
@@ -1115,7 +1115,10 @@ Each is one branch-sized step. Tick them off here as they land.
          return was still rising when training stopped. Neither random start was tuned. All PPO runs from the clone start
          from one clone, so the spread is PPO's alone. The IK control swaps the IK during PPO only: the clone itself was
          trained through the network. Placeholder robot, servo and friction; nothing about hardware.
-      5. If it walks: add the policies to `watch_policy.py`'s dropdown, and the results to the docs and site.
+      5. [x] `stage-2-foot-policy-viewer-site`: if it walks, add the policies to `watch_policy.py`'s dropdown, and the results to the docs and site.
+         *Done:* the dropdown lists every arm and seed, labelled by how it was trained; the site's results page has a section
+         on the foot-position policy ("a network that places the feet itself") and `docs/PHYSICS.md` summarises it. The gait
+         has not been judged by eye in the viewer.
       *Will not show:* anything about hardware; whether the gait would hold on real servos (all figures placeholders); what
       the IK network does outside its training workspace, beyond the clamp count. A student that only matches the expert shows
       the network can represent the gait without the script, not that it is better.
