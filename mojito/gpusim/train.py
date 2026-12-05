@@ -65,7 +65,9 @@ def _step_metrics(result) -> dict:
 
     return {"step_reward_mean": mean(result.rewards), "step_peak_torque_fraction": mean(result.peak_torque_fraction),
             "step_tracking_error_m_s": mean(torch.linalg.norm(result.velocity_body[:, :2] - result.commands[:, :2], dim=-1)),
-            "step_fallen_worlds": lambda: result.terminated.sum()}
+            "step_fallen_worlds": lambda: result.terminated.sum(),
+            "step_pitch_deg": mean(torch.rad2deg(result.attitude[:, 1])),
+            "step_attitude_error_deg": mean(torch.rad2deg(torch.linalg.norm(result.attitude - result.attitude_commands, dim=-1)))}
 
 
 def hidden_sizes(policy) -> tuple:
@@ -122,6 +124,8 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
     episode_error = torch.zeros(n_worlds, device=device)
     episode_peak = torch.zeros(n_worlds, device=device)
     episode_steps = torch.zeros(n_worlds, device=device)
+    episode_pitch = torch.zeros(n_worlds, device=device)
+    episode_attitude_error = torch.zeros(n_worlds, device=device)
     observations = env.observation()
     history, samples = [], 0
     for iteration in range(iterations):
@@ -149,10 +153,13 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
             episode_error += weight * torch.linalg.norm(result.velocity_body[:, :2] - result.commands[:, :2], dim=-1)
             episode_peak = torch.maximum(episode_peak, weight * result.peak_torque_fraction)
             episode_steps += weight
+            episode_pitch += weight * torch.rad2deg(result.attitude[:, 1])
+            episode_attitude_error += weight * torch.rad2deg(torch.linalg.norm(result.attitude - result.attitude_commands, dim=-1))
             ended = result.terminated | result.truncated
             finished.append(torch.stack([episode_return, episode_error / episode_steps.clamp(min=1), episode_peak, episode_steps,
-                                         result.terminated.to(torch.float32)], dim=-1)[ended])
-            for tensor in (episode_return, episode_error, episode_peak, episode_steps):
+                                         result.terminated.to(torch.float32), episode_pitch / episode_steps.clamp(min=1),
+                                         episode_attitude_error / episode_steps.clamp(min=1)], dim=-1)[ended])
+            for tensor in (episode_return, episode_error, episode_peak, episode_steps, episode_pitch, episode_attitude_error):
                 tensor.masked_fill_(ended, 0.0)
             observations = result.observations
             if tracker:  # metrics as functions: the GPU is only asked when the tracker writes
@@ -203,7 +210,7 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
                     tracker.update(done=iteration + 0.9 + 0.1 * n_updates / total_updates, phase_done=n_updates,
                                    policy_loss=policy_loss.detach(), value_loss=value_loss.detach(), entropy=entropy.detach(),
                                    approximate_kl=approximate_kl)
-        episodes = torch.cat(finished).cpu().numpy()  # (episodes, 5): return, tracking error, peak torque, steps, fell
+        episodes = torch.cat(finished).cpu().numpy()  # (episodes, 7): return, tracking error, peak torque, steps, fell, pitch, attitude error
         losses = (losses / max(n_updates, 1)).cpu().numpy()
         updated = time.perf_counter()
         row = {"iteration": iteration, "value_warmup": warming_up, "samples": samples, "episodes": int(len(episodes)),
@@ -212,6 +219,8 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
                "mean_peak_torque_fraction": float(episodes[:, 2].mean()) if len(episodes) else None,
                "mean_steps": float(episodes[:, 3].mean()) if len(episodes) else None,
                "fell_fraction": float(episodes[:, 4].mean()) if len(episodes) else None,
+               "mean_pitch_deg": float(episodes[:, 5].mean()) if len(episodes) else None,
+               "mean_attitude_error_deg": float(episodes[:, 6].mean()) if len(episodes) else None,
                "policy_loss": float(losses[0]), "value_loss": float(losses[1]), "entropy": float(losses[2]),
                "approximate_kl": float(losses[3]),
                "action_std": float(policy.log_std.exp().mean().item()),
@@ -220,7 +229,8 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
         if tracker:
             tracker.update(done=iteration + 1, samples_per_second=n_samples / (updated - started),
                            **{key: row[key] for key in ("samples", "episodes", "mean_return", "mean_tracking_error_m_s",
-                                                        "mean_peak_torque_fraction", "mean_steps", "fell_fraction", "action_std",
+                                                        "mean_peak_torque_fraction", "mean_steps", "fell_fraction", "mean_pitch_deg",
+                                                        "mean_attitude_error_deg", "action_std",
                                                         "collect_seconds", "update_seconds") if row[key] is not None})
         shown = "    -   " if row["mean_return"] is None else f"{row['mean_return']:8.2f}"
         fell = "  -  " if row["fell_fraction"] is None else f"{row['fell_fraction']:.3f}"

@@ -3,7 +3,8 @@
     uv run --extra sim python scripts/locomotion/watch_policy.py      (or: just watch)
 
 The control window has a dropdown of controllers (the scripted trot, every weights/locomotion_policy*.npz and every
-weights/foot_policy/<arm>/locomotion_policy*.npz), switched on the fly, plus the speed command, playback speed, randomisation
+weights/foot_policy/<arm>/locomotion_policy*.npz), switched on the fly, plus the speed, yaw-rate, roll and pitch commands
+(only policies trained with an attitude set point answer to the last two), playback speed, randomisation
 and a reset button. Runs the CPU LocomotionEnv (the one the policies are evaluated on). The scripted trot is the zero action of
 a residual policy, which adds foot offsets to it; a foot-position policy places the feet itself. Switching between the two
 kinds, or between the closed-form and the network IK, restarts the robot; otherwise it keeps walking. Resets when the robot falls. Close either window to quit. Needs mujoco, tkinter and a display; writes no results.
@@ -67,18 +68,26 @@ class Controls:
         ttk.Button(frame, text="Toggle scripted / last policy", command=self.toggle).grid(row=1, column=1, sticky="we", pady=(4, 8))
         self.vx = tk.DoubleVar(value=vx)
         self.yaw = tk.DoubleVar(value=0.0)
+        self.roll = tk.DoubleVar(value=0.0)
+        self.pitch = tk.DoubleVar(value=0.0)
         self.speed = tk.DoubleVar(value=1.0)
         for row, (text, var, low, high) in enumerate([("Forward command (m/s)", self.vx, 0.0, 0.35),
                                                       ("Yaw rate command (rad/s)", self.yaw, -0.5, 0.5),
+                                                      ("Roll set point (deg)", self.roll, -5.0, 5.0),
+                                                      ("Pitch set point (deg, + nose down)", self.pitch, -5.0, 5.0),
                                                       ("Playback speed", self.speed, 0.1, 2.0)], start=2):
             ttk.Label(frame, text=text).grid(row=row, column=0, sticky="w")
             tk.Scale(frame, variable=var, from_=low, to=high, resolution=0.01, orient="horizontal", length=260).grid(row=row, column=1)
         self.randomise = tk.BooleanVar(value=False)
-        ttk.Checkbutton(frame, text="Randomise mass, friction, servos (on reset)", variable=self.randomise).grid(row=5, column=1, sticky="w")
-        ttk.Button(frame, text="Reset robot", command=self.request_reset).grid(row=6, column=1, sticky="we", pady=4)
+        ttk.Checkbutton(frame, text="Randomise mass, friction, servos (on reset)", variable=self.randomise).grid(row=7, column=1, sticky="w")
+        ttk.Button(frame, text="Reset robot", command=self.request_reset).grid(row=8, column=1, sticky="we", pady=4)
         self.status = tk.StringVar()
-        ttk.Label(frame, textvariable=self.status, font=("TkFixedFont", 10), justify="left").grid(row=7, column=0, columnspan=2, sticky="w")
+        ttk.Label(frame, textvariable=self.status, font=("TkFixedFont", 10), justify="left").grid(row=9, column=0, columnspan=2, sticky="w")
         self.last_policy = next((name for name in names if name != SCRIPTED), SCRIPTED)
+
+    def attitude(self):
+        """(roll, pitch) set point, rad."""
+        return np.radians([self.roll.get(), self.pitch.get()])
 
     def toggle(self):
         current = self.controller.get()
@@ -118,7 +127,8 @@ def main():
         controls.reset_requested = False
         name = controls.controller.get()
         env = environment_for(name)
-        observation = env.reset(seed=seed, command=(controls.vx.get(), 0.0, controls.yaw.get()), randomise=controls.randomise.get())
+        observation = env.reset(seed=seed, command=(controls.vx.get(), 0.0, controls.yaw.get()), randomise=controls.randomise.get(),
+                                attitude=controls.attitude())
         seed += 1
         with mujoco.viewer.launch_passive(env.physics.model, env.physics.data) as viewer:
             viewer.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
@@ -134,6 +144,7 @@ def main():
                     break
                 policy = policies[name]
                 env.command[0], env.command[2] = controls.vx.get(), controls.yaw.get()
+                env.attitude_command = controls.attitude()
                 action = policy.act(observation) if policy else np.zeros(12)
                 observation, _, _, info = env.step(action)
                 positions.append(env.physics.origin()[:2].copy())
@@ -141,6 +152,7 @@ def main():
                     speed = np.linalg.norm(positions[-1] - positions[0]) / ((len(positions) - 1) * CONTROL_PERIOD)
                     controls.status.set(f"t = {env.time:6.1f} s   episode {seed}\n"
                                         f"speed (2 s) = {speed * 1000:5.0f} mm/s   command {env.command[0] * 1000:.0f} mm/s\n"
+                                        f"roll = {np.degrees(info['roll_rad']):+5.1f} deg   pitch = {np.degrees(info['pitch_rad']):+5.1f} deg (+ nose down)\n"
                                         f"tilt = {info['tilt_deg']:4.1f} deg   peak torque = {info['peak_torque_fraction'] * 100:3.0f}% stall")
                 try:
                     viewer.set_texts((mujoco.mjtFontScale.mjFONTSCALE_150, mujoco.mjtGridPos.mjGRID_TOPLEFT, name, ""))

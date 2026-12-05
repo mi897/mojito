@@ -30,7 +30,7 @@ class TestES(unittest.TestCase):
 
 class TestPolicy(unittest.TestCase):
     def test_starts_at_zero_action(self):
-        self.assertTrue(np.all(MLPPolicy(47, 12).act(np.ones(47)) == 0.0))
+        self.assertTrue(np.all(MLPPolicy(49, 12).act(np.ones(49)) == 0.0))
 
     def test_parameter_round_trip_and_save(self):
         policy = MLPPolicy(5, 3, hidden=(4,), seed=1)

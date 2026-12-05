@@ -21,7 +21,7 @@ import torch
 
 from ..geometry.placeholders import SIM_QUADRUPED
 from ..learning.backend import load_model
-from ..locomotion.env import ACTION_SCALE, CONTROL_PERIOD, FOOT_HALF_RANGE, N_ACTIONS, RAMP_TIME, STAND_TIME, EnvConfig
+from ..locomotion.env import ACTION_SCALE, ATTITUDE_SCALE, CONTROL_PERIOD, FOOT_HALF_RANGE, N_ACTIONS, RAMP_TIME, STAND_TIME, EnvConfig
 from ..results import repo_path
 from ..robot import statics
 from ..sim import actuators, mjcf, sensors
@@ -43,6 +43,14 @@ class StepResult:
     velocity_body: torch.Tensor       # (n, 3) ground-truth body velocity in the body frame (evaluation only)
     peak_torque_fraction: torch.Tensor  # (n,) largest |torque| over joints and the period's physics steps / the world's stall
     commands: torch.Tensor            # (n, 3) the command the step was taken under
+    attitude: torch.Tensor            # (n, 2) ground-truth roll and pitch after the step, rad (evaluation only)
+    attitude_commands: torch.Tensor   # (n, 2) the roll and pitch set point the step was taken under, rad
+
+
+def roll_pitch(rotation):
+    """`sim.robot.roll_pitch_yaw`'s roll and pitch of body-to-world rotations (n, 3, 3): two (n,) tensors, rad."""
+    return (torch.atan2(rotation[:, 2, 1], rotation[:, 2, 2]),
+            torch.asin(torch.clamp(-rotation[:, 2, 0], -1.0, 1.0)))
 
 
 class BatchedLocomotionEnv:
@@ -85,12 +93,17 @@ class BatchedLocomotionEnv:
         self.home_angles = self.kinematics.solve(self.home).reshape(12)
         self.command_low, self.command_high = (torch.tensor([bounds[i] for bounds in config.command_range], device=self.torch_device)
                                                for i in (0, 1))
+        self.attitude_low, self.attitude_high = (
+            torch.tensor([bounds[i] for bounds in config.attitude_command_range], dtype=torch.float32, device=self.torch_device)
+            for i in (0, 1))
+        self.samples_attitude = any(bound != 0.0 for bounds in config.attitude_command_range for bound in bounds)
 
         def zeros(*shape, dtype=torch.float32):
             return torch.zeros((n_worlds,) + shape, dtype=dtype, device=self.torch_device)
 
         self.step_in_episode = zeros(dtype=torch.long)   # control steps since reset; the policy acts from n_stand_steps on
         self.commands = zeros(3)
+        self.attitude_commands = zeros(2)
         self.torque_scales = zeros()
         self.latencies = zeros()
         self.previous_action = zeros(N_ACTIONS)
@@ -121,6 +134,9 @@ class BatchedLocomotionEnv:
         randomisation = self.config.randomisation
         column = worlds[:, None]
         self.commands = torch.where(column, self._uniform(self.command_low, self.command_high, (n, 3)), self.commands)
+        if self.samples_attitude:  # no draw otherwise, so a level run's random stream is as before set points
+            self.attitude_commands = torch.where(column, self._uniform(self.attitude_low, self.attitude_high, (n, 2)),
+                                                 self.attitude_commands)
         self.torque_scales = torch.where(worlds, self._uniform(*randomisation.torque_scale, (n,)), self.torque_scales)
         self.latencies = torch.where(worlds, self._uniform(*randomisation.latency, (n,)), self.latencies)
         # stall torque = listed stall x torque scale; latency in physics steps = ceil(latency / dt - 1e-9), as servo.py counts it
@@ -181,6 +197,7 @@ class BatchedLocomotionEnv:
             self.previous_action,
             torch.sin(phase)[:, None], torch.cos(phase)[:, None],
             self.commands * torch.tensor([4.0, 4.0, 2.0], device=self.torch_device),
+            ATTITUDE_SCALE * self.attitude_commands,
         ], dim=-1)
 
     # ----- stepping -----
@@ -230,21 +247,30 @@ class BatchedLocomotionEnv:
         terminated = in_policy & fell
         truncated = in_policy & ~fell & (self.step_in_episode >= self.n_stand_steps + self.episode_limit)
         final_observations = self.observation()
-        commands = self.commands.clone()
+        commands, attitude_commands = self.commands.clone(), self.attitude_commands.clone()
+        attitude = torch.stack(roll_pitch(rotation), dim=-1)
         done = terminated | truncated
         self.episode_limit = torch.where(done, torch.full_like(self.episode_limit, self.n_episode_steps), self.episode_limit)
         observations = self.reset(done)
-        return StepResult(observations, rewards, in_policy, terminated, truncated, final_observations, velocity_body, peak, commands)
+        return StepResult(observations, rewards, in_policy, terminated, truncated, final_observations, velocity_body, peak, commands,
+                          attitude, attitude_commands)
 
     def _reward(self, actions, velocity_body, rotation, stall, peak_torque_fraction):
-        """LocomotionEnv.reward_terms per world: tracking, yaw tracking, upright, torque, smoothness, torque margin, alive."""
+        """LocomotionEnv.reward_terms per world: tracking, yaw tracking, upright, attitude, torque, smoothness, torque margin,
+        alive."""
         weights = self.config.reward
         yaw_rate = torch.einsum("nij,nj->ni", rotation, self.physics.qvel[:, 3:6])[:, 2]
         planar_error = torch.sum((velocity_body[:, :2] - self.commands[:, :2]) ** 2, dim=-1)
         mean_abs_torque = self.physics.torque_sum / self.n_substeps
+        roll, pitch = roll_pitch(rotation)
+        roll_set, pitch_set = self.attitude_commands[:, 0], self.attitude_commands[:, 1]
+        up_set = torch.stack([-torch.sin(pitch_set), torch.cos(pitch_set) * torch.sin(roll_set),
+                              torch.cos(pitch_set) * torch.cos(roll_set)], dim=-1)  # locomotion.env.up_in_body
+        attitude_error = (roll - roll_set) ** 2 + (pitch - pitch_set) ** 2
         return (weights.tracking * torch.exp(-planar_error / weights.tracking_width ** 2)
                 + weights.yaw_tracking * torch.exp(-(yaw_rate - self.commands[:, 2]) ** 2 / weights.tracking_width ** 2)
-                - weights.upright * (1.0 - rotation[:, 2, 2])
+                - weights.upright * (1.0 - torch.sum(rotation[:, 2] * up_set, dim=-1))
+                + weights.attitude * torch.exp(-attitude_error / weights.attitude_width ** 2)
                 - weights.torque * torch.sum((mean_abs_torque / stall[:, None]) ** 2, dim=-1)
                 - weights.smooth * torch.sum((actions - self.previous_action) ** 2, dim=-1)
                 - weights.torque_margin * torch.clamp(peak_torque_fraction - weights.torque_margin_threshold, min=0.0) ** 2
