@@ -1119,6 +1119,71 @@ Each is one branch-sized step. Tick them off here as they land.
          *Done:* the dropdown lists every arm and seed, labelled by how it was trained; the site's results page has a section
          on the foot-position policy ("a network that places the feet itself") and `docs/PHYSICS.md` summarises it. The gait
          has not been judged by eye in the viewer.
+      6. [x] `stage-2-attitude-command`: the forward lean. The owner asked for a loss term on the set pitch, and for the
+         command to carry roll, pitch and yaw. *Before:* the command was (vx, vy, yaw rate) only, and on the 40 held-out
+         episodes (`results/gpusim/foot_policy/evaluation/tracking_breakdown.json`; positive pitch is nose down) the residual
+         expert pitched +4.65 degrees, its imitation +4.63, PPO from the imitation (network IK, step 4) +5.37 to +5.56, and
+         the scripted trot -1.63. So the lean started in the residual policy. The `upright` term, -2 (1 - R[2, 2]), costs
+         about 0.008 per step at 5 degrees against up to 1.0 for tracking.
+         *Added:* a roll and pitch set point as the last two observations (47 to 49; older weight files get zero weights for
+         them on load, and the earlier measures of every saved policy came out identical), a reward term
+         `w exp(-((roll - set)^2 + (pitch - set)^2) / 0.1^2)` (weight 0 by default; PPO's loss is built from the reward),
+         `upright` measured from the set point (unchanged when level), `train_ppo_gpu.py --attitude-weight` and
+         `--attitude-range-degrees`, roll and pitch in every evaluation, `scripts/gpusim/attitude_sweep.py`, and two viewer
+         sliders. Yaw stays a rate command: there is no heading set point.
+         *Pilots*, level set point, from the imitation clone, step 4's settings unless stated, one seed each
+         (`results/gpusim/foot_policy/level_pilot/`):
+
+         | weight | iterations | policy learning rate | pitch, deg | tracking error m/s | steps above 0.8 of stall | legs asked out of reach |
+         | --- | --- | --- | --- | --- | --- | --- |
+         | 0.5 | 530 | 3e-5 | 3.53 | 0.0194 | 58.9% | 0.21% |
+         | 1 | 530 | 3e-5 | 2.69 | 0.0216 | 61.1% | 0.15% |
+         | 2 | 530 | 3e-5 | 2.28 | 0.0258 | 63.8% | 0.13% |
+         | 1 | 530 | 1e-4 | 3.73 | 0.0216 | 58.8% | 0.37% |
+         | 1 | 2030 | 3e-5 | 0.65 | 0.0205 | 58.6% | 0.78% |
+         | 1 | 2030 | 1e-4 | 2.72 | 0.0212 | 58.6% | 0.22% |
+
+         Pitch was still falling at the end of every 530-iteration run. Weight 1, 2030 iterations and 3e-5 was taken
+         forward; it was chosen on the same held-out episodes the arms are then scored on. Why the higher learning rate did
+         worse was not looked into.
+         *Arms*, 5 seeds each, 2030 iterations (the first 30 value warm-up), 184.1 million samples, 18 to 21 min a run on an
+         RTX 5070: `level` (weight 1) and the control `long` (weight 0), in `results/gpusim/foot_policy/<arm>/`. Held-out
+         randomised episodes, mean over seeds (range); the 530-iteration arm of step 4 is repeated for comparison.
+
+         | | step 4: no term, 530 iterations | control: no term, 2030 | level set point, weight 1, 2030 |
+         | --- | --- | --- | --- |
+         | pitch, deg | 5.45 (5.37 to 5.56) | 6.39 (6.29 to 6.53) | 0.70 (0.66 to 0.75) |
+         | roll, deg | 1.43 (1.36 to 1.49) | 1.48 (1.34 to 1.75) | 0.19 (0.13 to 0.23) |
+         | tracking error m/s | 0.0212 (0.0210 to 0.0213) | 0.0192 (0.0190 to 0.0196) | 0.0201 (0.0198 to 0.0205) |
+         | steps above 0.8 of stall | 55.5% (55.1 to 56.1) | 51.4% (50.9 to 52.4) | 58.4% (57.5 to 59.2) |
+         | legs asked out of reach | 0.62% (0.50 to 0.69) | 0.94% (0.44 to 1.17) | 1.27% (0.84 to 1.56) |
+         | at 0.30 m/s: tracking error m/s | 0.0516 (0.0505 to 0.0523) | 0.0454 (0.0447 to 0.0464) | 0.0513 (0.0503 to 0.0527) |
+
+         No falls. *Shows:* in this simulation the term takes the mean pitch from 6.4 to 0.7 degrees at equal training length,
+         at every commanded speed from 0.05 to 0.30 m/s (seed means 0.48 to 1.17 degrees, against 5.70 to 7.20 for the
+         control; `commanded_speed_sweep_foot_<arm>_seed<N>.json` in each arm's evaluation folder). *The price,* against the
+         control: tracking error about 5% higher (13% at 0.30 m/s) and 6.9 points more steps above 0.8 of stall; every level
+         seed is worse than every control seed on both at the randomised episodes. Longer training alone lowered the tracking
+         error and the torque share and deepened the lean, so the pilot's apparent tracking gain over step 4 came from the
+         length. Returns are not comparable across attitude weights (the term adds reward). Why the lean goes with better
+         tracking and torque here was not looked into.
+         *Set points that vary* (uniform within 5 degrees in roll and pitch, weight 1, 2030 iterations, **one seed, a
+         pilot**; `results/gpusim/foot_policy/setpoints/`, sweep in
+         `results/gpusim/foot_policy/evaluation/attitude_sweep_setpoints_seed0.json`, one axis at a time, 40 episodes a point):
+
+         | set point, deg | -5 | -2.5 | 0 | +2.5 | +5 |
+         | --- | --- | --- | --- | --- | --- |
+         | achieved roll | -2.36 | -1.01 | 0.39 | 1.71 | 2.92 |
+         | achieved pitch | -0.13 | 0.61 | 1.42 | 2.43 | 3.52 |
+
+         The body moves the right way but follows only partly: over the whole range 0.52 of the change asked in roll and 0.36
+         in pitch, with 1.4 degrees of lean left at a level set point. The training attitude error was still falling at the
+         last iteration. So the command now carries roll and pitch, but **tracking a set point is not yet achieved**; a longer
+         run is the obvious next try.
+         *Does not show:* anything about hardware; how the gait looks (not judged by eye); whether the policy can estimate its
+         attitude with a real accelerometer (the simulated IMU's figures are placeholders; the reward uses ground truth, the
+         observation does not); anything for the residual policies, the expert included, which were not retrained and still
+         lean.
       *Will not show:* anything about hardware; whether the gait would hold on real servos (all figures placeholders); what
       the IK network does outside its training workspace, beyond the clamp count. A student that only matches the expert shows
       the network can represent the gait without the script, not that it is better.

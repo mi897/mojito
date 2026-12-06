@@ -38,7 +38,7 @@ measured 0.128 m/s (0.132 at 1.72 kg; it measured 0.100 m/s with the original 30
 
 ## Learned walking (work package 7)
 
-A policy (a 47-input, 12-output network with two hidden layers of 64) adds foot offsets to the scripted trot; the feet go
+A policy (a 12-output network with two hidden layers of 64; 47 inputs when these runs were made, 49 now) adds foot offsets to the scripted trot; the feet go
 through the closed-form IK and the servo model. It observes only the joint sensors, the IMU, the command and its last
 action, never the true body velocity. Each episode draws the mass, foot friction, servo strength, latency and the commanded
 speed (0.05 to 0.25 m/s). A first slice trained by evolution strategies on the CPU (`scripts/locomotion/train_policy.py`,
@@ -87,6 +87,21 @@ PPO lowers the tracking error and leaves torque use about where it was, but asks
 little slower going forward than the imitation policy, and moves the rear right foot over less height. At 0.30 m/s it is still
 behind the expert. From random weights PPO either stood still or walked near stall almost all the time, depending on its
 settings; neither was tuned. Controls, figures and limits in `docs/STAGE2.md`. Placeholder everything.
+
+**Leaning forward, and a set point for roll and pitch.** The learned policies walked about 5 degrees nose down (the residual
+expert 4.65, PPO from its imitation 5.4 to 5.6). The command now carries a roll and pitch set point and the reward can
+include a term for meeting it. Five seeds with a level set point, 184.1 million samples each, against five of the same
+length without the term (40 randomised held-out episodes; `ppo_gpu_foot_level_seeds_summary.json` and
+`ppo_gpu_foot_long_seeds_summary.json` under `results/gpusim/foot_policy/`):
+
+| mean over 5 seeds | pitch, deg (+ nose down) | tracking error m/s | steps above 0.8 of stall | falls |
+| --- | --- | --- | --- | --- |
+| without the term | 6.39 | 0.0192 | 51.4% | 0 |
+| with it | 0.70 | 0.0201 | 58.4% | 0 |
+
+The lean goes, at some cost in tracking and torque. With set points that vary within 5 degrees (one seed, a pilot) the body
+follows only partly: about half of the change asked in roll and a third in pitch. Details in `docs/STAGE2.md`, package 7,
+next step 6. Placeholder everything; nothing here is hardware.
 
 ## Running the live gait explorer on your machine
 
