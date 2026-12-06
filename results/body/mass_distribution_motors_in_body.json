@@ -1,0 +1,325 @@
+{
+ "what": "proposed motor layout (abduction servos on the front and back walls, hip-pitch and knee servos together in each corner of the body): masses and positions in the body frame at the model's start pose, by arithmetic on the model's link masses",
+ "assumptions": {
+  "corner_inset_mm": [
+   15.0,
+   15.0
+  ],
+  "abduction_position_mm": [
+   15.0,
+   25.0
+  ],
+  "moved_with_each_hip_or_knee_servo_kg": 0.075,
+  "hall_boards_stay_on_joints": true,
+  "transmission_mass_kg": 0.0
+ },
+ "total_kg": 1.5586,
+ "centre_of_mass_mm": {
+  "before": [
+   -20.0,
+   0.0,
+   -21.2
+  ],
+  "after": [
+   -7.8,
+   -0.0,
+   -13.5
+  ]
+ },
+ "mass_in_body_kg": {
+  "before_body_lump_only": 0.6866,
+  "after": 1.2866
+ },
+ "mass_in_each_leg_kg": {
+  "before": 0.218,
+  "after": {
+   "FL": 0.068,
+   "FR": 0.068,
+   "RL": 0.068,
+   "RR": 0.068
+  }
+ },
+ "swinging_mass_per_leg_about_hip_pitch": {
+  "before": {
+   "mass_kg": 0.1326,
+   "inertia_kg_m2": 0.001227570952808743
+  },
+  "after": {
+   "mass_kg": 0.0576,
+   "inertia_kg_m2": 0.0008056965258852702
+  }
+ },
+ "entries": [
+  {
+   "name": "body: frame, battery, electronics",
+   "mass_kg": 0.3746,
+   "position_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FL abduction servo",
+   "mass_kg": 0.078,
+   "position_mm": [
+    135.0,
+    25.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FL hip-pitch servo",
+   "mass_kg": 0.075,
+   "position_mm": [
+    135.0,
+    60.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FL knee servo",
+   "mass_kg": 0.075,
+   "position_mm": [
+    135.0,
+    60.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FL hip link",
+   "mass_kg": 0.010400000000000006,
+   "position_mm": [
+    150.0,
+    100.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FL thigh tube",
+   "mass_kg": 0.025300000000000003,
+   "position_mm": [
+    86.5,
+    125.1,
+    -39.8
+   ]
+  },
+  {
+   "name": "FL shank",
+   "mass_kg": 0.0223,
+   "position_mm": [
+    86.5,
+    125.2,
+    -119.6
+   ]
+  },
+  {
+   "name": "FL foot",
+   "mass_kg": 0.01,
+   "position_mm": [
+    150.0,
+    125.3,
+    -159.6
+   ]
+  },
+  {
+   "name": "FR abduction servo",
+   "mass_kg": 0.078,
+   "position_mm": [
+    135.0,
+    -25.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FR hip-pitch servo",
+   "mass_kg": 0.075,
+   "position_mm": [
+    135.0,
+    -60.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FR knee servo",
+   "mass_kg": 0.075,
+   "position_mm": [
+    135.0,
+    -60.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FR hip link",
+   "mass_kg": 0.010400000000000006,
+   "position_mm": [
+    150.0,
+    -100.0,
+    0.0
+   ]
+  },
+  {
+   "name": "FR thigh tube",
+   "mass_kg": 0.025300000000000003,
+   "position_mm": [
+    86.5,
+    -125.1,
+    -39.8
+   ]
+  },
+  {
+   "name": "FR shank",
+   "mass_kg": 0.0223,
+   "position_mm": [
+    86.5,
+    -125.2,
+    -119.6
+   ]
+  },
+  {
+   "name": "FR foot",
+   "mass_kg": 0.01,
+   "position_mm": [
+    150.0,
+    -125.3,
+    -159.6
+   ]
+  },
+  {
+   "name": "RL abduction servo",
+   "mass_kg": 0.078,
+   "position_mm": [
+    -135.0,
+    25.0,
+    0.0
+   ]
+  },
+  {
+   "name": "RL hip-pitch servo",
+   "mass_kg": 0.075,
+   "position_mm": [
+    -135.0,
+    60.0,
+    0.0
+   ]
+  },
+  {
+   "name": "RL knee servo",
+   "mass_kg": 0.075,
+   "position_mm": [
+    -135.0,
+    60.0,
+    0.0
+   ]
+  },
+  {
+   "name": "RL hip link",
+   "mass_kg": 0.010400000000000006,
+   "position_mm": [
+    -150.0,
+    100.0,
+    0.1
+   ]
+  },
+  {
+   "name": "RL thigh tube",
+   "mass_kg": 0.025300000000000003,
+   "position_mm": [
+    -213.5,
+    125.1,
+    -39.8
+   ]
+  },
+  {
+   "name": "RL shank",
+   "mass_kg": 0.0223,
+   "position_mm": [
+    -213.4,
+    125.3,
+    -119.4
+   ]
+  },
+  {
+   "name": "RL foot",
+   "mass_kg": 0.01,
+   "position_mm": [
+    -149.8,
+    125.4,
+    -159.2
+   ]
+  },
+  {
+   "name": "RR abduction servo",
+   "mass_kg": 0.078,
+   "position_mm": [
+    -135.0,
+    -25.0,
+    0.0
+   ]
+  },
+  {
+   "name": "RR hip-pitch servo",
+   "mass_kg": 0.075,
+   "position_mm": [
+    -135.0,
+    -60.0,
+    0.0
+   ]
+  },
+  {
+   "name": "RR knee servo",
+   "mass_kg": 0.075,
+   "position_mm": [
+    -135.0,
+    -60.0,
+    0.0
+   ]
+  },
+  {
+   "name": "RR hip link",
+   "mass_kg": 0.010400000000000006,
+   "position_mm": [
+    -150.0,
+    -100.0,
+    0.1
+   ]
+  },
+  {
+   "name": "RR thigh tube",
+   "mass_kg": 0.025300000000000003,
+   "position_mm": [
+    -213.5,
+    -125.1,
+    -39.8
+   ]
+  },
+  {
+   "name": "RR shank",
+   "mass_kg": 0.0223,
+   "position_mm": [
+    -213.4,
+    -125.3,
+    -119.4
+   ]
+  },
+  {
+   "name": "RR foot",
+   "mass_kg": 0.01,
+   "position_mm": [
+    -149.8,
+    -125.4,
+    -159.2
+   ]
+  }
+ ],
+ "provenance": {
+  "git_commit": "27a4a52f724d6ddde176cc614785062baf7ae634",
+  "git_dirty": true,
+  "script": "scripts/body/plot_mass_distribution_motors_in_body.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-06T09:14:46Z",
+  "mujoco": "3.16.0"
+ }
+}
