@@ -99,9 +99,11 @@ def main():
     parser.add_argument("policies", nargs="+", help="label=weights.npz (several with the same label are pooled)")
     parser.add_argument("--name", default="torque_by_gait_phase")
     parser.add_argument("--motor-layout", choices=MOTOR_LAYOUTS, default="in_links", help="where the servos are in the simulated robot")
+    parser.add_argument("--first-seed", type=int, default=EVAL_SEEDS.start,
+                        help="first of the 40 episode seeds (default the held-out set; 20000 is the screening set used to choose between arms)")
     parser.add_argument("--processes", type=int, default=None)
     args = parser.parse_args()
-    jobs = [(label, repo_path(path), seed, args.motor_layout) for label, path in (entry.split("=", 1) for entry in args.policies) for seed in EVAL_SEEDS]
+    jobs = [(label, repo_path(path), seed, args.motor_layout) for label, path in (entry.split("=", 1) for entry in args.policies) for seed in range(args.first_seed, args.first_seed + len(EVAL_SEEDS))]
     with Pool(args.processes) as pool:
         episodes = pool.map(run_one, jobs)
     result = {}
@@ -113,7 +115,7 @@ def main():
                          "steady": summarise(rows[rows[:, 0] >= START_UP_SECONDS]),
                          "start_up": summarise(rows[rows[:, 0] < START_UP_SECONDS])}
     write_result(results_path("gpusim", "foot_policy", "torque", f"{args.name}.json"),
-                 {"what": "joint torque peaks against gait phase and contact", "motor_layout": args.motor_layout, "start_up_seconds": START_UP_SECONDS, "eval_seeds": [EVAL_SEEDS.start, EVAL_SEEDS.stop], "policies": result})
+                 {"what": "joint torque peaks against gait phase and contact", "motor_layout": args.motor_layout, "start_up_seconds": START_UP_SECONDS, "eval_seeds": [args.first_seed, args.first_seed + len(EVAL_SEEDS)], "policies": result})
 
 
 if __name__ == "__main__":

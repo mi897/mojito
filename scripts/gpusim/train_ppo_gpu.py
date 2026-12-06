@@ -46,6 +46,8 @@ def main():
     parser.add_argument("--tag", default="", help="variant name put in every output file name")
     parser.add_argument("--torque-margin-weight", type=float, default=RewardWeights.torque_margin)
     parser.add_argument("--torque-margin-threshold", type=float, default=RewardWeights.torque_margin_threshold)
+    parser.add_argument("--smooth-weight", type=float, default=RewardWeights.smooth,
+                        help="reward weight of the smoothness term: -weight * |action - previous action|^2")
     parser.add_argument("--attitude-weight", type=float, default=RewardWeights.attitude,
                         help="reward weight of tracking the roll and pitch set point (0: no such term)")
     parser.add_argument("--attitude-range-degrees", type=float, nargs=2, default=(0.0, 0.0), metavar=("ROLL", "PITCH"),
@@ -66,7 +68,7 @@ def main():
     print(f"torch {torch.__version__}, {device_name}")
 
     config = EnvConfig(reward=RewardWeights(torque_margin=args.torque_margin_weight, torque_margin_threshold=args.torque_margin_threshold,
-                                            attitude=args.attitude_weight),
+                                            attitude=args.attitude_weight, smooth=args.smooth_weight),
                        attitude_command_range=tuple((-math.radians(limit), math.radians(limit)) for limit in args.attitude_range_degrees),
                        action_mode=args.action, ik=args.ik)
     settings = GPUPPOSettings(n_worlds=args.worlds, steps_per_world=args.steps_per_world, learning_rate=args.learning_rate,
