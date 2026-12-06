@@ -1,0 +1,228 @@
+{
+ "what": "GPU-trained PPO policy against the scripted trot on held-out episodes (40 seeds each) of the CPU environment",
+ "torch": "2.11.0+cu128",
+ "device_name": "NVIDIA GeForce RTX 5070",
+ "training_seconds": 1153.7426760196686,
+ "iterations": 2030,
+ "seed": 3,
+ "tag": "foot_level",
+ "action_mode": "absolute",
+ "ik": "network",
+ "initialised_from": "weights/locomotion_policy_foot_imitation_seed0.npz",
+ "initial_std_mm": 1.0,
+ "value_warmup_iterations": 30,
+ "attitude_command_range_rad": [
+  [
+   -0.0,
+   0.0
+  ],
+  [
+   -0.0,
+   0.0
+  ]
+ ],
+ "settings": {
+  "n_worlds": 4096,
+  "steps_per_world": 24,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "epochs": 5,
+  "n_minibatches": 4,
+  "learning_rate": 0.0003,
+  "policy_learning_rate": 3e-05,
+  "value_weight": 0.5,
+  "entropy_weight": 0.0,
+  "max_gradient_norm": 0.5,
+  "initial_log_std": -1.0,
+  "initial_std_mm": 1.0,
+  "value_warmup_iterations": 30,
+  "hidden": [
+   128,
+   128
+  ]
+ },
+ "samples": 184109456,
+ "eval_seeds": [
+  10000,
+  10040
+ ],
+ "command_range": [
+  [
+   0.05,
+   0.25
+  ],
+  [
+   -0.03,
+   0.03
+  ],
+  [
+   -0.3,
+   0.3
+  ]
+ ],
+ "fast_command": [
+  0.3,
+  0.0,
+  0.0
+ ],
+ "randomisation": {
+  "mass_scale": [
+   0.8,
+   1.2
+  ],
+  "friction": [
+   0.6,
+   1.2
+  ],
+  "torque_scale": [
+   0.8,
+   1.0
+  ],
+  "latency": [
+   0.01,
+   0.04
+  ]
+ },
+ "reward_weights": {
+  "tracking_width": 0.1,
+  "tracking": 1.0,
+  "yaw_tracking": 0.5,
+  "upright": 2.0,
+  "torque": 0.02,
+  "smooth": 0.05,
+  "alive": 0.2,
+  "torque_margin": 10.0,
+  "torque_margin_threshold": 0.8,
+  "attitude": 1.0,
+  "attitude_width": 0.1
+ },
+ "results": {
+  "scripted_trot_randomised": {
+   "episodes": 40,
+   "mean_return": 522.9076052801914,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08055736580823557,
+   "mean_peak_torque_fraction": 0.965497726562664,
+   "mean_step_peak_torque_fraction": 0.7655159306797237,
+   "share_of_steps_above_margin": 0.5401666666666667,
+   "mean_action_change": 0.0,
+   "mean_unreachable_share": 0.006395833333333334,
+   "mean_roll_deg": -0.23451021163122707,
+   "mean_pitch_deg": -1.6301018859406995,
+   "mean_roll_error_deg": 1.8425128771958519,
+   "mean_pitch_error_deg": 1.6831077649305084
+  },
+  "policy_randomised": {
+   "episodes": 40,
+   "mean_return": 729.2744359082428,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.019801741953223227,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7849755998769194,
+   "share_of_steps_above_margin": 0.58675,
+   "mean_action_change": 0.007156324169962898,
+   "mean_unreachable_share": 0.0130625,
+   "mean_roll_deg": 0.2328041948778193,
+   "mean_pitch_deg": 0.6683394795286219,
+   "mean_roll_error_deg": 0.5480237464655641,
+   "mean_pitch_error_deg": 0.7284710625885624
+  },
+  "scripted_trot_nominal": {
+   "episodes": 40,
+   "mean_return": 537.0679510702845,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.08182506384345405,
+   "mean_peak_torque_fraction": 0.9384286753972801,
+   "mean_step_peak_torque_fraction": 0.7308281990802613,
+   "share_of_steps_above_margin": 0.44299999999999995,
+   "mean_action_change": 0.0,
+   "mean_unreachable_share": 0.006395833333333334,
+   "mean_roll_deg": -0.21647454852422648,
+   "mean_pitch_deg": -1.5620635177004103,
+   "mean_roll_error_deg": 1.7296555349422895,
+   "mean_pitch_error_deg": 1.6122746806530937
+  },
+  "policy_nominal": {
+   "episodes": 40,
+   "mean_return": 732.0204538768318,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.019686179229812067,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.7571109030929306,
+   "share_of_steps_above_margin": 0.5195833333333333,
+   "mean_action_change": 0.007177473675267862,
+   "mean_unreachable_share": 0.013083333333333336,
+   "mean_roll_deg": 0.24597423772083366,
+   "mean_pitch_deg": 0.6489473732371855,
+   "mean_roll_error_deg": 0.49422410806668193,
+   "mean_pitch_error_deg": 0.7017824378226437
+  },
+  "scripted_trot_fast_command": {
+   "episodes": 40,
+   "mean_return": 419.3233253208624,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.13624150968106058,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.8495202552718248,
+   "share_of_steps_above_margin": 0.7950833333333333,
+   "mean_action_change": 0.0,
+   "mean_unreachable_share": 0.10500000000000001,
+   "mean_roll_deg": -0.2874662310817403,
+   "mean_pitch_deg": -1.7145354127161057,
+   "mean_roll_error_deg": 1.9968424918462468,
+   "mean_pitch_error_deg": 1.8445237029210255
+  },
+  "policy_fast_command": {
+   "episodes": 40,
+   "mean_return": 636.6902784477295,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.05052473680940197,
+   "mean_peak_torque_fraction": 1.0,
+   "mean_step_peak_torque_fraction": 0.8471502564751905,
+   "share_of_steps_above_margin": 0.7959999999999999,
+   "mean_action_change": 0.011846791623133793,
+   "mean_unreachable_share": 0.04841666666666666,
+   "mean_roll_deg": 0.41733889044500144,
+   "mean_pitch_deg": 1.1290586430920824,
+   "mean_roll_error_deg": 0.8133949746475764,
+   "mean_pitch_error_deg": 1.1785912617285268
+  }
+ },
+ "provenance": {
+  "git_commit": "24b9c528af315447f91f9432484be962d8cec585",
+  "git_dirty": false,
+  "script": "scripts/gpusim/train_ppo_gpu.py",
+  "argv": [
+   "--action",
+   "absolute",
+   "--ik",
+   "network",
+   "--init",
+   "weights/locomotion_policy_foot_imitation_seed0.npz",
+   "--iterations",
+   "2030",
+   "--value-warmup",
+   "30",
+   "--initial-std-mm",
+   "1.0",
+   "--policy-learning-rate",
+   "3e-5",
+   "--seed",
+   "3",
+   "--attitude-weight",
+   "1",
+   "--group",
+   "foot_policy/level",
+   "--tag",
+   "foot_level"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-06T00:38:40Z",
+  "mujoco": "3.16.0",
+  "torch": "2.11.0+cu128",
+  "warp": "1.18.0",
+  "mujoco_warp": "3.16.0"
+ }
+}
