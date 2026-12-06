@@ -142,8 +142,8 @@
   ]
  },
  "provenance": {
-  "git_commit": "15f018d93c59d8f43abecc4447bd11d58a0c5ba0",
-  "git_dirty": true,
+  "git_commit": "c10af02708eadbe7e6c9ef17783e93285fc43802",
+  "git_dirty": false,
   "script": "scripts/gpusim/attitude_sweep.py",
   "argv": [
    "setpoints_seed0=weights/foot_policy/setpoints/locomotion_policy_ppo_gpu_foot_setpoints_seed0.npz",
@@ -152,6 +152,6 @@
   ],
   "python": "3.12.3",
   "numpy": "2.5.4",
-  "utc": "2026-12-05T21:49:58Z"
+  "utc": "2026-12-06T02:36:31Z"
  }
 }
