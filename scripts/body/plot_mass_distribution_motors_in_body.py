@@ -23,7 +23,7 @@ import json
 import numpy as np
 
 from mojito.locomotion.env import LocomotionEnv
-from mojito.palette import AQUA, BLUE, INK, ORANGE, PURPLE, panel_style
+from mojito.palette import AQUA, BLUE, GREY, INK, ORANGE, PURPLE, panel_style
 from mojito.results import repo_path, results_path, write_result
 
 SERVO_KG, HORN_BRACKET_KG, HALL_KG = 0.060, 0.015, 0.003
@@ -91,6 +91,8 @@ def main():
     in_body_now = sum(mass for _, kind, mass, _ in entries if kind in ("body", "abduction", "hip", "knee"))
     link_masses = {leg: sum(mass for name, kind, mass, _ in entries if name.startswith(leg) and kind == "leg") for leg in LEG_SIGNS}
 
+    skeleton = np.array([[in_body(point) for point in leg] for leg in env.physics.legs_world()])  # (4, 3, 3): shoulder, knee, foot
+
     colours = {"body": INK, "abduction": AQUA, "hip": BLUE, "knee": ORANGE, "leg": PURPLE}
     labels = {"body": "body: frame, battery, electronics", "abduction": "abduction servo (60 g, horn, bracket, board)",
               "hip": "hip-pitch and knee servo of one leg, same position (2 x 75 g with horn, bracket)",
@@ -107,6 +109,11 @@ def main():
             ax.grid(False)
             ax.add_patch(plt.Rectangle((-half_length, -half_width) if b == 1 else (-half_length, -12), 2 * half_length,
                                        2 * half_width if b == 1 else 24, fill=False, ec=INK, lw=1.5, zorder=1))
+            for leg_index, leg in enumerate(LEG_SIGNS):
+                ax.plot(skeleton[leg_index, :, a], skeleton[leg_index, :, b], "-", color=GREY, lw=2.5, zorder=1, solid_capstyle="round")
+                corner = next(position for name, kind, _, position in entries if name == f"{leg} hip-pitch servo")
+                for end in (skeleton[leg_index, 0], skeleton[leg_index, 1]):  # the drive from the corner to the hip joint and to the knee
+                    ax.plot([corner[a], end[a]], [corner[b], end[b]], ":", color=INK, lw=1, zorder=2)
             drawn = []
             for name, kind, mass, position in entries:
                 if kind in ("hip", "knee") and kind == "knee":
@@ -128,6 +135,8 @@ def main():
             ax.set_aspect("equal")
         for kind in (key for key in colours if key != "knee"):
             axes[1].scatter([], [], s=70, color=colours[kind], edgecolor=INK, linewidth=0.5, label=labels[kind])
+        axes[1].plot([], [], "-", color=GREY, lw=2.5, label="links (shoulder to knee to foot, as the model stands)")
+        axes[1].plot([], [], ":", color=INK, lw=1, label="drive from the corner servos to the hip joint and the knee (not weighed)")
         axes[1].scatter([], [], marker="*", s=130, color="white", edgecolor=INK, label=f"centre of mass ({total:.3f} kg; hip-pitch and knee servo of a leg drawn as one)")
         fig.legend(*axes[1].get_legend_handles_labels(), loc="lower center", ncol=2, fontsize=7.5, frameon=False)
         fig.suptitle("Proposed layout: all twelve servos in the body (circle area proportional to mass); the knee transmission is not weighed", x=0.01, ha="left", fontsize=10)

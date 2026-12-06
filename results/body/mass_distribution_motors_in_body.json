@@ -313,13 +313,13 @@
   }
  ],
  "provenance": {
-  "git_commit": "27a4a52f724d6ddde176cc614785062baf7ae634",
+  "git_commit": "aa3a36967284cef6ae91be554d98205c20ef0289",
   "git_dirty": true,
   "script": "scripts/body/plot_mass_distribution_motors_in_body.py",
   "argv": [],
   "python": "3.12.3",
   "numpy": "2.5.4",
-  "utc": "2026-12-06T09:14:46Z",
+  "utc": "2026-12-06T09:48:50Z",
   "mujoco": "3.16.0"
  }
 }
