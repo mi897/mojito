@@ -1402,8 +1402,17 @@ N m without, 4% and 1.6% of the 1.86 N m stall, while the swing hip's mean peak 
 position controller (kp 50 N m/rad reaches stall at a 2.1 degree error), so its peaks follow how fast the policy moves the targets,
 not the mass of the leg. Not shown: a policy trained on the lighter legs, a modelled knee drive, or the torque of the real servos.
 
-### Training plan: more torque margin (not started)
+### Training plan: more torque margin (screening done: reward terms do not buy margin)
 
+
+**Screening result (one seed, 2030 iterations each, scored on 40 screening episodes, seeds 20000 to 20039, CPU env, steady state from 1 s;
+`results/gpusim/foot_policy/torque/screen_20000.json`).** Share of control periods with a joint above 0.8 of stall, and tracking error:
+`level` reference 58.6% (0.0195 m/s); smoothness weight 0.2: 59.9% (0.0195); 0.5: 59.1% (0.0194); 2: 56.9% (0.0193); torque margin weight 30:
+55.6% (0.0212). No falls in any arm. The best arm (margin 30) is 3.0 points below the reference, short of the 5 points the plan set, and its
+tracking error is 9% higher. The plan's rule is therefore to stop: these reward weights do not buy torque margin. Spread over seeds of the
+reference is about 0.7 points, so margin 30 and smoothness 2 are small real effects at most. Not measured here: pitch on the screening set
+(not needed once the 5-point rule failed), more seeds, longer training, or weights above those tried. Next lever: the servo (stall torque or
+gearing), not the reward.
 Goal: fewer control periods with a joint above 0.8 of stall for the foot-position policy that holds the body level, without losing
 its level body. Reference: the `level` arm (60.4% of periods above 0.8, pitch 0.70 degrees, tracking error 0.0201 m/s, no falls,
 5 seeds, 2030 iterations of PPO from the imitation clone, about 20 min each on the RTX 5070); the `long` control is at 51.3%.
