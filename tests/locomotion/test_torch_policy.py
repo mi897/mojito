@@ -23,7 +23,7 @@ HAS_CUDA = HAS_TORCH and torch.cuda.is_available()
 
 
 def random_numpy_policy(seed=0):
-    policy = MLPPolicy(47, 12, seed=seed)
+    policy = MLPPolicy(49, 12, seed=seed)
     policy.set_parameters(np.random.default_rng(seed + 100).normal(0.0, 0.3, policy.n_parameters))
     return policy
 
@@ -31,13 +31,13 @@ def random_numpy_policy(seed=0):
 @unittest.skipUnless(HAS_TORCH, "needs PyTorch")
 class TestTorchPolicyParity(unittest.TestCase):
     def test_same_initial_weights_and_zero_action(self):
-        numpy_policy, torch_policy = MLPPolicy(47, 12, seed=3), TorchMLPPolicy(47, 12, seed=3, device="cpu", dtype=torch.float64)
+        numpy_policy, torch_policy = MLPPolicy(49, 12, seed=3), TorchMLPPolicy(49, 12, seed=3, device="cpu", dtype=torch.float64)
         np.testing.assert_array_equal(torch_policy.flat_parameters(), numpy_policy.parameters())
-        self.assertTrue(np.all(torch_policy.act(np.ones(47)) == 0.0))
+        self.assertTrue(np.all(torch_policy.act(np.ones(49)) == 0.0))
 
     def test_actions_match_numpy(self):
         numpy_policy = random_numpy_policy()
-        observations = np.random.default_rng(1).normal(size=(32, 47))
+        observations = np.random.default_rng(1).normal(size=(32, 49))
         expected = np.stack([numpy_policy.act(observation) for observation in observations])
         float64 = TorchMLPPolicy.from_numpy(numpy_policy, device="cpu", dtype=torch.float64)
         np.testing.assert_allclose(float64.act(observations), expected, atol=1e-12)
@@ -48,7 +48,7 @@ class TestTorchPolicyParity(unittest.TestCase):
     @unittest.skipUnless(HAS_CUDA, "needs a CUDA GPU")
     def test_actions_match_numpy_on_cuda(self):
         numpy_policy = random_numpy_policy(seed=2)
-        observations = np.random.default_rng(3).normal(size=(32, 47))
+        observations = np.random.default_rng(3).normal(size=(32, 49))
         expected = np.stack([numpy_policy.act(observation) for observation in observations])
         policy = TorchMLPPolicy.from_numpy(numpy_policy, device="cuda")
         self.assertEqual(policy.device.type, "cuda")
@@ -57,7 +57,7 @@ class TestTorchPolicyParity(unittest.TestCase):
     def test_save_loads_in_numpy_and_back(self):
         numpy_policy = random_numpy_policy(seed=4)
         policy = TorchMLPPolicy.from_numpy(numpy_policy, device="cpu", dtype=torch.float64, initial_log_std=-0.7)
-        observation = np.linspace(-1, 1, 47)
+        observation = np.linspace(-1, 1, 49)
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "policy.npz")
             policy.save(path)
@@ -69,7 +69,7 @@ class TestTorchPolicyParity(unittest.TestCase):
     def test_log_prob_matches_gaussian_density(self):
         """log pi(a | o) summed over actions against the Gaussian density written out."""
         policy = TorchMLPPolicy.from_numpy(random_numpy_policy(seed=5), device="cpu", dtype=torch.float64, initial_log_std=-1.2)
-        observation = torch.as_tensor(np.random.default_rng(6).normal(size=47))
+        observation = torch.as_tensor(np.random.default_rng(6).normal(size=49))
         action = torch.as_tensor(np.random.default_rng(7).uniform(-1, 1, 12))
         mean, std = policy.mean_action(observation).detach().numpy(), np.exp(-1.2)
         expected = np.sum(-0.5 * ((action.numpy() - mean) / std) ** 2 - np.log(std) - 0.5 * np.log(2 * np.pi))

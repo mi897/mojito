@@ -15,6 +15,7 @@ Needs an NVIDIA GPU, mujoco, PyTorch (CUDA build) and `--extra gpu-sim`. Placeho
     uv run --extra sim --extra gpu-sim python scripts/gpusim/train_ppo_gpu.py [--iterations 500] [--worlds 4096] [--seed 0] [--tag margin]
 """
 import argparse
+import math
 import os
 import time
 from dataclasses import asdict, replace
@@ -45,6 +46,10 @@ def main():
     parser.add_argument("--tag", default="", help="variant name put in every output file name")
     parser.add_argument("--torque-margin-weight", type=float, default=RewardWeights.torque_margin)
     parser.add_argument("--torque-margin-threshold", type=float, default=RewardWeights.torque_margin_threshold)
+    parser.add_argument("--attitude-weight", type=float, default=RewardWeights.attitude,
+                        help="reward weight of tracking the roll and pitch set point (0: no such term)")
+    parser.add_argument("--attitude-range-degrees", type=float, nargs=2, default=(0.0, 0.0), metavar=("ROLL", "PITCH"),
+                        help="set points are drawn within plus and minus these (0 0: level)")
     parser.add_argument("--action", choices=ACTION_MODES, default=EnvConfig.action_mode)
     parser.add_argument("--ik", choices=IK_CHOICES, default=EnvConfig.ik)
     parser.add_argument("--init", help="weights file to start from (default: a new policy)")
@@ -60,7 +65,9 @@ def main():
     device_name = torch.cuda.get_device_name(0)
     print(f"torch {torch.__version__}, {device_name}")
 
-    config = EnvConfig(reward=RewardWeights(torque_margin=args.torque_margin_weight, torque_margin_threshold=args.torque_margin_threshold),
+    config = EnvConfig(reward=RewardWeights(torque_margin=args.torque_margin_weight, torque_margin_threshold=args.torque_margin_threshold,
+                                            attitude=args.attitude_weight),
+                       attitude_command_range=tuple((-math.radians(limit), math.radians(limit)) for limit in args.attitude_range_degrees),
                        action_mode=args.action, ik=args.ik)
     settings = GPUPPOSettings(n_worlds=args.worlds, steps_per_world=args.steps_per_world, learning_rate=args.learning_rate,
                               hidden=tuple(args.hidden), initial_std_mm=args.initial_std_mm, policy_learning_rate=args.policy_learning_rate, value_warmup_iterations=args.value_warmup)
@@ -75,7 +82,8 @@ def main():
     suffix = f"seed{args.seed}"
     started = time.time()
     description = {"action_mode": args.action, "ik": args.ik, "initialised_from": relative_to_root(init) if init else None,
-                   "initial_std_mm": args.initial_std_mm, "value_warmup_iterations": args.value_warmup}
+                   "initial_std_mm": args.initial_std_mm, "value_warmup_iterations": args.value_warmup,
+                   "attitude_command_range_rad": config.attitude_command_range}
     os.makedirs(weights_folder, exist_ok=True)
     with ProgressTracker(f"train_{variant}_{suffix}", total=args.iterations, unit="iterations",
                          settings={**vars(args), **asdict(settings), "device_name": device_name}) as tracker:

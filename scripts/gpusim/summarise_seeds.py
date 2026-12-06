@@ -18,7 +18,8 @@ from mojito.results import relative_to_root, results_path, write_result
 
 MEASURES = ("mean_return", "fell_fraction", "mean_tracking_error_m_s", "mean_peak_torque_fraction",
             "mean_step_peak_torque_fraction", "share_of_steps_above_margin", "mean_action_change")
-OPTIONAL_MEASURES = ("mean_unreachable_share",)  # not in evaluations made before it was measured
+OPTIONAL_MEASURES = ("mean_unreachable_share", "mean_pitch_deg", "mean_pitch_error_deg", "mean_roll_deg",
+                     "mean_roll_error_deg")  # not in evaluations made before they were measured
 
 
 def evaluation_file(folder, variant: str, seed: int) -> str:

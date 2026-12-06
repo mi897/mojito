@@ -9,11 +9,14 @@ The parameters are also reachable as one flat vector (`parameters`, `set_paramet
 A policy also records what its actions mean: `action_mode` and `ik` of `env.EnvConfig`, saved in the weight file. The same 12
 numbers are foot offsets on the scripted trot in one mode and absolute foot positions in the other, so running a policy in
 the wrong environment gives nonsense without any error; `rollout.rollout` refuses it. Files without these keys are older than
-the absolute mode: residual, closed-form IK.
+the absolute mode: residual, closed-form IK. Files with 47 inputs are older than the attitude set point (the observation's
+last two values, env.py): `load` gives them two more inputs with zero weights, so they act as they did and ignore it.
 """
 from __future__ import annotations
 
 import numpy as np
+
+INPUTS_WITHOUT_ATTITUDE, ATTITUDE_INPUTS = 47, 2  # the observation before the attitude set point, and what it added
 
 
 class MLPPolicy:
@@ -65,6 +68,8 @@ class MLPPolicy:
             weights = [archive[f"W{i}"] for i in range(n_layers)]
             biases = [archive[f"b{i}"] for i in range(n_layers)]
             meaning = {key: str(archive[key]) for key in ("action_mode", "ik") if key in archive.files}
+        if weights[0].shape[0] == INPUTS_WITHOUT_ATTITUDE:
+            weights[0] = np.vstack([weights[0], np.zeros((ATTITUDE_INPUTS, weights[0].shape[1]))])
         policy = cls(weights[0].shape[0], weights[-1].shape[1], hidden=tuple(weight.shape[1] for weight in weights[:-1]), **meaning)
         policy.weights, policy.biases = weights, biases
         return policy

@@ -95,5 +95,25 @@ class TestBatchedEnv(unittest.TestCase):
                 np.testing.assert_allclose(gpu[:12], cpu[:12], atol=0.01)   # joint angles relative to standing, rad
 
 
+@unittest.skipUnless(HAS_GPUSIM, SKIP_REASON)
+class TestBatchedAttitudeReward(unittest.TestCase):
+    def test_reward_with_a_set_point_matches_cpu(self):
+        """The two attitude terms, on the scripted trot with a set point it does not meet: first 0.2 s of walking."""
+        config = locomotion_env.EnvConfig(episode_time=0.2, randomisation=locomotion_env.Randomisation.none(),
+                                          reward=locomotion_env.RewardWeights(attitude=1.0))
+        device = test_device()
+        env = BatchedLocomotionEnv(1, config, seed=0, device=device)
+        env.commands = torch.tensor([COMMANDS[1]], dtype=torch.float32, device=device)
+        env.attitude_commands = torch.tensor([[0.04, -0.07]], dtype=torch.float32, device=device)
+        rows = [env.step(torch.zeros(1, locomotion_env.N_ACTIONS, device=device)) for _ in range(env.n_stand_steps + 10)]
+        cpu = locomotion_env.LocomotionEnv(config)
+        cpu.reset(0, command=COMMANDS[1], attitude=(0.04, -0.07), randomise=False)
+        for row in rows[env.n_stand_steps:]:
+            observation, reward, _, info = cpu.step(np.zeros(locomotion_env.N_ACTIONS))
+            self.assertAlmostEqual(float(row.rewards[0]), reward, delta=2e-3)
+            np.testing.assert_allclose(row.attitude[0].cpu().numpy(), [info["roll_rad"], info["pitch_rad"]], atol=1e-3)
+            np.testing.assert_allclose(row.final_observations[0, -2:].cpu().numpy(), observation[-2:], atol=1e-6)
+
+
 if __name__ == "__main__":
     unittest.main()

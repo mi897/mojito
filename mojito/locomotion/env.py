@@ -22,13 +22,19 @@ term is on the action, so the same foot motion costs differently in the two mode
 
 What the policy sees (`observation`) is only what the hardware would measure: joint angles from `sensors.JointSensor`
 (noise, quantisation, delay), their finite difference, the IMU's angular rate and specific force, the previous action, the gait
-phase (a clock, as the scripted trot has one) and the command. Ground truth (body velocity, tilt, height) is used for the reward
-and termination only, never in the observation (CLAUDE.md, open question 3).
+phase (a clock, as the scripted trot has one), the velocity command (vx, vy, yaw rate) and the attitude set point (roll,
+pitch of the body to the horizontal; `roll_pitch_yaw` convention, positive pitch is nose down). There is no heading set
+point: the yaw command is a rate. Ground truth (body velocity, attitude, height) is used for the reward and termination only,
+never in the observation (CLAUDE.md, open question 3).
 
 Reward per control step (all in `reward_terms`; weights are `RewardWeights`):
     tracking   exp(-|v_body - command|^2 / tracking_width^2) for the forward and lateral velocity in the body frame,
                plus the same for the yaw rate
-    upright    -(1 - R[2, 2]) : zero when level, -1 when the body is on its side
+    upright    -(1 - up . up_set) : zero when the body's up direction is the set one (level for a zero set point,
+               where it is -(1 - R[2, 2])), -1 at right angles to it
+    attitude   exp(-((roll - roll_set)^2 + (pitch - pitch_set)^2) / attitude_width^2), weight 0 unless a run asks for it.
+               `upright` alone is nearly flat near its set point (about -0.008 per step at 5 degrees), and the policies
+               trained with it walk about 5 degrees nose down.
     torque     -|torque / stall|^2 summed over joints
     smooth     -|action - previous_action|^2
     margin     -max(0, peak - threshold)^2, peak = largest |torque| / stall over the joints and the period's physics steps
@@ -50,7 +56,7 @@ from ..results import repo_path
 from ..robot import body, gaits, statics
 from ..sim import actuators, mjcf, sensors
 from ..sim.gait_replay import TROT_SERVO, TROT_STANCE_HEIGHT, commanded_feet
-from ..sim.robot import SimRobot
+from ..sim.robot import SimRobot, roll_pitch_yaw
 
 CONTROL_PERIOD = 0.02  # s between policy actions (50 Hz); equals the servo latency default, a multiple of the physics step
 ACTION_SCALE = 0.02    # m of foot offset at action = 1 (residual mode)
@@ -61,7 +67,8 @@ ACTION_MODES = ("residual", "absolute")
 IK_CHOICES = ("analytic", "network")
 STAND_TIME = 0.5       # s standing before the gait blends in
 RAMP_TIME = 0.5        # s to blend from the standing feet to the trot
-N_OBSERVATIONS = 12 + 12 + 3 + 3 + 12 + 2 + 3
+ATTITUDE_SCALE = 5.0   # the attitude set point (rad) is observed times this
+N_OBSERVATIONS = 12 + 12 + 3 + 3 + 12 + 2 + 3 + 2  # the last two (the attitude set point) came last: policy.py widens older files
 N_ACTIONS = 12
 PREVIOUS_ACTION_SLICE = slice(30, 42)  # where the observation holds the previous action (`observation`)
 
@@ -81,6 +88,9 @@ class RewardWeights:
     # Added because those policies ran at 0.98 of stall (docs/STAGE2.md); the 0.8 and 10 are a first choice, not tuned.
     torque_margin: float = 10.0
     torque_margin_threshold: float = 0.8
+    # Attitude tracking (module docstring). 0 keeps the reward, and so every committed return, as it was.
+    attitude: float = 0.0
+    attitude_width: float = 0.1   # rad: the roll-and-pitch error at which the term falls to exp(-1)
 
 
 @dataclass
@@ -103,6 +113,7 @@ class Randomisation:
 class EnvConfig:
     episode_time: float = 6.0                   # s of policy control after the stand
     command_range: tuple = ((0.05, 0.25), (-0.03, 0.03), (-0.3, 0.3))  # vx, vy m/s, yaw rate rad/s
+    attitude_command_range: tuple = ((0.0, 0.0), (0.0, 0.0))  # roll, pitch set point, rad; zero is level
     max_tilt_deg: float = 30.0
     gait: gaits.Gait = field(default_factory=lambda: gaits.TROT)
     reward: RewardWeights = field(default_factory=RewardWeights)
@@ -118,6 +129,13 @@ class EnvConfig:
                 raise ValueError(f"{name} must be one of {choices}, got {getattr(self, name)!r}")
 
 
+def up_in_body(attitude) -> np.ndarray:
+    """(3,) the world's up direction in the body frame at attitude (roll, pitch), rad: the third row of
+    R = Rz(yaw) Ry(pitch) Rx(roll), (-sin pitch, cos pitch sin roll, cos pitch cos roll), whatever the yaw."""
+    roll, pitch = attitude
+    return np.array([-np.sin(pitch), np.cos(pitch) * np.sin(roll), np.cos(pitch) * np.cos(roll)])
+
+
 class LocomotionEnv:
     """One robot, reset and stepped like a gym environment, with `reset(seed)` -> observation, `step(action)` ->
     (observation, reward, done, info). Not thread-safe; one per process."""
@@ -129,10 +147,11 @@ class LocomotionEnv:
         self.ik_network = load_model(repo_path(self.config.ik_weights), backend="numpy") if self.config.ik == "network" else None
 
     # ----- episode -----
-    def reset(self, seed: int = 0, command=None, randomise: bool = True) -> np.ndarray:
+    def reset(self, seed: int = 0, command=None, randomise: bool = True, attitude=None) -> np.ndarray:
         """Build a fresh robot (so the sampled mass applies), stand it, and return the first observation.
 
-        `command` (vx, vy, yaw rate) overrides the sampled one; `randomise=False` uses the nominal placeholder values.
+        `command` (vx, vy, yaw rate) overrides the sampled one and `attitude` (roll, pitch set point, rad) likewise;
+        `randomise=False` uses the nominal placeholder values.
         """
         config = self.config
         rng = np.random.default_rng(seed)
@@ -158,6 +177,10 @@ class LocomotionEnv:
         if command is None:
             command = [rng.uniform(*bounds) for bounds in config.command_range]
         self.command = np.asarray(command, float)
+        if attitude is None:  # from its own stream, so the draws above and below are what they were before set points
+            attitude_rng = np.random.default_rng([seed, 1])
+            attitude = [attitude_rng.uniform(*bounds) for bounds in config.attitude_command_range]
+        self.attitude_command = np.array(attitude, float)
         self.time = 0.0
         self.step_count = 0
         self.previous_action = np.zeros(N_ACTIONS)
@@ -232,7 +255,8 @@ class LocomotionEnv:
         height = self.physics.origin()[2]
         fell = bool(tilt > config.max_tilt_deg or height < 0.5 * (TROT_STANCE_HEIGHT + mjcf.FOOT_RADIUS))
         done = fell or self.step_count >= self.n_episode_steps
-        info = {"fell": fell, "reachable": bool(reachable_legs.all()), "unreachable_share": float(1.0 - reachable_legs.mean()),
+        roll, pitch, _ = roll_pitch_yaw(self.physics.body_rotation())
+        info = {"roll_rad": float(roll), "pitch_rad": float(pitch), "fell": fell, "reachable": bool(reachable_legs.all()), "unreachable_share": float(1.0 - reachable_legs.mean()),
                 "feet_target": feet, "tilt_deg": tilt, "terms": terms,
                 "velocity_body": self.body_velocity(), "peak_torque_fraction": peak_torque_fraction}
         return self.observation(), reward, done, info
@@ -267,6 +291,7 @@ class LocomotionEnv:
             self.previous_action,                           # 12
             [np.sin(phase), np.cos(phase)],                 # 2 gait clock
             self.command * [4.0, 4.0, 2.0],                 # 3 command, scaled
+            ATTITUDE_SCALE * self.attitude_command,         # 2 attitude set point (roll, pitch), scaled
         ])
 
     # ----- reward -----
@@ -276,10 +301,14 @@ class LocomotionEnv:
         velocity = self.body_velocity()
         yaw_rate = self.true_yaw_rate()
         planar_error = np.sum((velocity[:2] - self.command[:2]) ** 2)
+        rotation = self.physics.body_rotation()
+        roll, pitch, _ = roll_pitch_yaw(rotation)
+        attitude_error = (roll - self.attitude_command[0]) ** 2 + (pitch - self.attitude_command[1]) ** 2
         terms = {
             "tracking": weights.tracking * np.exp(-planar_error / weights.tracking_width ** 2),
             "yaw_tracking": weights.yaw_tracking * np.exp(-(yaw_rate - self.command[2]) ** 2 / weights.tracking_width ** 2),
-            "upright": -weights.upright * (1.0 - self.physics.body_rotation()[2, 2]),
+            "upright": -weights.upright * (1.0 - float(rotation[2] @ up_in_body(self.attitude_command))),
+            "attitude": weights.attitude * np.exp(-attitude_error / weights.attitude_width ** 2),
             "torque": -weights.torque * float(np.sum((mean_abs_torque / self.servo.params.stall_torque) ** 2)),
             "smooth": -weights.smooth * float(np.sum((action - self.previous_action) ** 2)),
             "torque_margin": -weights.torque_margin * max(0.0, peak_torque_fraction - weights.torque_margin_threshold) ** 2,
