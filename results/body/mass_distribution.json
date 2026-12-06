@@ -1,0 +1,157 @@
+{
+ "what": "link masses and their mass centres in the body frame, from the MuJoCo model at the reset pose",
+ "total_kg": 1.5586,
+ "centre_of_mass_mm": [
+  -20.0,
+  0.0,
+  -21.2
+ ],
+ "links": {
+  "body": {
+   "mass_kg": 0.6866,
+   "mass_centre_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "FL_hip": {
+   "mass_kg": 0.0854,
+   "mass_centre_mm": [
+    150.0,
+    100.0,
+    0.0
+   ]
+  },
+  "FL_thigh": {
+   "mass_kg": 0.1003,
+   "mass_centre_mm": [
+    86.5,
+    125.1,
+    -39.8
+   ]
+  },
+  "FL_shank": {
+   "mass_kg": 0.0223,
+   "mass_centre_mm": [
+    86.5,
+    125.2,
+    -119.6
+   ]
+  },
+  "FL_foot": {
+   "mass_kg": 0.01,
+   "mass_centre_mm": [
+    150.0,
+    125.3,
+    -159.6
+   ]
+  },
+  "FR_hip": {
+   "mass_kg": 0.0854,
+   "mass_centre_mm": [
+    150.0,
+    -100.0,
+    0.0
+   ]
+  },
+  "FR_thigh": {
+   "mass_kg": 0.1003,
+   "mass_centre_mm": [
+    86.5,
+    -125.1,
+    -39.8
+   ]
+  },
+  "FR_shank": {
+   "mass_kg": 0.0223,
+   "mass_centre_mm": [
+    86.5,
+    -125.2,
+    -119.6
+   ]
+  },
+  "FR_foot": {
+   "mass_kg": 0.01,
+   "mass_centre_mm": [
+    150.0,
+    -125.3,
+    -159.6
+   ]
+  },
+  "RL_hip": {
+   "mass_kg": 0.0854,
+   "mass_centre_mm": [
+    -150.0,
+    100.0,
+    0.1
+   ]
+  },
+  "RL_thigh": {
+   "mass_kg": 0.1003,
+   "mass_centre_mm": [
+    -213.5,
+    125.1,
+    -39.8
+   ]
+  },
+  "RL_shank": {
+   "mass_kg": 0.0223,
+   "mass_centre_mm": [
+    -213.4,
+    125.3,
+    -119.4
+   ]
+  },
+  "RL_foot": {
+   "mass_kg": 0.01,
+   "mass_centre_mm": [
+    -149.8,
+    125.4,
+    -159.2
+   ]
+  },
+  "RR_hip": {
+   "mass_kg": 0.0854,
+   "mass_centre_mm": [
+    -150.0,
+    -100.0,
+    0.1
+   ]
+  },
+  "RR_thigh": {
+   "mass_kg": 0.1003,
+   "mass_centre_mm": [
+    -213.5,
+    -125.1,
+    -39.8
+   ]
+  },
+  "RR_shank": {
+   "mass_kg": 0.0223,
+   "mass_centre_mm": [
+    -213.4,
+    -125.3,
+    -119.4
+   ]
+  },
+  "RR_foot": {
+   "mass_kg": 0.01,
+   "mass_centre_mm": [
+    -149.8,
+    -125.4,
+    -159.2
+   ]
+  }
+ },
+ "provenance": {
+  "git_commit": "2f772a3b1d8860f35c710ca9c7322ad44f3da5eb",
+  "git_dirty": true,
+  "script": "scripts/body/plot_mass_distribution.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-06T09:07:49Z",
+  "mujoco": "3.16.0"
+ }
+}
