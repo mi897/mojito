@@ -1365,6 +1365,22 @@ creep and heat near the servos (PLA softens near 55 to 60 C), impact on landing,
 Leg length that would fit the trot bound at this mass: scale 1.15 on the 150 mm design (the bound is inversely proportional to leg length,
 so this reads as headroom: the legs could be longer, not shorter, to the bound). It ignores the lighter links of a shorter leg.
 
+### Where the torque goes (level policies, servos in the links)
+
+Measured by `scripts/gpusim/torque_by_gait_phase.py` (CPU environment, 5 seeds x 40 held-out episodes per arm, the first second left
+out; `results/gpusim/foot_policy/torque/torque_by_gait_phase.json`): the largest |torque| / stall of each joint over each 20 ms control
+period. A joint is above 0.8 of stall in 60.4% of periods with the attitude term (`level`) and 51.3% without it (`long`, the control).
+Of the periods a joint is above 0.8, hips are 48% and knees 50%, abduction 2%. In swing the hip is above 0.8 in 17.7% of leg periods
+and in stance in 9.9%; the knee is 12.9% and 13.0%. Touchdown and lift-off periods are not worse than the rest (hip 12.5% against
+12.6%, knee 12.5% against 13.1%). With the attitude term the periods of the gait that were quiet in the control (phase bins at 0.0,
+0.5 and 0.875 of the 8: 38, 47 and 37% of periods above 0.8) rise to 56, 66 and 69%. Only the 0.375 to 0.5 bin stays quiet (16%).
+GPU run of seed 0 (`scripts/gpusim/torque_against_foot_position.py`, 2048 worlds, 614 400 periods; the positions are the policy's
+commanded foot targets): torque is low with the foot at or under stance height, highest with it lifted 10 to 25 mm and at the far
+forward and far back ends of its travel (`torque_against_foot_position_level_seed0.png`). One episode drawn with each leg segment coloured by
+its joint's torque: `torque_animation_level_seed0.gif` (`scripts/gpusim/make_torque_animation.py`, CPU environment, the GPU one keeps no body poses).
+Not shown: which torque is for holding the body level and which for stepping.
+
+
 ### Servos in the body (a layout to test, not a design)
 
 `EnvConfig(motor_layout="in_body")` builds the simulated robot with every servo in the body (`placeholders.SIM_QUADRUPED_MOTORS_IN_BODY`,
@@ -1385,6 +1401,37 @@ gravity torque of the thigh, shank and foot about the hip at the start pose is a
 N m without, 4% and 1.6% of the 1.86 N m stall, while the swing hip's mean peak is about 0.95 N m; the servo model is a stiff
 position controller (kp 50 N m/rad reaches stall at a 2.1 degree error), so its peaks follow how fast the policy moves the targets,
 not the mass of the leg. Not shown: a policy trained on the lighter legs, a modelled knee drive, or the torque of the real servos.
+
+### Training plan: more torque margin (not started)
+
+Goal: fewer control periods with a joint above 0.8 of stall for the foot-position policy that holds the body level, without losing
+its level body. Reference: the `level` arm (60.4% of periods above 0.8, pitch 0.70 degrees, tracking error 0.0201 m/s, no falls,
+5 seeds, 2030 iterations of PPO from the imitation clone, about 20 min each on the RTX 5070); the `long` control is at 51.3%.
+The robot stays as it is (servos in the links, `motor_layout="in_links"`; moving them did not help, above). The finding behind the
+plan: with the servo model a stiff position controller (kp 50 N m/rad, stall at 2.1 degrees of error), peak torque follows how fast
+the policy moves its foot targets, so the levers are the reward's own terms, not the robot's mass. Everything else as the `level` arm:
+`--action absolute --ik network --init weights/locomotion_policy_foot_imitation_seed0.npz --value-warmup 30 --initial-std-mm 1.0
+--policy-learning-rate 3e-5 --iterations 2030 --attitude-weight 1`.
+
+1. **Screening, one seed (0), 5 arms.** Arms: smoothness weight 0.05 (the reference, no run needed), 0.2, 0.5 and 2.0 (the term
+   `smooth` on the change of the 12 foot-target fractions per step; needs a `--smooth-weight` flag, not yet in `train_ppo_gpu.py`), and
+   torque-margin weight 10 (the reference), 30 (`--torque-margin-weight`, exists). About 20 min each. Scored on a screening set of
+   40 other episodes (seeds 20000 to 20039) so that the held-out 10000 to 10039 set is not used to choose.
+2. **Pick** the arm with the lowest share of periods above 0.8 that still has pitch within 1 degree, no falls and tracking error
+   within 10% of the reference (0.0221 m/s). If no arm lowers the share by 5 points, stop and report that the reward terms do not
+   buy margin at this robot; the next lever is then the servo (a higher stall torque or a gear), not the policy.
+3. **Final, 5 seeds (0 to 4)** of the picked arm at the same length, scored on the held-out 10000 to 10039 set with
+   `torque_by_gait_phase.py`, `tracking_breakdown.py` and `commanded_speed_sweep.py`, against the `level` and `long` arms, same
+   report as above: share above 0.8 overall, in swing and stance for the hips and knees, pitch and roll, tracking error at each
+   commanded speed (including the slow-command overshoot of the level arm, 1.09 x at 0.05 m/s).
+4. **What would count:** the share above 0.8 down by at least 5 points at five seeds (the five seeds of the `level` arm range over 1.6 points, 57.6 to 59.2%: its
+   seed summary), tracking error no more than 10% above the reference, pitch no worse than 1 degree, no falls.
+5. **Then, if wanted:** the roll and pitch set-point run (one seed so far, partial following), and commands that change within an
+   episode (training draws one command per episode; docs above).
+
+Code still to write: the `--smooth-weight` flag and a `--first-seed` option in `torque_by_gait_phase.py` for the screening
+seeds. Each arm uses `ProgressTracker` (`train_ppo_gpu.py` already does).
+
 
 ## Servo layout and fit
 
