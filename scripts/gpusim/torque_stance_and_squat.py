@@ -20,7 +20,7 @@ from mojito.geometry.placeholders import design_for
 from mojito.locomotion.env import LocomotionEnv
 from mojito.locomotion.policy import MLPPolicy
 from mojito.locomotion.rollout import config_for
-from mojito.palette import AQUA, BLUE, INK, ORANGE, PURPLE, line_look
+from mojito.palette import BLUE, INK, ORANGE, PURPLE, line_look
 from mojito.results import repo_path, results_path, write_result
 from mojito.sim import actuators
 from mojito.sim.gait_replay import TROT_SERVO
