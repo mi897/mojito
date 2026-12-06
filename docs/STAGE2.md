@@ -1126,7 +1126,8 @@ Each is one branch-sized step. Tick them off here as they land.
          the scripted trot -1.63. So the lean started in the residual policy. The `upright` term, -2 (1 - R[2, 2]), costs
          about 0.008 per step at 5 degrees against up to 1.0 for tracking.
          *Added:* a roll and pitch set point as the last two observations (47 to 49; older weight files get zero weights for
-         them on load, and the earlier measures of every saved policy came out identical), a reward term
+         them on load, so they act as before: tested, and the earlier measures of the 17 policies measured again, the expert,
+         the imitation and step 4's network, analytic and scratch_default arms, came out identical), a reward term
          `w exp(-((roll - set)^2 + (pitch - set)^2) / 0.1^2)` (weight 0 by default; PPO's loss is built from the reward),
          `upright` measured from the set point (unchanged when level), `train_ppo_gpu.py --attitude-weight` and
          `--attitude-range-degrees`, roll and pitch in every evaluation, `scripts/gpusim/attitude_sweep.py`, and two viewer
@@ -1155,7 +1156,7 @@ Each is one branch-sized step. Tick them off here as they land.
          | pitch, deg | 5.45 (5.37 to 5.56) | 6.39 (6.29 to 6.53) | 0.70 (0.66 to 0.75) |
          | roll, deg | 1.43 (1.36 to 1.49) | 1.48 (1.34 to 1.75) | 0.19 (0.13 to 0.23) |
          | tracking error m/s | 0.0212 (0.0210 to 0.0213) | 0.0192 (0.0190 to 0.0196) | 0.0201 (0.0198 to 0.0205) |
-         | steps above 0.8 of stall | 55.5% (55.1 to 56.1) | 51.4% (50.9 to 52.4) | 58.4% (57.5 to 59.2) |
+         | steps above 0.8 of stall | 55.5% (55.1 to 56.1) | 51.4% (50.9 to 52.4) | 58.4% (57.6 to 59.2) |
          | legs asked out of reach | 0.62% (0.50 to 0.69) | 0.93% (0.44 to 1.16) | 1.27% (0.84 to 1.56) |
          | at 0.30 m/s: tracking error m/s | 0.0516 (0.0505 to 0.0523) | 0.0454 (0.0448 to 0.0464) | 0.0513 (0.0503 to 0.0527) |
 
@@ -1163,7 +1164,9 @@ Each is one branch-sized step. Tick them off here as they land.
          at every commanded speed from 0.05 to 0.30 m/s (seed means 0.48 to 1.17 degrees, against 5.70 to 7.20 for the
          control; `commanded_speed_sweep_foot_<arm>_seed<N>.json` in each arm's evaluation folder). *The price,* against the
          control: tracking error about 5% higher (13% at 0.30 m/s) and 6.9 points more steps above 0.8 of stall; every level
-         seed is worse than every control seed on both at the randomised episodes. Longer training alone lowered the tracking
+         seed is worse than every control seed on both at the randomised episodes. At slow commands the level arm also walks
+         faster than asked: at 0.05 m/s it makes 1.09 of the command (every seed above 1.05) against the control's 0.96 (every
+         seed below 0.98), it is still above 1 at 0.075 and 0.10, and at 0.30 both arms make 0.88. Longer training alone lowered the tracking
          error and the torque share and deepened the lean, so the pilot's apparent tracking gain over step 4 came from the
          length. Returns are not comparable across attitude weights (the term adds reward). Why the lean goes with better
          tracking and torque here was not looked into.
@@ -1176,7 +1179,7 @@ Each is one branch-sized step. Tick them off here as they land.
          | achieved roll | -2.36 | -1.01 | 0.39 | 1.71 | 2.92 |
          | achieved pitch | -0.13 | 0.61 | 1.42 | 2.43 | 3.52 |
 
-         The body moves the right way but follows only partly: over the whole range 0.52 of the change asked in roll and 0.36
+         The body moves the right way but follows only partly: over the whole range 0.53 of the change asked in roll and 0.36
          in pitch, with 1.4 degrees of lean left at a level set point. The training attitude error was still falling at the
          last iteration. So the command now carries roll and pitch, but **tracking a set point is not yet achieved**; a longer
          run is the obvious next try.
