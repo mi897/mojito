@@ -1156,8 +1156,8 @@ Each is one branch-sized step. Tick them off here as they land.
          | roll, deg | 1.43 (1.36 to 1.49) | 1.48 (1.34 to 1.75) | 0.19 (0.13 to 0.23) |
          | tracking error m/s | 0.0212 (0.0210 to 0.0213) | 0.0192 (0.0190 to 0.0196) | 0.0201 (0.0198 to 0.0205) |
          | steps above 0.8 of stall | 55.5% (55.1 to 56.1) | 51.4% (50.9 to 52.4) | 58.4% (57.5 to 59.2) |
-         | legs asked out of reach | 0.62% (0.50 to 0.69) | 0.94% (0.44 to 1.17) | 1.27% (0.84 to 1.56) |
-         | at 0.30 m/s: tracking error m/s | 0.0516 (0.0505 to 0.0523) | 0.0454 (0.0447 to 0.0464) | 0.0513 (0.0503 to 0.0527) |
+         | legs asked out of reach | 0.62% (0.50 to 0.69) | 0.93% (0.44 to 1.16) | 1.27% (0.84 to 1.56) |
+         | at 0.30 m/s: tracking error m/s | 0.0516 (0.0505 to 0.0523) | 0.0454 (0.0448 to 0.0464) | 0.0513 (0.0503 to 0.0527) |
 
          No falls. *Shows:* in this simulation the term takes the mean pitch from 6.4 to 0.7 degrees at equal training length,
          at every commanded speed from 0.05 to 0.30 m/s (seed means 0.48 to 1.17 degrees, against 5.70 to 7.20 for the
