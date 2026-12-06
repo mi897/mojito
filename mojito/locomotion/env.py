@@ -50,7 +50,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ..geometry.placeholders import SIM_QUADRUPED
+from ..geometry.placeholders import MOTOR_LAYOUTS, SIM_QUADRUPED, design_for
 from ..learning.backend import load_model
 from ..results import repo_path
 from ..robot import body, gaits, statics
@@ -122,9 +122,10 @@ class EnvConfig:
     action_mode: str = "residual"               # one of ACTION_MODES (module docstring)
     ik: str = "analytic"                        # one of IK_CHOICES
     ik_weights: str = "weights/ik_leg_simulation.npz"   # for ik="network"; relative to the repository root
+    motor_layout: str = "in_links"              # one of placeholders.MOTOR_LAYOUTS: hip-pitch and knee servos in their links, or all servos in the body
 
     def __post_init__(self):
-        for name, choices in (("action_mode", ACTION_MODES), ("ik", IK_CHOICES)):
+        for name, choices in (("action_mode", ACTION_MODES), ("ik", IK_CHOICES), ("motor_layout", MOTOR_LAYOUTS)):
             if getattr(self, name) not in choices:
                 raise ValueError(f"{name} must be one of {choices}, got {getattr(self, name)!r}")
 
@@ -158,8 +159,9 @@ class LocomotionEnv:
         self.rng = rng
         randomisation = config.randomisation if randomise else Randomisation.none()
         self.domain = randomisation.sample(rng)
-        masses = {role: mass * self.domain["mass_scale"] for role, mass in SIM_QUADRUPED.masses.items()}
-        self.physics = SimRobot(SIM_QUADRUPED, TROT_STANCE_HEIGHT, masses, config.timestep)
+        design = design_for(config.motor_layout)
+        masses = {role: mass * self.domain["mass_scale"] for role, mass in design.masses.items()}
+        self.physics = SimRobot(design, TROT_STANCE_HEIGHT, masses, config.timestep)
         # MuJoCo gives a contact the larger of the two geoms' frictions, so setting only the floor (as this did until the GPU
         # port found it) leaves every foot-floor contact at the pads' 1.0 for any draw below 1.0: set the pads too.
         for geom_id in [self.physics.model.geom("floor").id, *self.physics.pad_legs]:

@@ -36,6 +36,11 @@ JOINT_DAMPING = 0.05   # N·m·s/rad
 JOINT_ARMATURE = 0.001  # kg·m^2
 FLOOR_HALF_SIZE = 5.0  # m, the floor plane drawn out to +-this in x and y
 FRICTION_TORSION, FRICTION_ROLLING = 0.005, 0.0001
+# Servos in the body (a design whose masses have the roles "abduction_servo" and "corner_servos", placeholders.py): where the
+# four abduction servos and the four corner pairs (hip-pitch and knee servo of a leg) sit, in mm-free metres from the walls
+CORNER_INSET = (0.015, 0.015)         # m in from the front or back wall and from the side wall
+ABDUCTION_POSITION = (0.015, 0.025)   # m in from the front or back wall, and from the centre line sideways
+SERVO_HALF_SIZE = (0.02, 0.015, 0.02)  # m, the box each servo mass is drawn and its inertia taken as
 
 
 def _numbers(values) -> str:
@@ -50,6 +55,19 @@ def _role(link: str, root: str) -> str:
         if link.endswith("_" + role):
             return role
     return "shank"
+
+
+def servo_mounts(body_size, mass_of=None):
+    """(name, mass role, position) of the servo masses in the body: per leg an abduction servo on the front or back wall and the
+    leg's corner pair, in the body frame (x forward, y left), at the body's middle height."""
+    half_length, half_width = body_size[0] / 2, body_size[1] / 2
+    mounts = []
+    for leg, (forward, left) in (("FL", (1, 1)), ("FR", (1, -1)), ("RL", (-1, 1)), ("RR", (-1, -1))):
+        mounts.append((f"{leg}_abduction_servo", "abduction_servo",
+                       (forward * (half_length - ABDUCTION_POSITION[0]), left * ABDUCTION_POSITION[1], 0.0)))
+        mounts.append((f"{leg}_corner_servos", "corner_servos",
+                       (forward * (half_length - CORNER_INSET[0]), left * (half_width - CORNER_INSET[1]), 0.0)))
+    return mounts
 
 
 def mjcf_from_urdf(model: URDFModel, body_size=None, masses=None,
@@ -89,6 +107,10 @@ def mjcf_from_urdf(model: URDFModel, body_size=None, masses=None,
             ET.SubElement(body_element, "site", name="body_origin", size="0.004", rgba="1 0 0 1")
             ET.SubElement(body_element, "geom", name="body_box", type="box", size=_numbers(np.array(body_size) / 2), mass=str(mass_of["body"]),
                           rgba="0.5 0.5 0.55 1")
+            if "abduction_servo" in mass_of and "corner_servos" in mass_of:
+                for name, role, position in servo_mounts(body_size, mass_of):
+                    ET.SubElement(body_element, "geom", name=name, type="box", size=_numbers(SERVO_HALF_SIZE), pos=_numbers(position),
+                                  mass=str(mass_of[role]), rgba="0.9 0.5 0.1 0.6")
         else:
             body_element = ET.SubElement(parent_element, "body", name=link, pos=_numbers(joint.xyz))
             if joint.movable:

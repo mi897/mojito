@@ -19,7 +19,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
-from ..geometry.placeholders import SIM_QUADRUPED
+from ..geometry.placeholders import design_for
 from ..learning.backend import load_model
 from ..locomotion.env import ACTION_SCALE, ATTITUDE_SCALE, CONTROL_PERIOD, FOOT_HALF_RANGE, N_ACTIONS, RAMP_TIME, STAND_TIME, EnvConfig
 from ..results import repo_path
@@ -78,7 +78,7 @@ class BatchedLocomotionEnv:
         sensor_delay = int(n_delay_steps(self.sensor_params.delay, config.timestep))
         warp_device = f"cuda:{self.torch_device.index or 0}" if self.torch_device.type == "cuda" else "cpu"
         self.physics = BatchedRobot(n_worlds, self.servo_params, self.n_substeps, max(randomisation.latency), mass_scales=mass_scales,
-                                    frictions=frictions, design=SIM_QUADRUPED, height=TROT_STANCE_HEIGHT, timestep=config.timestep,
+                                    frictions=frictions, design=design_for(config.motor_layout), height=TROT_STANCE_HEIGHT, timestep=config.timestep,
                                     sensor_delay_steps=sensor_delay, device=warp_device, use_graph=use_graph)
         reference = self.physics.reference
         self.kinematics = kinematics.BatchedKinematics(reference.kinematics, self.torch_device)  # closed form

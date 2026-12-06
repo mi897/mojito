@@ -14,7 +14,7 @@ Units: metres, radians and kilograms.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 
 import numpy as np
@@ -108,3 +108,25 @@ STAGE1_QUADRUPED = QuadrupedDesign(
 SIM_QUADRUPED = QuadrupedDesign(
     abduction_offset=0.05, upper_length=0.15, lower_length=0.15, body_length=0.30, body_width=0.15, stance_height=0.2125,
     masses={"body": 0.6866, "hip": 0.0854, "thigh": 0.1003, "shank": 0.0223, "foot": 0.01})
+
+
+# The same robot with every servo in the body (docs/STAGE2.md, "Servos in the body"): the abduction servos on the front and rear
+# walls, and the hip-pitch and knee servo of each leg together in that leg's corner. A servo's mass is its 60 g with the horn,
+# screws and bracket that go with it (15 g, results/body/mass_budget.json); the Hall sensor boards (3 g) stay on their joints.
+# `mjcf` places the two extra roles in the body when a design has them; what is left in a hip link or thigh is its link and its
+# board. The total is unchanged. The knee drive (rod, belt) that a servo away from its joint needs is NOT weighed.
+SERVO_WITH_MOUNT = 0.060 + 0.015      # kg, one servo with horn, screws and bracket
+ABDUCTION_SERVO_WITH_BOARD = SERVO_WITH_MOUNT + 0.003
+MOTOR_LAYOUTS = ("in_links", "in_body")
+SIM_QUADRUPED_MOTORS_IN_BODY = replace(SIM_QUADRUPED, masses={
+    "body": SIM_QUADRUPED.masses["body"] - 4 * ABDUCTION_SERVO_WITH_BOARD,
+    "hip": SIM_QUADRUPED.masses["hip"] - SERVO_WITH_MOUNT, "thigh": SIM_QUADRUPED.masses["thigh"] - SERVO_WITH_MOUNT,
+    "shank": SIM_QUADRUPED.masses["shank"], "foot": SIM_QUADRUPED.masses["foot"],
+    "abduction_servo": ABDUCTION_SERVO_WITH_BOARD, "corner_servos": 2 * SERVO_WITH_MOUNT})
+
+
+def design_for(motor_layout: str) -> QuadrupedDesign:
+    """SIM_QUADRUPED for "in_links" (hip-pitch and knee servos in their links), the servos-in-the-body one for "in_body"."""
+    if motor_layout not in MOTOR_LAYOUTS:
+        raise ValueError(f"motor_layout must be one of {MOTOR_LAYOUTS}, got {motor_layout!r}")
+    return SIM_QUADRUPED if motor_layout == "in_links" else SIM_QUADRUPED_MOTORS_IN_BODY

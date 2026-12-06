@@ -1,0 +1,375 @@
+{
+ "what": "joint torque peaks against gait phase and contact",
+ "motor_layout": "in_body",
+ "start_up_seconds": 1.0,
+ "eval_seeds": [
+  10000,
+  10040
+ ],
+ "policies": {
+  "level": {
+   "episodes": 200,
+   "fell_fraction": 0.0,
+   "mean_tracking_error_m_s": 0.02204796391040242,
+   "steady": {
+    "steps": 50000,
+    "leg_steps_at_or_after_a_contact_change": 0.15044,
+    "contact_change_by_joint_type": {
+     "abduction": {
+      "mean_peak": 0.27079237329195704,
+      "share_above_0.8": 0.010934591863865993,
+      "mean_peak_otherwise": 0.28757299182221824,
+      "share_above_0.8_otherwise": 0.00515043284923601
+     },
+     "hip": {
+      "mean_peak": 0.5278486871113979,
+      "share_above_0.8": 0.18196623238500398,
+      "mean_peak_otherwise": 0.4614972223508741,
+      "share_above_0.8_otherwise": 0.12611168929466862
+     },
+     "knee": {
+      "mean_peak": 0.4592674219988018,
+      "share_above_0.8": 0.1275591597979261,
+      "mean_peak_otherwise": 0.5368685213162279,
+      "share_above_0.8_otherwise": 0.12957093523818533
+     }
+    },
+    "mean_step_peak": 0.7953944666342079,
+    "share_above_0.8": 0.61506,
+    "mean_peak_by_joint": {
+     "FL abduction": 0.295,
+     "FL hip": 0.4949,
+     "FL knee": 0.5421,
+     "FR abduction": 0.2772,
+     "FR hip": 0.5138,
+     "FR knee": 0.4914,
+     "RL abduction": 0.3007,
+     "RL hip": 0.467,
+     "RL knee": 0.5213,
+     "RR abduction": 0.2662,
+     "RR hip": 0.4116,
+     "RR knee": 0.5452
+    },
+    "share_above_0.8_by_joint": {
+     "FL abduction": 0.0016,
+     "FL hip": 0.1469,
+     "FL knee": 0.1425,
+     "FR abduction": 0.0022,
+     "FR hip": 0.1603,
+     "FR knee": 0.1048,
+     "RL abduction": 0.0181,
+     "RL hip": 0.1323,
+     "RL knee": 0.1516,
+     "RR abduction": 0.0022,
+     "RR hip": 0.0988,
+     "RR knee": 0.1169
+    },
+    "share_above_0.8_by_joint_type": {
+     "abduction": 0.02386,
+     "hip": 0.42326,
+     "knee": 0.32588
+    },
+    "mean_peak_by_joint_type": {
+     "abduction": 0.2847672827660085,
+     "hip": 0.47183688775479127,
+     "knee": 0.5250113304096753
+    },
+    "share_of_exceedances_by_joint_type": {
+     "abduction": 0.02226303779150665,
+     "hip": 0.4993784901949871,
+     "knee": 0.47835847201350623
+    },
+    "by_phase_bin": [
+     {
+      "phase_from": 0.0,
+      "mean_step_peak": 0.7978216429885763,
+      "share_above_0.8": 0.55609375,
+      "knee_mean_peak": 0.46991666558248324,
+      "hip_mean_peak": 0.4556078582383261
+     },
+     {
+      "phase_from": 0.125,
+      "mean_step_peak": 0.8190084337914311,
+      "share_above_0.8": 0.6998484848484848,
+      "knee_mean_peak": 0.526795438158577,
+      "hip_mean_peak": 0.543537790983808
+     },
+     {
+      "phase_from": 0.25,
+      "mean_step_peak": 0.823879608173017,
+      "share_above_0.8": 0.6803333333333333,
+      "knee_mean_peak": 0.5889067432443053,
+      "hip_mean_peak": 0.44894792678911577
+     },
+     {
+      "phase_from": 0.375,
+      "mean_step_peak": 0.6372739537162954,
+      "share_above_0.8": 0.1687878787878788,
+      "knee_mean_peak": 0.3799569630873292,
+      "hip_mean_peak": 0.3110467385127004
+     },
+     {
+      "phase_from": 0.5,
+      "mean_step_peak": 0.8165585537772331,
+      "share_above_0.8": 0.6366071428571428,
+      "knee_mean_peak": 0.4829978701696806,
+      "hip_mean_peak": 0.5318423163730523
+     },
+     {
+      "phase_from": 0.625,
+      "mean_step_peak": 0.8295232045053751,
+      "share_above_0.8": 0.7533333333333333,
+      "knee_mean_peak": 0.6101719670223441,
+      "hip_mean_peak": 0.5667086683760008
+     },
+     {
+      "phase_from": 0.75,
+      "mean_step_peak": 0.8314985944227286,
+      "share_above_0.8": 0.7589393939393939,
+      "knee_mean_peak": 0.5328826976454304,
+      "hip_mean_peak": 0.5539572846714814
+     },
+     {
+      "phase_from": 0.875,
+      "mean_step_peak": 0.8179299288096206,
+      "share_above_0.8": 0.6911290322580645,
+      "knee_mean_peak": 0.6197173989553125,
+      "hip_mean_peak": 0.37214864174608786
+     }
+    ],
+    "mean_peak_in_stance_by_joint_type": {
+     "abduction": 0.29061787698385216,
+     "hip": 0.4508190575266555,
+     "knee": 0.5521138038589346
+    },
+    "mean_peak_in_swing_by_joint_type": {
+     "abduction": 0.27244296756074987,
+     "hip": 0.5161110853862279,
+     "knee": 0.4679197918079896
+    },
+    "share_above_0.8_in_stance_by_joint_type": {
+     "abduction": 0.004099720540632212,
+     "hip": 0.11314048916449759,
+     "knee": 0.1271060839557879
+    },
+    "share_above_0.8_in_swing_by_joint_type": {
+     "abduction": 0.010002951181249126,
+     "hip": 0.17975800313757165,
+     "knee": 0.13274102607912272
+    },
+    "share_of_leg_steps_in_stance": 0.678095,
+    "leg_share_above_0.8": [
+     [
+      0.00158,
+      0.14692,
+      0.14246
+     ],
+     [
+      0.00216,
+      0.1603,
+      0.1048
+     ],
+     [
+      0.01808,
+      0.13234,
+      0.15156
+     ],
+     [
+      0.00218,
+      0.09878,
+      0.11686
+     ]
+    ]
+   },
+   "start_up": {
+    "steps": 10000,
+    "leg_steps_at_or_after_a_contact_change": 0.172925,
+    "contact_change_by_joint_type": {
+     "abduction": {
+      "mean_peak": 0.3082752559734484,
+      "share_above_0.8": 0.051611970507445426,
+      "mean_peak_otherwise": 0.2962834112076245,
+      "share_above_0.8_otherwise": 0.02227178391103677
+     },
+     "hip": {
+      "mean_peak": 0.5049805354519128,
+      "share_above_0.8": 0.18129246783287553,
+      "mean_peak_otherwise": 0.41730017047635676,
+      "share_above_0.8_otherwise": 0.10308831273425642
+     },
+     "knee": {
+      "mean_peak": 0.4192959095435374,
+      "share_above_0.8": 0.09888680063611392,
+      "mean_peak_otherwise": 0.48464970349372144,
+      "share_above_0.8_otherwise": 0.11216429699842022
+     }
+    },
+    "mean_step_peak": 0.7554164439903995,
+    "share_above_0.8": 0.4864,
+    "mean_peak_by_joint": {
+     "FL abduction": 0.3146,
+     "FL hip": 0.3776,
+     "FL knee": 0.506,
+     "FR abduction": 0.2531,
+     "FR hip": 0.5115,
+     "FR knee": 0.4455,
+     "RL abduction": 0.321,
+     "RL hip": 0.534,
+     "RL knee": 0.4896,
+     "RR abduction": 0.3006,
+     "RR hip": 0.2924,
+     "RR knee": 0.4476
+    },
+    "share_above_0.8_by_joint": {
+     "FL abduction": 0.0266,
+     "FL hip": 0.0772,
+     "FL knee": 0.1343,
+     "FR abduction": 0.0239,
+     "FR hip": 0.1908,
+     "FR knee": 0.0949,
+     "RL abduction": 0.0555,
+     "RL hip": 0.1793,
+     "RL knee": 0.1162,
+     "RR abduction": 0.0133,
+     "RR hip": 0.0285,
+     "RR knee": 0.1026
+    },
+    "share_above_0.8_by_joint_type": {
+     "abduction": 0.0862,
+     "hip": 0.3443,
+     "knee": 0.2393
+    },
+    "mean_peak_by_joint_type": {
+     "abduction": 0.2973271188429563,
+     "hip": 0.42886153932892324,
+     "knee": 0.47216230197691084
+    },
+    "share_of_exceedances_by_joint_type": {
+     "abduction": 0.1143706260185984,
+     "hip": 0.45614035087719296,
+     "knee": 0.4294890231042086
+    },
+    "by_phase_bin": [
+     {
+      "phase_from": 0.0,
+      "mean_step_peak": 0.6987091782685882,
+      "share_above_0.8": 0.32181818181818184,
+      "knee_mean_peak": 0.47163556225589726,
+      "hip_mean_peak": 0.38322353282177113
+     },
+     {
+      "phase_from": 0.125,
+      "mean_step_peak": 0.819228614821584,
+      "share_above_0.8": 0.65,
+      "knee_mean_peak": 0.4846180214665563,
+      "hip_mean_peak": 0.49755435527193165
+     },
+     {
+      "phase_from": 0.25,
+      "mean_step_peak": 0.8234723420327523,
+      "share_above_0.8": 0.6865,
+      "knee_mean_peak": 0.589247843726801,
+      "hip_mean_peak": 0.4484053917325726
+     },
+     {
+      "phase_from": 0.375,
+      "mean_step_peak": 0.6410080238024448,
+      "share_above_0.8": 0.1781818181818182,
+      "knee_mean_peak": 0.38063161067724205,
+      "hip_mean_peak": 0.3110307973972937
+     },
+     {
+      "phase_from": 0.5,
+      "mean_step_peak": 0.8268135419105235,
+      "share_above_0.8": 0.6864285714285714,
+      "knee_mean_peak": 0.4299856461686974,
+      "hip_mean_peak": 0.5498753583884963
+     },
+     {
+      "phase_from": 0.625,
+      "mean_step_peak": NaN,
+      "share_above_0.8": NaN,
+      "knee_mean_peak": NaN,
+      "hip_mean_peak": NaN
+     },
+     {
+      "phase_from": 0.75,
+      "mean_step_peak": NaN,
+      "share_above_0.8": NaN,
+      "knee_mean_peak": NaN,
+      "hip_mean_peak": NaN
+     },
+     {
+      "phase_from": 0.875,
+      "mean_step_peak": NaN,
+      "share_above_0.8": NaN,
+      "knee_mean_peak": NaN,
+      "hip_mean_peak": NaN
+     }
+    ],
+    "mean_peak_in_stance_by_joint_type": {
+     "abduction": 0.2966975389625295,
+     "hip": 0.4074790940870191,
+     "knee": 0.5099681892676499
+    },
+    "mean_peak_in_swing_by_joint_type": {
+     "abduction": 0.29884334632594783,
+     "hip": 0.4803572305624932,
+     "knee": 0.38111376769048894
+    },
+    "share_above_0.8_in_stance_by_joint_type": {
+     "abduction": 0.023174356071327482,
+     "hip": 0.1016841211435041,
+     "knee": 0.11958675346730824
+    },
+    "share_above_0.8_in_swing_by_joint_type": {
+     "abduction": 0.04584185412406271,
+     "hip": 0.1605316973415133,
+     "knee": 0.09372869802317656
+    },
+    "share_of_leg_steps_in_stance": 0.7066,
+    "leg_share_above_0.8": [
+     [
+      0.0266,
+      0.0772,
+      0.1343
+     ],
+     [
+      0.0239,
+      0.1908,
+      0.0949
+     ],
+     [
+      0.0555,
+      0.1793,
+      0.1162
+     ],
+     [
+      0.0133,
+      0.0285,
+      0.1026
+     ]
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "git_commit": "1173e291822480063a94ae4e3456a64cef2fdd5a",
+  "git_dirty": true,
+  "script": "scripts/gpusim/torque_by_gait_phase.py",
+  "argv": [
+   "level=weights/foot_policy/level/locomotion_policy_ppo_gpu_foot_level_seed0.npz",
+   "level=weights/foot_policy/level/locomotion_policy_ppo_gpu_foot_level_seed1.npz",
+   "level=weights/foot_policy/level/locomotion_policy_ppo_gpu_foot_level_seed2.npz",
+   "level=weights/foot_policy/level/locomotion_policy_ppo_gpu_foot_level_seed3.npz",
+   "level=weights/foot_policy/level/locomotion_policy_ppo_gpu_foot_level_seed4.npz",
+   "--motor-layout",
+   "in_body",
+   "--name",
+   "level_in_body"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-06T09:53:04Z"
+ }
+}

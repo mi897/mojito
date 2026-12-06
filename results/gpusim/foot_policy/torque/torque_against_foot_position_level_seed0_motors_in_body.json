@@ -1,0 +1,68 @@
+{
+ "what": "peak joint torque per control period against commanded foot position (GPU worlds)",
+ "weights": "weights/foot_policy/level/locomotion_policy_ppo_gpu_foot_level_seed0.npz",
+ "worlds": 2048,
+ "seed": 0,
+ "motor_layout": "in_body",
+ "bin_mm": 5.0,
+ "margin": 0.8,
+ "summary": {
+  "periods": 614400,
+  "share_any_joint_above_margin": 0.60078125,
+  "mean_peak_by_leg_and_joint": [
+   [
+    0.3228999972343445,
+    0.48190000653266907,
+    0.544700026512146
+   ],
+   [
+    0.2825999855995178,
+    0.5073000192642212,
+    0.4968000054359436
+   ],
+   [
+    0.30250000953674316,
+    0.4788999855518341,
+    0.5203999876976013
+   ],
+   [
+    0.2777000069618225,
+    0.3885999917984009,
+    0.5408999919891357
+   ]
+  ],
+  "foot_range_mm": {
+   "x": [
+    -140.3212890625,
+    123.59243774414062
+   ],
+   "y": [
+    -55.28412628173828,
+    57.37712860107422
+   ],
+   "z": [
+    -16.23249053955078,
+    33.211021423339844
+   ]
+  }
+ },
+ "provenance": {
+  "git_commit": "1173e291822480063a94ae4e3456a64cef2fdd5a",
+  "git_dirty": true,
+  "script": "scripts/gpusim/torque_against_foot_position.py",
+  "argv": [
+   "weights/foot_policy/level/locomotion_policy_ppo_gpu_foot_level_seed0.npz",
+   "--name",
+   "level_seed0_motors_in_body",
+   "--motor-layout",
+   "in_body"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-06T09:53:44Z",
+  "mujoco": "3.16.0",
+  "torch": "2.11.0+cu128",
+  "warp": "1.18.0",
+  "mujoco_warp": "3.16.0"
+ }
+}

@@ -1365,6 +1365,27 @@ creep and heat near the servos (PLA softens near 55 to 60 C), impact on landing,
 Leg length that would fit the trot bound at this mass: scale 1.15 on the 150 mm design (the bound is inversely proportional to leg length,
 so this reads as headroom: the legs could be longer, not shorter, to the bound). It ignores the lighter links of a shorter leg.
 
+### Servos in the body (a layout to test, not a design)
+
+`EnvConfig(motor_layout="in_body")` builds the simulated robot with every servo in the body (`placeholders.SIM_QUADRUPED_MOTORS_IN_BODY`,
+`mjcf.servo_mounts`): the four abduction servos on the front and rear walls (15 mm in from the wall, 25 mm either side of the
+centre line), and the hip-pitch and knee servo of each leg together in that leg's corner (15 mm in from both walls). A servo's mass
+is its 60 g with 15 g of horn, screws and bracket; the 3 g joint boards stay on the joints. The total stays 1.559 kg; the body
+holds 1.287 kg (83%), each leg 0.068 kg (0.218 kg before). Diagram: `results/body/mass_distribution_motors_in_body.png`
+(`scripts/body/plot_mass_distribution_motors_in_body.py`). The default is `in_links`, which reproduces every earlier result exactly.
+The drive that turns a knee away from its servo is not weighed or modelled: the knee still turns as before, so the legs are
+lighter than any real build.
+
+Measured with the `level` policies (5 seeds, 40 held-out episodes each, trained with the servos in the links and not retrained;
+`scripts/gpusim/torque_by_gait_phase.py --motor-layout`, `results/gpusim/foot_policy/torque/level_in_{links,body}.json`):
+the steady-state share of control periods with a joint above 0.8 of stall goes from 0.604 to 0.615, the mean hip peak in swing
+from 0.511 to 0.516 of stall, the share of swing periods with a hip above 0.8 from 0.177 to 0.180; no falls either way, and the
+tracking error from 0.0201 to 0.0220 m/s. The swing-hip torque is not removed. Reason (an estimate, not measured): the
+gravity torque of the thigh, shank and foot about the hip at the start pose is about 0.077 N m with the servos in the legs and 0.030
+N m without, 4% and 1.6% of the 1.86 N m stall, while the swing hip's mean peak is about 0.95 N m; the servo model is a stiff
+position controller (kp 50 N m/rad reaches stall at a 2.1 degree error), so its peaks follow how fast the policy moves the targets,
+not the mass of the leg. Not shown: a policy trained on the lighter legs, a modelled knee drive, or the torque of the real servos.
+
 ## Servo layout and fit
 
 `scripts/body/fit_check.py` (layout and packing in `mojito/robot/fit.py`, distances in `mojito/sim/clearance.py`, tests in

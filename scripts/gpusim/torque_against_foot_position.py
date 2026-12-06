@@ -15,10 +15,12 @@ The positions are the policy's commanded foot positions, not the measured feet.
 Writes results/gpusim/foot_policy/torque/torque_against_foot_position_<name>.{json,png}.
 """
 import argparse
+from dataclasses import replace
 
 import numpy as np
 import torch
 
+from mojito.geometry.placeholders import MOTOR_LAYOUTS
 from mojito.gpusim.env import BatchedLocomotionEnv
 from mojito.locomotion.env import EnvConfig
 from mojito.locomotion.policy import MLPPolicy
@@ -42,8 +44,8 @@ def policy_actions(policy, device):
     return act
 
 
-def measure(policy, worlds, seed, device="cuda"):
-    config = config_for(policy, EnvConfig())
+def measure(policy, worlds, seed, device="cuda", motor_layout="in_links"):
+    config = replace(config_for(policy, EnvConfig()), motor_layout=motor_layout)
     env = BatchedLocomotionEnv(worlds, config, seed=seed, device=device)
     act = policy_actions(policy, env.torch_device)
     observation = env.reset(torch.ones(worlds, dtype=torch.bool, device=env.torch_device))
@@ -109,10 +111,11 @@ def main():
     parser.add_argument("--name", required=True)
     parser.add_argument("--worlds", type=int, default=2048)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--motor-layout", choices=MOTOR_LAYOUTS, default="in_links")
     parser.add_argument("--minimum-samples", type=int, default=30)
     args = parser.parse_args()
     policy = MLPPolicy.load(repo_path(args.weights))
-    feet, peaks = measure(policy, args.worlds, args.seed)
+    feet, peaks = measure(policy, args.worlds, args.seed, motor_layout=args.motor_layout)
     joint_peaks = peaks.reshape(-1, 4, 3)
     path = results_path("gpusim", "foot_policy", "torque", f"torque_against_foot_position_{args.name}")
     draw(feet, peaks, path + ".png", f"{args.name}: torque against commanded foot position, {args.worlds} GPU worlds, {len(peaks):,} periods", args.minimum_samples)
@@ -120,7 +123,7 @@ def main():
                "mean_peak_by_leg_and_joint": joint_peaks.mean(axis=0).round(4).tolist(),
                "foot_range_mm": {axis: [float(feet[:, :, i].min() * 1000), float(feet[:, :, i].max() * 1000)] for i, axis in enumerate("xyz")}}
     write_result(path + ".json", {"what": "peak joint torque per control period against commanded foot position (GPU worlds)", "weights": args.weights,
-                                  "worlds": args.worlds, "seed": args.seed, "bin_mm": BIN_MILLIMETRES, "margin": MARGIN, "summary": summary})
+                                  "worlds": args.worlds, "seed": args.seed, "motor_layout": args.motor_layout, "bin_mm": BIN_MILLIMETRES, "margin": MARGIN, "summary": summary})
     print(summary["share_any_joint_above_margin"], summary["foot_range_mm"])
 
 

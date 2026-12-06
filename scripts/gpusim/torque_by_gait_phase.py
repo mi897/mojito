@@ -10,10 +10,12 @@ the period, and the time. The first START_UP_SECONDS of an episode (the ramp fro
 Writes results/gpusim/foot_policy/torque/<name>.json.
 """
 import argparse
+from dataclasses import replace
 from multiprocessing import Pool
 
 import numpy as np
 
+from mojito.geometry.placeholders import MOTOR_LAYOUTS
 from mojito.locomotion.env import LocomotionEnv
 from mojito.locomotion.policy import MLPPolicy
 from mojito.locomotion.rollout import EVAL_SEEDS, config_for
@@ -24,9 +26,9 @@ N_PHASE_BINS = 8
 JOINT_NAMES = [f"{leg} {joint}" for leg in ("FL", "FR", "RL", "RR") for joint in ("abduction", "hip", "knee")]
 
 
-def episode_rows(label, path, seed):
+def episode_rows(label, path, seed, motor_layout):
     policy = MLPPolicy.load(path)
-    env = LocomotionEnv(config_for(policy))
+    env = LocomotionEnv(replace(config_for(policy), motor_layout=motor_layout))
     observation = env.reset(seed)
     stall = env.servo.params.stall_torque
     peaks = np.zeros(12)
@@ -37,14 +39,15 @@ def episode_rows(label, path, seed):
         np.maximum(peaks, np.abs(env.last_torques), out=peaks)
 
     env._physics_step = recording_step
-    rows, done = [], False
+    rows, errors, done, info = [], [], False, {}
     while not done:
         peaks[:] = 0.0
         time = env.time
-        observation, _, done, _ = env.step(policy.act(observation))
+        observation, _, done, info = env.step(policy.act(observation))
+        errors.append(float(np.linalg.norm(info["velocity_body"][:2] - env.command[:2])))
         phase = (time / env.config.gait.period) % 1.0
         rows.append([time, phase, *(peaks / stall), *(env.physics.foot_loads() > 0.0)])
-    return label, np.array(rows)
+    return label, np.array(rows), bool(info["fell"]), float(np.mean(errors))
 
 
 def run_one(job):
@@ -95,18 +98,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("policies", nargs="+", help="label=weights.npz (several with the same label are pooled)")
     parser.add_argument("--name", default="torque_by_gait_phase")
+    parser.add_argument("--motor-layout", choices=MOTOR_LAYOUTS, default="in_links", help="where the servos are in the simulated robot")
     parser.add_argument("--processes", type=int, default=None)
     args = parser.parse_args()
-    jobs = [(label, repo_path(path), seed) for label, path in (entry.split("=", 1) for entry in args.policies) for seed in EVAL_SEEDS]
+    jobs = [(label, repo_path(path), seed, args.motor_layout) for label, path in (entry.split("=", 1) for entry in args.policies) for seed in EVAL_SEEDS]
     with Pool(args.processes) as pool:
         episodes = pool.map(run_one, jobs)
     result = {}
-    for label in dict.fromkeys(label for label, _ in episodes):
-        rows = np.concatenate([part for who, part in episodes if who == label])
-        result[label] = {"steady": summarise(rows[rows[:, 0] >= START_UP_SECONDS]),
+    for label in dict.fromkeys(label for label, *_ in episodes):
+        rows = np.concatenate([part for who, part, *_ in episodes if who == label])
+        result[label] = {"episodes": sum(who == label for who, *_ in episodes),
+                         "fell_fraction": float(np.mean([fell for who, _, fell, _ in episodes if who == label])),
+                         "mean_tracking_error_m_s": float(np.mean([error for who, _, _, error in episodes if who == label])),
+                         "steady": summarise(rows[rows[:, 0] >= START_UP_SECONDS]),
                          "start_up": summarise(rows[rows[:, 0] < START_UP_SECONDS])}
     write_result(results_path("gpusim", "foot_policy", "torque", f"{args.name}.json"),
-                 {"what": "joint torque peaks against gait phase and contact", "start_up_seconds": START_UP_SECONDS, "eval_seeds": [EVAL_SEEDS.start, EVAL_SEEDS.stop], "policies": result})
+                 {"what": "joint torque peaks against gait phase and contact", "motor_layout": args.motor_layout, "start_up_seconds": START_UP_SECONDS, "eval_seeds": [EVAL_SEEDS.start, EVAL_SEEDS.stop], "policies": result})
 
 
 if __name__ == "__main__":
