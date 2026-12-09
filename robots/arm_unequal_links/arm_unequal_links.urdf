@@ -1,0 +1,25 @@
+<robot name="mojito_arm_unequal_links">
+  <link name="body" />
+  <link name="link_1" />
+  <link name="link_2" />
+  <link name="tip" />
+  <joint name="joint_1" type="revolute">
+    <parent link="body" />
+    <child link="link_1" />
+    <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+    <axis xyz="0.0 1.0 0.0" />
+    <limit lower="-1.5" upper="1.5" effort="0" velocity="0" />
+  </joint>
+  <joint name="joint_2" type="revolute">
+    <parent link="link_1" />
+    <child link="link_2" />
+    <origin xyz="0.0 0.0 -0.2" rpy="0.0 0.0 0.0" />
+    <axis xyz="0.0 1.0 0.0" />
+    <limit lower="0.2" upper="2.6" effort="0" velocity="0" />
+  </joint>
+  <joint name="tip" type="fixed">
+    <parent link="link_2" />
+    <child link="tip" />
+    <origin xyz="0.0 0.0 -0.1" rpy="0.0 0.0 0.0" />
+  </joint>
+</robot>
