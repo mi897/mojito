@@ -169,6 +169,9 @@ robots/quadruped/quadruped.urdf + .json   <- the definition (any tool can read t
 uv run python -m mojito.geometry.spec robots/quadruped/quadruped.urdf --manifest robots/quadruped/quadruped.json   # what the model will see
 uv run --extra sim python scripts/learning/train.py --urdf robots/quadruped/quadruped.urdf --manifest robots/quadruped/quadruped.json
 uv run --extra sim python scripts/learning/calibrate.py --urdf robots/quadruped/quadruped.urdf --manifest robots/quadruped/quadruped.json --limb FR
+
+# keep weights at log-spaced steps (step_NNNNNN.npz) to replay how the network improved (gitignored, regenerated)
+uv run --extra sim python scripts/learning/train.py --checkpoint-directory weights/checkpoints/leg --checkpoints-per-decade 8
 ```
 
 ```python

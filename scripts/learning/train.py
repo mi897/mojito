@@ -8,6 +8,9 @@
     # Build the network from a URDF instead of the built-in leg:
     uv run --extra sim python scripts/learning/train.py --urdf robots/quadruped/quadruped.urdf --manifest robots/quadruped/quadruped.json
     uv run --extra sim python scripts/learning/train.py --urdf robots/planar/planar.urdf --out weights/ik_planar.npz
+
+    # Keep weights along the way (log-spaced steps) for the explainer videos:
+    uv run --extra sim python scripts/learning/train.py --checkpoint-directory weights/checkpoints/leg --checkpoints-per-decade 8
 """
 import argparse
 import os
@@ -18,6 +21,7 @@ import numpy as np
 import mojito
 from mojito.geometry import spec as specmod
 from mojito.learning.backend import add_backend_argument
+from mojito.learning.checkpoints import checkpoint_name, checkpoint_steps
 from mojito.results import portable_path, repo_path, results_path, write_result
 from mojito.robot import leg
 
@@ -39,6 +43,8 @@ def main():
     ap.add_argument("--out", default=repo_path("weights", "ik_leg.npz"))
     ap.add_argument("--log", default=results_path("learning", "training_log.json"))
     ap.add_argument("--device", default="cpu", help="torch backend only: cpu, cuda, mps")
+    ap.add_argument("--checkpoint-directory", help="save the weights at log-spaced steps into this folder (weights/checkpoints/<name>/step_NNNNNN.npz)")
+    ap.add_argument("--checkpoints-per-decade", type=int, default=8, help="checkpoints per factor of ten in the step count")
     add_backend_argument(ap)
     args = ap.parse_args()
 
@@ -59,16 +65,22 @@ def main():
     rng = np.random.default_rng(args.seed)
     val_p, val_len, _ = leg.sample_batch(np.random.default_rng(10_000 + args.seed), 20000, config)
 
+    saved_steps = set(checkpoint_steps(args.steps, args.checkpoints_per_decade)) if args.checkpoint_directory else set()
+    if saved_steps:
+        os.makedirs(args.checkpoint_directory, exist_ok=True)
     log, t0 = [], time.time()
     for step in range(1, args.steps + 1):
         learning_rate = 1e-5 + 0.5 * (args.learning_rate - 1e-5) * (1 + np.cos(np.pi * step / args.steps))
         p, lengths, _ = leg.sample_batch(rng, args.batch, config)
         net.train_step(p, lengths, learning_rate)
 
-        if step % 500 == 0 or step == 1:
+        if step % 500 == 0 or step == 1 or step in saved_steps:
             err = np.linalg.norm(config.forward(net.predict(val_p, val_len), val_len) - val_p, axis=1) * 1000
             row = dict(step=step, median_mm=float(np.median(err)), p95_mm=float(np.percentile(err, 95)),
                        max_mm=float(err.max()), seconds=time.time() - t0)
+            if step in saved_steps:
+                row["checkpoint"] = checkpoint_name(step)
+                net.save(os.path.join(args.checkpoint_directory, row["checkpoint"]))
             log.append(row)
             if step % 5000 == 0 or step == 1:
                 print("step {step:6d}  median {median_mm:8.4f} mm  p95 {p95_mm:8.4f} mm  max {max_mm:8.3f} mm  {seconds:6.0f}s".format(**row), flush=True)
