@@ -88,6 +88,41 @@ def planar_urdf(upper=0.15, lower=0.15) -> URDFModel:
     return URDFModel("mojito_planar", ["body", "thigh", "shank", "foot"], {joint.name: joint for joint in joints})
 
 
+def serial_arm_urdf(name: str, segment_lengths, joint_axes, joint_limits) -> URDFModel:
+    """A serial arm of revolute joints hanging down -z, for the explainer videos' limb configurations.
+
+    joint_axes[i] is the axis of joint i+1; segment_lengths[i] is the distance from joint i+1 to the next joint (or, for the last
+    joint, to the tip) along -z. The first joint sits at the base, so its own origin is zero. A segment of length 0 puts two joints
+    at the same point (a ball-like shoulder) and adds no free length.
+    """
+    count = len(joint_axes)
+    if not len(segment_lengths) == len(joint_limits) == count:
+        raise ValueError("segment_lengths, joint_axes and joint_limits need one entry per joint")
+    links = ["body"] + [f"link_{index}" for index in range(1, count + 1)] + ["tip"]
+    joints = []
+    for index in range(count):
+        offset = (0.0, 0.0, -float(segment_lengths[index - 1])) if index else (0.0, 0.0, 0.0)
+        lower, upper = joint_limits[index]
+        joints.append(Joint(f"joint_{index + 1}", "revolute", links[index], links[index + 1], xyz=offset,
+                            axis=tuple(float(value) for value in joint_axes[index]), lower=float(lower), upper=float(upper)))
+    joints.append(Joint("tip", "fixed", links[count], "tip", xyz=(0.0, 0.0, -float(segment_lengths[-1]))))
+    return URDFModel(name, links, {joint.name: joint for joint in joints})
+
+
+# The limb configurations of the explainer videos (docs/VIDEOS.md): placeholder arms, all with about 0.30 m of reach. Planar arms
+# swing about y; every joint after the first bends one way only (stops short of straight), which keeps the two-link solution unique.
+_Y, _Z = (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
+_SWING, _BEND = (-1.5, 1.5), (0.2, 2.2)
+ARM_CONFIGURATIONS = {
+    "arm_two_link": serial_arm_urdf("mojito_arm_two_link", [0.15, 0.15], [_Y, _Y], [_SWING, (0.2, 2.6)]),
+    "arm_three_link": serial_arm_urdf("mojito_arm_three_link", [0.10, 0.10, 0.10], [_Y, _Y, _Y], [_SWING, _BEND, _BEND]),
+    "arm_four_link": serial_arm_urdf("mojito_arm_four_link", [0.075] * 4, [_Y] * 4, [_SWING, _BEND, _BEND, _BEND]),
+    "arm_unequal_links": serial_arm_urdf("mojito_arm_unequal_links", [0.20, 0.10], [_Y, _Y], [_SWING, (0.2, 2.6)]),
+    # yaw about z, then shoulder and elbow about y: the first joint's axis is not the others' (a turret)
+    "arm_turret": serial_arm_urdf("mojito_arm_turret", [0.0, 0.15, 0.15], [_Z, _Y, _Y], [_SWING, _SWING, (0.2, 2.6)]),
+}
+
+
 QUADRUPED_MANIFEST = {
     "length_tolerance": 0.10,
     "limbs": [
@@ -116,6 +151,7 @@ def write_examples(directory: str = "robots") -> list:
         ("quadruped", quadruped_urdf(), QUADRUPED_MANIFEST),
         ("hexapod", hexapod_urdf(), HEXAPOD_MANIFEST),
         ("planar", planar_urdf(), {"length_tolerance": 0.10}),
+        *((stem, model, {"length_tolerance": 0.10}) for stem, model in ARM_CONFIGURATIONS.items()),
     ):
         os.makedirs(os.path.join(directory, stem), exist_ok=True)
         write(model, os.path.join(directory, stem, f"{stem}.urdf"))

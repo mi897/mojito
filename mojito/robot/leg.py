@@ -235,6 +235,26 @@ def sample_lengths(
     return config.nominal * (1.0 + rng.uniform(-fraction, fraction, size=(n_legs, len(config.nominal))))
 
 
+def swept_volume(jacobian: np.ndarray) -> np.ndarray:
+    """Volume the tip sweeps per unit of joint motion, for a (..., 3, dof) Jacobian: the product of its non-zero singular values.
+
+    For a spatial chain this is |det J| (3 joints) or sqrt(det(J J^T)) (more joints), for a chain with fewer than 3 joints
+    sqrt(det(J^T J)). A planar chain (every joint about one axis, so the tip stays in a plane) has a Jacobian of rank 2 whatever its
+    number of joints: its determinant is always zero, so the area swept in the plane is used instead.
+    """
+    dof = jacobian.shape[-1]
+    probe = jacobian.reshape(-1, 3, dof)[:16]  # the rank is a property of the chain's axes, not of the pose: a few poses show it
+    rank = int(np.max(np.sum(np.linalg.svd(probe, compute_uv=False) > 1e-9, axis=-1)))
+    if rank < min(dof, 3):
+        singular_values = np.linalg.svd(jacobian, compute_uv=False)  # sorted largest first
+        return np.prod(singular_values[..., :rank], axis=-1)
+    if dof == 3:
+        return np.abs(np.linalg.det(jacobian))
+    jacobian_t = np.swapaxes(jacobian, -1, -2)
+    gram = jacobian_t @ jacobian if dof < 3 else jacobian @ jacobian_t
+    return np.sqrt(np.maximum(np.linalg.det(gram), 0.0))
+
+
 def sample_joint_angles(
     rng: np.random.Generator,
     lengths: np.ndarray,
@@ -246,8 +266,8 @@ def sample_joint_angles(
 
     Angles drawn uniformly in joint space pile foot positions up wherever the
     leg is folded. With workspace_uniform=True we draw extra candidates and
-    keep each with probability proportional to |det J|, the local volume the
-    foot sweeps per unit of joint motion, which makes foot positions uniform
+    keep each with probability proportional to the local volume the foot sweeps
+    per unit of joint motion (`swept_volume`: |det J| for this leg), which makes foot positions uniform
     over the reachable volume instead.
     """
     n_legs = lengths.shape[0]
@@ -257,12 +277,7 @@ def sample_joint_angles(
 
     candidates = rng.uniform(low, high, size=(n_legs, oversample, config.dof))
     jac = config.jacobian(candidates, lengths[:, None, :])
-    if config.dof == 3:
-        volume_weight = np.abs(np.linalg.det(jac))
-    else:  # volume swept per unit of joint motion, for chains that are not square: sqrt(det(J^T J)) or sqrt(det(J J^T))
-        jac_t = np.swapaxes(jac, -1, -2)
-        gram = jac_t @ jac if config.dof < 3 else jac @ jac_t
-        volume_weight = np.sqrt(np.maximum(np.linalg.det(gram), 0.0))
+    volume_weight = swept_volume(jac)
     probability = volume_weight / volume_weight.sum(axis=1, keepdims=True)
     # Inverse-CDF draw of one candidate per leg, with probability proportional to its weight.
     chosen = (rng.random((n_legs, 1)) > np.cumsum(probability, axis=1)).sum(axis=1)
