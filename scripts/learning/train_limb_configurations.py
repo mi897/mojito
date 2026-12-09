@@ -76,13 +76,14 @@ def main():
     ap.add_argument("--checkpoints-per-decade", type=int, default=8)
     ap.add_argument("--backend", default="numpy", choices=["numpy", "torch"], help="numpy (CPU) or torch")
     ap.add_argument("--device", default="cpu", help="torch backend only: cpu, cuda, mps")
+    ap.add_argument("--summary-only", action="store_true", help="skip training: rebuild limb_configurations.json from the training logs already written")
     ap.add_argument("--jobs", type=int, default=2, help="runs at the same time (each uses one thread)")
     args = ap.parse_args()
     names = args.only or CONFIGURATIONS
     os.makedirs(results_path("learning", "limbs"), exist_ok=True)
     environment = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
 
-    running, pending = {}, list(names)
+    running, pending = {}, ([] if args.summary_only else list(names))
     failed = []
     while pending or running:
         while pending and len(running) < args.jobs:

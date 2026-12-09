@@ -1,0 +1,145 @@
+{
+ "settings": {
+  "steps": 40000,
+  "seed": 0,
+  "checkpoints_per_decade": 8,
+  "hidden": [
+   128,
+   128,
+   128
+  ],
+  "batch": 2048
+ },
+ "backend": "torch",
+ "device": "cuda",
+ "note": "Median, 95th percentile and worst tip error through forward kinematics on 20000 unseen poses and lengths; pure geometry.",
+ "configurations": [
+  {
+   "name": "arm_two_link",
+   "joints": 2,
+   "free_lengths": 2,
+   "tip_directions": 2,
+   "redundant": false,
+   "nominal_lengths_mm": [
+    150.0,
+    150.0
+   ],
+   "steps": 40000,
+   "first_median_mm": 136.81794035597977,
+   "median_mm": 0.18225431057355446,
+   "p95_mm": 1.035600572931931,
+   "max_mm": 4.021277909339146,
+   "training_seconds": 732.167521238327,
+   "checkpoints": 36
+  },
+  {
+   "name": "arm_three_link",
+   "joints": 3,
+   "free_lengths": 3,
+   "tip_directions": 2,
+   "redundant": true,
+   "nominal_lengths_mm": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "steps": 40000,
+   "first_median_mm": 124.371605160352,
+   "median_mm": 0.1342616773735033,
+   "p95_mm": 0.47125928804628037,
+   "max_mm": 19.809914871161237,
+   "training_seconds": 1362.0411746501923,
+   "checkpoints": 36
+  },
+  {
+   "name": "arm_four_link",
+   "joints": 4,
+   "free_lengths": 4,
+   "tip_directions": 2,
+   "redundant": true,
+   "nominal_lengths_mm": [
+    75.0,
+    75.0,
+    75.0,
+    75.0
+   ],
+   "steps": 40000,
+   "first_median_mm": 100.35333799907835,
+   "median_mm": 0.10856759071719443,
+   "p95_mm": 0.35098668713064474,
+   "max_mm": 18.0348699043436,
+   "training_seconds": 1485.1540038585663,
+   "checkpoints": 36
+  },
+  {
+   "name": "arm_unequal_links",
+   "joints": 2,
+   "free_lengths": 2,
+   "tip_directions": 2,
+   "redundant": false,
+   "nominal_lengths_mm": [
+    200.0,
+    100.0
+   ],
+   "steps": 40000,
+   "first_median_mm": 139.63709828055812,
+   "median_mm": 0.12152823627795104,
+   "p95_mm": 0.730138086711659,
+   "max_mm": 2.990005642395247,
+   "training_seconds": 633.9253301620483,
+   "checkpoints": 36
+  },
+  {
+   "name": "arm_turret",
+   "joints": 3,
+   "free_lengths": 2,
+   "tip_directions": 3,
+   "redundant": false,
+   "nominal_lengths_mm": [
+    150.0,
+    150.0
+   ],
+   "steps": 40000,
+   "first_median_mm": 191.21783079877787,
+   "median_mm": 0.49223847347763316,
+   "p95_mm": 2.1843044055183554,
+   "max_mm": 12.473849521319067,
+   "training_seconds": 763.0189783573151,
+   "checkpoints": 36
+  },
+  {
+   "name": "leg_three_joint",
+   "joints": 3,
+   "free_lengths": 3,
+   "tip_directions": 3,
+   "redundant": false,
+   "nominal_lengths_mm": [
+    40.0,
+    120.0,
+    120.0
+   ],
+   "steps": 40000,
+   "first_median_mm": 96.00072677210238,
+   "median_mm": 0.17066936050358297,
+   "p95_mm": 0.8732797473657724,
+   "max_mm": 3.4437243174087997,
+   "training_seconds": 352.31787514686584,
+   "checkpoints": 36
+  }
+ ],
+ "provenance": {
+  "git_commit": "a4eb3ff8f34054b429b8335f7618915c681e74f5",
+  "git_dirty": true,
+  "script": "scripts/learning/train_limb_configurations.py",
+  "argv": [
+   "--backend",
+   "torch",
+   "--device",
+   "cuda",
+   "--summary-only"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-09T20:11:01Z"
+ }
+}
