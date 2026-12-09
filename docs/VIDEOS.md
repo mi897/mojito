@@ -19,7 +19,7 @@ reachable and no simulator is needed; the loss is foot position through forward 
 | Piece | Branch | Status |
 |---|---|---|
 | Weights at log-spaced steps during training (`--checkpoint-directory`, `mojito/learning/checkpoints.py`) | `posts/stage-0-checkpointing` | done |
-| Limb configurations (arm, leg, more links, other lengths and joint axes) as URDFs + checkpointed training runs | | planned |
+| Limb configurations: five arms (two, three and four links, unequal lengths, a turret with a yaw joint) and the three-joint leg, each trained with checkpoints (`scripts/learning/train_limb_configurations.py`, `robots/arm_*`) | `posts/stage-0-limb-configurations` | code done, training running |
 | Checkpoint ladder: first checkpoint reaching each median-error level | | planned |
 | Training video: loss curve growing next to the limb tracking a target | | planned |
 | Error-map evolution per checkpoint | | planned |
@@ -33,3 +33,55 @@ factor of ten, and the last step (`step_NNNNNN.npz`). The validation error is lo
 (`checkpoint` field of the training log), so a checkpoint's error is known without re-evaluating it. Most of the visible
 change happens in the first few hundred steps, which is why the spacing is logarithmic. The checkpoint folder is gitignored
 (about 0.3 MB per checkpoint); regenerate it with the command above. Each run is a full retraining.
+
+### Limb configurations
+
+| Name | Joints | Free lengths | What it shows |
+|---|---|---|---|
+| `arm_two_link` | 2, both about y | 150, 150 mm | the simplest case: planar arm, closed-form IK exists, one solution (elbow bends one way) |
+| `arm_three_link` | 3, all about y | 100, 100, 100 mm | one more joint than the tip's two directions: redundant, many joint solutions per position |
+| `arm_four_link` | 4, all about y | 75 mm x 4 | more redundancy |
+| `arm_unequal_links` | 2, both about y | 200, 100 mm | same network recipe, different lengths |
+| `arm_turret` | 3: yaw about z, then two about y | 150, 150 mm | a different joint orientation: the first axis is not the others' |
+| `leg_three_joint` | 3: abduction about x, hip and knee about y | 40, 120, 120 mm | the quadruped's leg, which post 2 uses four times |
+
+All arms hang down -z from the base and reach about 300 mm; every joint after the first bends one way only (stops short of
+straight). All dimensions and limits are placeholders. Every configuration is trained with the same recipe (three hidden layers of
+128, 40 000 steps, batch 2048, seed 0), so the comparison is of the limb, not the training.
+
+A planar arm's tip stays in a plane, so a three- or four-link planar arm has more joints than the tip has directions: infinitely many
+joint settings reach the same point. The loss (tip position through forward kinematics) accepts any of them, so the network learns
+*a* solution and nothing makes neighbouring targets get neighbouring solutions (see "Least joint motion" below).
+
+### Notes for the posts: ideas not built yet
+
+**The knee restriction as part of the model.** Today it is in the model twice. (1) Every output goes through
+`joint_mid + joint_half_range * tanh(z)` (`mojito/learning/base.py`), so a predicted angle can never leave its joint's limits, however
+badly trained the network is; the knee's range excludes straight (-0.3 rad) and the wrong-way bend, which is what makes the
+solution unique. (2) The training poses are sampled inside the limits, so the network never sees a target that needs a forbidden
+pose. Neither is learned, and neither is a penalty: the limit is the shape of the output. What this does not cover:
+- *The edge of the range is hard to hit.* tanh reaches the limit only as its input goes to infinity and its gradient vanishes there,
+  so targets that need a joint at its limit (a fully folded or nearly straight leg) are the hardest. A different squash (a scaled
+  sigmoid with a margin, or clipping with a straight-through gradient) trades this against a hard guarantee.
+- *Limits that depend on other joints* (for example the knee's range shrinking as the hip swings, or a self-collision zone) do not
+  fit a box. Options: a penalty on the violation added to the loss (soft: can be broken), predicting inside a box and then projecting
+  onto the allowed set (hard: costs gradient quality), or training only on poses from the allowed set (as now, but nothing then
+  enforces it on unseen targets).
+- *A range that allows both bends* (elbow up and down) makes the IK two-valued; the net would average or flip between them. Either
+  keep one bend only (as here), or give the network the branch as an input (or train one head per branch) so the choice is the
+  caller's, not an accident of training.
+
+**Least joint motion.** The network maps a target to joint angles with no memory of where the joints are, so two targets a
+millimetre apart can in principle come out as very different poses, most obviously for the redundant arms. Ways to make it move
+little:
+- Give it the current joint angles as an extra input and add a penalty `lambda * |q_new - q_current|^2` to the foot-error loss,
+  training on pairs (current pose, a target a short distance away). `lambda` trades foot accuracy against joint travel.
+- Or predict the change instead (`q_new = q_current + delta`, with the squash applied to the result so the limits still hold).
+- The classical analogue is the Jacobian pseudo-inverse, `delta_q = J^+ delta_x`, which is exactly the smallest joint change for a
+  small tip move; it makes a good reference for the learned version, as closed-form IK does for the present network.
+- A smoothness penalty across neighbouring targets (`|q(x + dx) - q(x)|`) would do the same without the current pose as an input.
+- A video could show a tip tracing a path with the present network and with the penalised one on the three-link arm, with joint
+  travel and the largest single-step jump as the numbers. `docs/PLAN.md` already plans the current-angle input and smooth-motion
+  penalty for Stage 2, where redundancy matters.
+
+None of this is built or measured here.
