@@ -45,7 +45,7 @@ class SimRobot:
     id -> leg index), `start_height` (body height at the start, m).
     """
 
-    def __init__(self, design=SIM_QUADRUPED, height=None, masses=None, timestep=0.002):
+    def __init__(self, design=SIM_QUADRUPED, height=None, masses=None, timestep=0.002, variant=None):
         import mujoco
 
         self._mujoco = mujoco
@@ -57,10 +57,11 @@ class SimRobot:
         initial_joint_angles = self.kinematics.solve(self.kinematics.stance(self.stance_height))
         urdf_model = robots.quadruped_urdf(design.body_length, design.body_width, lengths=design.lengths)
         self.start_height = self.stance_height + mjcf.FOOT_RADIUS  # the pad centre is the foot tip; its lowest point is one radius lower
-        masses = {**(design.masses or {}), **(masses or {})}  # mjcf_from_urdf puts DEFAULT_MASSES under these
-        self.model = mujoco.MjModel.from_xml_string(
-            mjcf.mjcf_from_urdf(urdf_model, body_size=(design.body_length, design.body_width, mjcf.BODY_THICKNESS),
-                                masses=masses, height=self.start_height, timestep=timestep, actuated=True))
+        masses = {**(design.masses or {}), **(variant.role_masses(design) if variant else {}), **(masses or {})}  # mjcf_from_urdf puts DEFAULT_MASSES under these
+        mjcf_text = mjcf.mjcf_from_urdf(urdf_model, body_size=(design.body_length, design.body_width, mjcf.BODY_THICKNESS),
+                                        masses=masses, height=self.start_height, timestep=timestep, actuated=True)
+        self.variant = variant
+        self.model = mujoco.MjModel.from_xml_string(variant.transform(mjcf_text) if variant else mjcf_text)
         self.data = mujoco.MjData(self.model)
         names = joint_names()
         mjcf.set_pose(self.model, self.data, names, initial_joint_angles.ravel(), base_pos=(0.0, 0.0, self.start_height))
@@ -71,6 +72,8 @@ class SimRobot:
         self.pad_legs = {mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_GEOM, f"{leg_name}_foot_pad"): index
                          for index, leg_name in enumerate(body.LEG_NAMES)}
         self._wrench = np.zeros(6)  # contact force and torque in the contact frame, normal force first
+        if variant:
+            variant.attach(self)
 
     # ----- driving -----
     def joint_angles(self) -> np.ndarray:

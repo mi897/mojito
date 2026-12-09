@@ -1,0 +1,129 @@
+{
+  "what": "mass and inertia of the front-left leg in the simulator's standing pose at the trot's stance height, for each leg variant (mojito/sim/cable_drive.py). Links are capsules with their mass spread along them; every joint also carries the model's armature (0.001 kg\u00b7m\u00b2) and damping (0.05 N\u00b7m\u00b7s/rad). Placeholder masses.",
+  "servo_mass_kg": 0.06,
+  "knee_servo_offset_m": 0.02,
+  "variants": {
+    "default": {
+      "total_mass_kg": 1.5586,
+      "body_mass_kg": 0.6866,
+      "leg_mass_beyond_hip_pitch_axis_kg": 0.1326,
+      "its_centre_of_mass_from_hip_axis_m": 0.08571770009072208,
+      "leg_mass_beyond_knee_axis_kg": 0.0323,
+      "its_centre_of_mass_from_knee_axis_m": 0.09821981424148604,
+      "joint_armature_kg_m2": {
+        "hip_pitch": 0.001,
+        "knee": 0.001
+      },
+      "links_only_inertia_kg_m2": {
+        "about_hip_pitch": 0.0015078913265306115,
+        "about_knee": 0.0004012613163265307
+      },
+      "with_armature_inertia_kg_m2": {
+        "about_hip_pitch": 0.0025078913265306115,
+        "about_knee": 0.0014012613163265307
+      },
+      "note": "inertia is the mass-matrix diagonal of the joint, so it includes whatever is coupled through the other joints of the leg"
+    },
+    "default_servo_at_knee": {
+      "total_mass_kg": 1.5586,
+      "body_mass_kg": 0.6866,
+      "leg_mass_beyond_hip_pitch_axis_kg": 0.1326,
+      "its_centre_of_mass_from_hip_axis_m": 0.10998113615611635,
+      "leg_mass_beyond_knee_axis_kg": 0.0323,
+      "its_centre_of_mass_from_knee_axis_m": 0.09821981424148604,
+      "joint_armature_kg_m2": {
+        "hip_pitch": 0.001,
+        "knee": 0.001
+      },
+      "links_only_inertia_kg_m2": {
+        "about_hip_pitch": 0.0020515954081632634,
+        "about_knee": 0.0004012613163265305
+      },
+      "with_armature_inertia_kg_m2": {
+        "about_hip_pitch": 0.0030515954081632634,
+        "about_knee": 0.0014012613163265305
+      },
+      "note": "inertia is the mass-matrix diagonal of the joint, so it includes whatever is coupled through the other joints of the leg"
+    },
+    "knee_in_body": {
+      "total_mass_kg": 1.5585999999999998,
+      "body_mass_kg": 0.9266,
+      "leg_mass_beyond_hip_pitch_axis_kg": 0.0726,
+      "its_centre_of_mass_from_hip_axis_m": 0.09782674510541345,
+      "leg_mass_beyond_knee_axis_kg": 0.0323,
+      "its_centre_of_mass_from_knee_axis_m": 0.09821981424148604,
+      "joint_armature_kg_m2": {
+        "hip_pitch": 0.001,
+        "knee": 0.001
+      },
+      "links_only_inertia_kg_m2": {
+        "about_hip_pitch": 0.0010351954081632645,
+        "about_knee": 0.0004012613163265305
+      },
+      "with_armature_inertia_kg_m2": {
+        "about_hip_pitch": 0.0020351954081632645,
+        "about_knee": 0.0014012613163265305
+      },
+      "note": "inertia is the mass-matrix diagonal of the joint, so it includes whatever is coupled through the other joints of the leg"
+    },
+    "both_in_body": {
+      "total_mass_kg": 1.5586000000000002,
+      "body_mass_kg": 1.1665999999999999,
+      "leg_mass_beyond_hip_pitch_axis_kg": 0.0726,
+      "its_centre_of_mass_from_hip_axis_m": 0.09782674510541345,
+      "leg_mass_beyond_knee_axis_kg": 0.0323,
+      "its_centre_of_mass_from_knee_axis_m": 0.09821981424148604,
+      "joint_armature_kg_m2": {
+        "hip_pitch": 0.001,
+        "knee": 0.001
+      },
+      "links_only_inertia_kg_m2": {
+        "about_hip_pitch": 0.0010351954081632645,
+        "about_knee": 0.0004012613163265305
+      },
+      "with_armature_inertia_kg_m2": {
+        "about_hip_pitch": 0.0020351954081632645,
+        "about_knee": 0.0014012613163265305
+      },
+      "note": "inertia is the mass-matrix diagonal of the joint, so it includes whatever is coupled through the other joints of the leg"
+    },
+    "both_in_body_cable": {
+      "total_mass_kg": 1.5590000000000002,
+      "body_mass_kg": 1.1665999999999999,
+      "leg_mass_beyond_hip_pitch_axis_kg": 0.0726,
+      "its_centre_of_mass_from_hip_axis_m": 0.09782674510541345,
+      "leg_mass_beyond_knee_axis_kg": 0.0323,
+      "its_centre_of_mass_from_knee_axis_m": 0.09821981424148604,
+      "joint_armature_kg_m2": {
+        "hip_pitch": 0.001,
+        "knee": 1e-05
+      },
+      "links_only_inertia_kg_m2": {
+        "about_hip_pitch": 0.0010351954081632645,
+        "about_knee": 0.00040126131632653043
+      },
+      "with_armature_inertia_kg_m2": {
+        "about_hip_pitch": 0.0020351954081632645,
+        "about_knee": 0.00041126131632653046
+      },
+      "note": "inertia is the mass-matrix diagonal of the joint, so it includes whatever is coupled through the other joints of the leg",
+      "rigid_cable_reduced": {
+        "about_hip_pitch_links_only": 0.001044244091836734,
+        "about_hip_pitch_with_armature": 0.0020542440918367337,
+        "about_motor_links_only": 0.00040126147632653044,
+        "about_motor_with_armature": 0.0014112614763265305,
+        "meaning": "inertia a servo drives with the string taken as rigid: motor coordinate and hip-pitch coordinate, other joints fixed in the kinematics of the cable (the leg's knee follows)"
+      }
+    }
+  },
+  "provenance": {
+    "git_commit": "c063bdef7688d0250964bbc5b3a272c9e82f25a4",
+    "git_dirty": true,
+    "script": "scripts/torque_study/leg_inertia_audit.py",
+    "argv": [],
+    "python": "3.13.18",
+    "numpy": "2.5.4",
+    "utc": "2026-12-09T06:42:40Z",
+    "mujoco": "3.16.0"
+  }
+}

@@ -61,7 +61,7 @@ def commanded_feet(gait, home, times, stand_time, ramp_time, velocity=(0.0, 0.0)
 
 
 def run_gait(gait, velocity=(0.0, 0.0), yaw_rate=0.0, cycles=4, stand_time=1.0, ramp_time=0.5, design=SIM_QUADRUPED,
-             height=None, masses=None, servo=None, timestep=0.002, contact_force=0.5, record_every=0) -> dict:
+             height=None, masses=None, servo=None, timestep=0.002, contact_force=0.5, record_every=0, variant=None, step_callback=None) -> dict:
     """Walk `gait` at body-frame `velocity` (m/s) and `yaw_rate` (rad/s) and report what the physics did.
 
     design  a placeholders.QuadrupedDesign; height (standing height, m) defaults to design.stance_height and masses
@@ -73,7 +73,7 @@ def run_gait(gait, velocity=(0.0, 0.0), yaw_rate=0.0, cycles=4, stand_time=1.0, 
     "walked" means: body upright within 30 degrees throughout, never lower than half the stance height,
     and the walking phase finished.
     """
-    sim_robot = SimRobot(design, height, masses, timestep)
+    sim_robot = SimRobot(design, height, masses, timestep, variant)
     height = sim_robot.stance_height
     kinematics = sim_robot.kinematics
     servo_model = actuators.Servo(servo or actuators.ServoParams())
@@ -88,12 +88,16 @@ def run_gait(gait, velocity=(0.0, 0.0), yaw_rate=0.0, cycles=4, stand_time=1.0, 
     targets, commanded_contact = commanded_feet(gait, home, times, stand_time, ramp_time, velocity, yaw_rate)
     targets_within_limits = bool(kinematics.reachable(targets).all())
     joint_targets = kinematics.solve(targets).reshape(n_steps, 12)
+    if variant is not None:
+        joint_targets = variant.motor_targets(joint_targets)  # a cable drive: the knee slot holds the motor angle
 
     log = {key: [] for key in ("origin", "rotation", "yaw", "tilt", "torque", "loads", "feet", "feet_body", "saturated", "gap")}
     frames = []
     for step_index in range(n_steps):
         torques = servo_model.step(joint_targets[step_index], sim_robot.joint_angles(), sim_robot.joint_velocities(), timestep)
         sim_robot.step(torques)
+        if step_callback is not None:
+            step_callback(sim_robot, step_index)
         loads = sim_robot.foot_loads()
         origin, rotation, feet_world = sim_robot.origin(), sim_robot.body_rotation(), sim_robot.feet_world()
         log["origin"].append(origin)

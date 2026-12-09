@@ -1,0 +1,484 @@
+{
+  "what": "scripted trot (tuned settings) and crawl through the servo model into the actuated MuJoCo model, at servo torque scale 1.0 and 1.2 (stall torque x scale; kp, kd, latency unchanged). One run per cell. Peak torque is over the walking phase; the fraction is of the limit that run used (1.0: 1.863 N\u00b7m at 5 V). Placeholder everything.",
+  "design_masses_kg": {
+    "body": 0.6866,
+    "hip": 0.0854,
+    "thigh": 0.1003,
+    "shank": 0.0223,
+    "foot": 0.01
+  },
+  "timestep_s": 0.002,
+  "runs": [
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.0,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.2836661406630687,
+      "peak_torque_fraction_of_limit": 0.6889343029920721,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.3854438357244458,
+        "hip_pitch": 0.6583169158115725,
+        "knee": 1.2836661406630687
+      },
+      "measured_forward_velocity_m_s": 0.0005465335865296856,
+      "speed_ratio": null,
+      "max_tilt_deg": 6.617825988703954,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 1.675288131327155
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.0,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.2836661406630687,
+      "peak_torque_fraction_of_limit": 0.5741119191600602,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.3854438357244458,
+        "hip_pitch": 0.6583169158115725,
+        "knee": 1.2836661406630687
+      },
+      "measured_forward_velocity_m_s": 0.0005465335865296856,
+      "speed_ratio": null,
+      "max_tilt_deg": 6.617825988703954,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 1.675288131327155
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.2543316530154887,
+      "peak_torque_fraction_of_limit": 0.6731906963322626,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.4029636854571734,
+        "hip_pitch": 1.0474261231366506,
+        "knee": 1.2543316530154887
+      },
+      "measured_forward_velocity_m_s": 0.036186980391191066,
+      "speed_ratio": 0.7237396078238213,
+      "max_tilt_deg": 6.049129598395974,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 2.098572634430394
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.2543316530154887,
+      "peak_torque_fraction_of_limit": 0.5609922469435522,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.4029636854571734,
+        "hip_pitch": 1.0474261231366506,
+        "knee": 1.2543316530154887
+      },
+      "measured_forward_velocity_m_s": 0.036186980391191066,
+      "speed_ratio": 0.7237396078238213,
+      "max_tilt_deg": 6.049129598395974,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 2.098572634430394
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.4795971134366241,
+      "peak_torque_fraction_of_limit": 0.7940890343403518,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.4802011830743799,
+        "hip_pitch": 1.043799141888694,
+        "knee": 1.4795971134366241
+      },
+      "measured_forward_velocity_m_s": 0.08099235239323842,
+      "speed_ratio": 0.8099235239323841,
+      "max_tilt_deg": 5.720140731236986,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 3.6608510957149076
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.4795971134366241,
+      "peak_torque_fraction_of_limit": 0.6617408619502932,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.4802011830743799,
+        "hip_pitch": 1.043799141888694,
+        "knee": 1.4795971134366241
+      },
+      "measured_forward_velocity_m_s": 0.08099235239323842,
+      "speed_ratio": 0.8099235239323841,
+      "max_tilt_deg": 5.720140731236986,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 3.6608510957149076
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.55341055290195,
+      "peak_torque_fraction_of_limit": 0.8337041716869085,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.49775312520309867,
+        "hip_pitch": 1.1899063630450541,
+        "knee": 1.55341055290195
+      },
+      "measured_forward_velocity_m_s": 0.12771308967413308,
+      "speed_ratio": 0.851420597827554,
+      "max_tilt_deg": 5.8116095874049085,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 5.311098665045228
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.55341055290195,
+      "peak_torque_fraction_of_limit": 0.6947534764057571,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.49775312520309867,
+        "hip_pitch": 1.1899063630450541,
+        "knee": 1.55341055290195
+      },
+      "measured_forward_velocity_m_s": 0.12771308967413308,
+      "speed_ratio": 0.851420597827554,
+      "max_tilt_deg": 5.8116095874049085,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 5.311098665045228
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.6443727383729139,
+      "peak_torque_fraction_of_limit": 0.8825229165777755,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.5505152662458199,
+        "hip_pitch": 1.3286416094749682,
+        "knee": 1.6443727383729139
+      },
+      "measured_forward_velocity_m_s": 0.17407205134217862,
+      "speed_ratio": 0.8703602567108931,
+      "max_tilt_deg": 5.963310611348461,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 6.781534461248201
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.6443727383729139,
+      "peak_torque_fraction_of_limit": 0.735435763814813,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.5505152662458199,
+        "hip_pitch": 1.3286416094749682,
+        "knee": 1.6443727383729139
+      },
+      "measured_forward_velocity_m_s": 0.17407205134217862,
+      "speed_ratio": 0.8703602567108931,
+      "max_tilt_deg": 5.963310611348461,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 6.781534461248201
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": false,
+      "peak_torque_nm": 1.8632635,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.21372549019607842,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.5503548660594537,
+        "hip_pitch": 1.5278179353122692,
+        "knee": 1.8632635
+      },
+      "measured_forward_velocity_m_s": 0.24780063668975516,
+      "speed_ratio": 0.8260021222991839,
+      "max_tilt_deg": 6.624269741784424,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 10.475483496958926
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": false,
+      "peak_torque_nm": 2.2359161999999997,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.05568627450980392,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.5552291179434012,
+        "hip_pitch": 1.6845594737308165,
+        "knee": 2.2359161999999997
+      },
+      "measured_forward_velocity_m_s": 0.24770356043403488,
+      "speed_ratio": 0.8256785347801163,
+      "max_tilt_deg": 6.703269577972452,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 10.026314572367225
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.0,
+      "commanded_yaw_rate_rad_s": 0.6,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.5948169047292613,
+      "peak_torque_fraction_of_limit": 0.8559266602545809,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 1.2542402635721868,
+        "hip_pitch": 1.1061208698383393,
+        "knee": 1.5948169047292613
+      },
+      "measured_forward_velocity_m_s": -0.002481188272683757,
+      "speed_ratio": null,
+      "max_tilt_deg": 6.280334387146103,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 3.505944405283933
+    },
+    {
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.0,
+      "commanded_yaw_rate_rad_s": 0.6,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.5948169047292613,
+      "peak_torque_fraction_of_limit": 0.7132722168788175,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 1.2542402635721868,
+        "hip_pitch": 1.1061208698383393,
+        "knee": 1.5948169047292613
+      },
+      "measured_forward_velocity_m_s": -0.002481188272683757,
+      "speed_ratio": null,
+      "max_tilt_deg": 6.280334387146103,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 3.505944405283933
+    },
+    {
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.0,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.6662326822243703,
+      "peak_torque_fraction_of_limit": 0.8942549898199424,
+      "fraction_of_walking_saturated": 0.003,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.6258930551054049,
+        "hip_pitch": 0.8551325533531539,
+        "knee": 1.6662326822243703
+      },
+      "measured_forward_velocity_m_s": -0.009560914723230781,
+      "speed_ratio": null,
+      "max_tilt_deg": 4.529138292530577,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 11.198713435430292
+    },
+    {
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.0,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.6662326822243703,
+      "peak_torque_fraction_of_limit": 0.7452124915166187,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.6258930551054049,
+        "hip_pitch": 0.8551558223397646,
+        "knee": 1.6662326822243703
+      },
+      "measured_forward_velocity_m_s": -0.009567148437644616,
+      "speed_ratio": null,
+      "max_tilt_deg": 4.528698417530855,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 11.198031773475433
+    },
+    {
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.7393416885729966,
+      "peak_torque_fraction_of_limit": 0.9334920630243638,
+      "fraction_of_walking_saturated": 0.016,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.7049672005042499,
+        "hip_pitch": 0.8872122420729809,
+        "knee": 1.7393416885729966
+      },
+      "measured_forward_velocity_m_s": 0.01060204944556247,
+      "speed_ratio": 0.5301024722781235,
+      "max_tilt_deg": 4.085041790553331,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 12.27387789876067
+    },
+    {
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.7665346851190034,
+      "peak_torque_fraction_of_limit": 0.7900719557910997,
+      "fraction_of_walking_saturated": 0.0,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.7056190611423558,
+        "hip_pitch": 0.8948742074013173,
+        "knee": 1.7665346851190034
+      },
+      "measured_forward_velocity_m_s": 0.010313966039473576,
+      "speed_ratio": 0.5156983019736788,
+      "max_tilt_deg": 4.047070324340955,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 12.193387970773621
+    },
+    {
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.7463764705216729,
+      "peak_torque_fraction_of_limit": 0.9372675794495373,
+      "fraction_of_walking_saturated": 0.0265,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.8385981814884124,
+        "hip_pitch": 0.9726865142706753,
+        "knee": 1.7463764705216729
+      },
+      "measured_forward_velocity_m_s": 0.02892896977893647,
+      "speed_ratio": 0.7232242444734117,
+      "max_tilt_deg": 3.279150702032212,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 13.219822030926492
+    },
+    {
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.7777965287559585,
+      "peak_torque_fraction_of_limit": 0.7951087472580407,
+      "fraction_of_walking_saturated": 0.002,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.837459018206462,
+        "hip_pitch": 0.971728669445038,
+        "knee": 1.7777965287559585
+      },
+      "measured_forward_velocity_m_s": 0.028352276210891172,
+      "speed_ratio": 0.7088069052722793,
+      "max_tilt_deg": 3.2146592290047167,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 12.955544550122589
+    },
+    {
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.08,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "peak_torque_nm": 1.6686461844111262,
+      "peak_torque_fraction_of_limit": 0.8955502989304123,
+      "fraction_of_walking_saturated": 0.027,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.9146961098244955,
+        "hip_pitch": 1.0849810690722932,
+        "knee": 1.6686461844111262
+      },
+      "measured_forward_velocity_m_s": 0.06425706808454952,
+      "speed_ratio": 0.803213351056869,
+      "max_tilt_deg": 4.001226164566579,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 14.382885977632096
+    },
+    {
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.08,
+      "commanded_yaw_rate_rad_s": 0.0,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "peak_torque_nm": 1.6987619858098797,
+      "peak_torque_fraction_of_limit": 0.7597610258425069,
+      "fraction_of_walking_saturated": 0.013,
+      "peak_torque_nm_by_joint": {
+        "abduction": 0.9218367964637817,
+        "hip_pitch": 1.0896215356510806,
+        "knee": 1.6987619858098797
+      },
+      "measured_forward_velocity_m_s": 0.06443005249022442,
+      "speed_ratio": 0.8053756561278053,
+      "max_tilt_deg": 4.002909953360427,
+      "feet_down_min": 2,
+      "max_joint_gap_deg": 13.83230737317829
+    }
+  ],
+  "provenance": {
+    "git_commit": "c063bdef7688d0250964bbc5b3a272c9e82f25a4",
+    "git_dirty": true,
+    "script": "scripts/torque_study/torque_headroom.py",
+    "argv": [],
+    "python": "3.13.18",
+    "numpy": "2.5.4",
+    "utc": "2026-12-09T06:47:25Z"
+  }
+}

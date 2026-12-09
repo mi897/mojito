@@ -1,0 +1,3494 @@
+{
+  "what": "swing-torque decomposition and sensitivity to leg mass and servo armature, scripted trot at 0.15 m/s, one run per cell, servo torque scale 1.0. Swing = foot load at most 0.5 N. Terms: servo torque = link inertia x qacc + armature x qacc + gravity and Coriolis - damping - contact. Placeholder masses, armature 1e-3 kg\u00b7m\u00b2 (a placeholder, not a servo figure), damping 0.05.",
+  "commanded_velocity_m_s": 0.15,
+  "runs": [
+    {
+      "label": "decomposition_default",
+      "link_mass_scale": 1.0,
+      "armature_scale": 1.0,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 0.8337041716869085,
+      "fraction_of_walking_saturated": 0.0,
+      "speed_ratio": 0.851420597827554,
+      "max_tilt_deg": 5.8116095874049085,
+      "total_mass_kg": 1.5586,
+      "leg_steps_swing": 2582,
+      "leg_steps_stance": 7618,
+      "equation_of_motion_residual_rms_nm": 1.2293145525231868e-16,
+      "equation_of_motion_residual_peak_nm": 2.3314683517128287e-15,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.2238991490786481,
+          "hip_pitch": 1.0469562672836508,
+          "knee": 0.9001859909842501
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.091281654954898,
+          "hip_pitch": 0.25747793191471285,
+          "knee": 0.24191780038318028
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.05849015342646974,
+            "hip_pitch": 0.14597409725989868,
+            "knee": 0.06520831293114863
+          },
+          "armature": {
+            "abduction": 0.04004963582701978,
+            "hip_pitch": 0.12189141394601583,
+            "knee": 0.18512162444765368
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.08792594882629277,
+            "hip_pitch": 0.07509304307372876,
+            "knee": 0.02764948371851121
+          },
+          "joint_damping": {
+            "abduction": 0.0026466146932502457,
+            "hip_pitch": 0.07057590636127455,
+            "knee": 0.041254835061002734
+          },
+          "contact": {
+            "abduction": 0.0014868765479447382,
+            "hip_pitch": 0.002927907693769521,
+            "knee": 0.0030035452631805835
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.23270881856605646,
+            "hip_pitch": 0.6117543227497526,
+            "knee": 0.26722616365340934
+          },
+          "armature": {
+            "abduction": 0.12066894244485368,
+            "hip_pitch": 0.502691382795428,
+            "knee": 0.6996300733880114
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.09397161958157813,
+            "hip_pitch": 0.10180459758922467,
+            "knee": 0.032303807920412916
+          },
+          "joint_damping": {
+            "abduction": 0.008665911995729922,
+            "hip_pitch": 0.12783119925556005,
+            "knee": 0.08727267265339446
+          },
+          "contact": {
+            "abduction": 0.02410771010999197,
+            "hip_pitch": 0.04863975874435956,
+            "knee": 0.05151303400058423
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.49775312520309867,
+          "hip_pitch": 1.1899063630450541,
+          "knee": 1.55341055290195
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.1512892108676064,
+          "hip_pitch": 0.4593310022107072,
+          "knee": 0.7299277479550504
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.03086595216127066,
+            "hip_pitch": 0.053804201994198116,
+            "knee": 0.02456047275035387
+          },
+          "armature": {
+            "abduction": 0.016911971239206503,
+            "hip_pitch": 0.062030303519991246,
+            "knee": 0.07477842528067369
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.08596892492203029,
+            "hip_pitch": 0.0744590370909266,
+            "knee": 0.026554083004631926
+          },
+          "joint_damping": {
+            "abduction": 0.002444978249646899,
+            "hip_pitch": 0.04769369998393016,
+            "knee": 0.02163925124197624
+          },
+          "contact": {
+            "abduction": 0.22383654090157148,
+            "hip_pitch": 0.413036022526225,
+            "knee": 0.7447882417849057
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.16994218474771106,
+            "hip_pitch": 0.3014811559342177,
+            "knee": 0.17301875079301526
+          },
+          "armature": {
+            "abduction": 0.1125290604790416,
+            "hip_pitch": 0.33164377828567376,
+            "knee": 0.4660476664424027
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.09245950877545306,
+            "hip_pitch": 0.10161767000203097,
+            "knee": 0.032751007846193995
+          },
+          "joint_damping": {
+            "abduction": 0.008511429917070127,
+            "hip_pitch": 0.1450850420640138,
+            "knee": 0.09424323727896558
+          },
+          "contact": {
+            "abduction": 0.5788689175512571,
+            "hip_pitch": 0.9537924496957492,
+            "knee": 1.5148070122565702
+          }
+        }
+      }
+    },
+    {
+      "label": "decomposition_both_in_body",
+      "link_mass_scale": 1.0,
+      "armature_scale": 1.0,
+      "knee_cable": false,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 0.8250861241492354,
+      "fraction_of_walking_saturated": 0.0,
+      "speed_ratio": 0.8531379378958628,
+      "max_tilt_deg": 5.5629048598142665,
+      "total_mass_kg": 1.5586000000000002,
+      "leg_steps_swing": 2623,
+      "leg_steps_stance": 7577,
+      "equation_of_motion_residual_rms_nm": 1.2154964603304736e-16,
+      "equation_of_motion_residual_peak_nm": 1.4849232954361469e-15,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.18847754480101658,
+          "hip_pitch": 0.9965595393579542,
+          "knee": 0.8703349791177328
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.06389095634329305,
+          "hip_pitch": 0.2626043329122124,
+          "knee": 0.23720827895551153
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.04575863565453192,
+            "hip_pitch": 0.12095505244662064,
+            "knee": 0.06353219571507114
+          },
+          "armature": {
+            "abduction": 0.04180246568770138,
+            "hip_pitch": 0.1448879928233667,
+            "knee": 0.18326622647306254
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04317753432718115,
+            "hip_pitch": 0.03921841831097155,
+            "knee": 0.02775900108315501
+          },
+          "joint_damping": {
+            "abduction": 0.002604720563862053,
+            "hip_pitch": 0.07154730132699573,
+            "knee": 0.04166251421975222
+          },
+          "contact": {
+            "abduction": 0.0022575987000208755,
+            "hip_pitch": 0.003419232847037255,
+            "knee": 0.003538485465201228
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.17692463829768332,
+            "hip_pitch": 0.4658418724643053,
+            "knee": 0.2660132934697125
+          },
+          "armature": {
+            "abduction": 0.12395765989604368,
+            "hip_pitch": 0.5532644518985074,
+            "knee": 0.6610338032706975
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.047385020924708574,
+            "hip_pitch": 0.05863203345341475,
+            "knee": 0.032624054462207036
+          },
+          "joint_damping": {
+            "abduction": 0.007293866064219207,
+            "hip_pitch": 0.13565889613463278,
+            "knee": 0.08383855646236425
+          },
+          "contact": {
+            "abduction": 0.04539051774033796,
+            "hip_pitch": 0.06594137936975263,
+            "knee": 0.06701208724829871
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.5843855018534995,
+          "hip_pitch": 1.1411430860054494,
+          "knee": 1.537352859483739
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.2006353596750812,
+          "hip_pitch": 0.4307061832349701,
+          "knee": 0.7353565188501976
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.02058506747618306,
+            "hip_pitch": 0.04062089603604973,
+            "knee": 0.024778535221787364
+          },
+          "armature": {
+            "abduction": 0.020189378952029803,
+            "hip_pitch": 0.06915499753538297,
+            "knee": 0.07417809998249864
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04199516604402473,
+            "hip_pitch": 0.03950721367254257,
+            "knee": 0.026456359534267886
+          },
+          "joint_damping": {
+            "abduction": 0.002687070879607706,
+            "hip_pitch": 0.04713740388123683,
+            "knee": 0.021068412782514718
+          },
+          "contact": {
+            "abduction": 0.23787707125396204,
+            "hip_pitch": 0.3853757369343452,
+            "knee": 0.7503176848975537
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.12667082558540924,
+            "hip_pitch": 0.2152750296625584,
+            "knee": 0.17457631294822346
+          },
+          "armature": {
+            "abduction": 0.12100553263654439,
+            "hip_pitch": 0.36252802099616105,
+            "knee": 0.4540848730486628
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04649542030373813,
+            "hip_pitch": 0.05850835708757957,
+            "knee": 0.03280432841390077
+          },
+          "joint_damping": {
+            "abduction": 0.010038482788397168,
+            "hip_pitch": 0.1439531590684527,
+            "knee": 0.08700400691476577
+          },
+          "contact": {
+            "abduction": 0.6186340882760755,
+            "hip_pitch": 0.9185643625716599,
+            "knee": 1.482146632724657
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass1_armature1",
+      "link_mass_scale": 1.0,
+      "armature_scale": 1.0,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 0.8337041716869085,
+      "fraction_of_walking_saturated": 0.0,
+      "speed_ratio": 0.851420597827554,
+      "max_tilt_deg": 5.8116095874049085,
+      "total_mass_kg": 1.5586,
+      "leg_steps_swing": 2582,
+      "leg_steps_stance": 7618,
+      "equation_of_motion_residual_rms_nm": 1.2293145525231868e-16,
+      "equation_of_motion_residual_peak_nm": 2.3314683517128287e-15,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.2238991490786481,
+          "hip_pitch": 1.0469562672836508,
+          "knee": 0.9001859909842501
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.091281654954898,
+          "hip_pitch": 0.25747793191471285,
+          "knee": 0.24191780038318028
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.05849015342646974,
+            "hip_pitch": 0.14597409725989868,
+            "knee": 0.06520831293114863
+          },
+          "armature": {
+            "abduction": 0.04004963582701978,
+            "hip_pitch": 0.12189141394601583,
+            "knee": 0.18512162444765368
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.08792594882629277,
+            "hip_pitch": 0.07509304307372876,
+            "knee": 0.02764948371851121
+          },
+          "joint_damping": {
+            "abduction": 0.0026466146932502457,
+            "hip_pitch": 0.07057590636127455,
+            "knee": 0.041254835061002734
+          },
+          "contact": {
+            "abduction": 0.0014868765479447382,
+            "hip_pitch": 0.002927907693769521,
+            "knee": 0.0030035452631805835
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.23270881856605646,
+            "hip_pitch": 0.6117543227497526,
+            "knee": 0.26722616365340934
+          },
+          "armature": {
+            "abduction": 0.12066894244485368,
+            "hip_pitch": 0.502691382795428,
+            "knee": 0.6996300733880114
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.09397161958157813,
+            "hip_pitch": 0.10180459758922467,
+            "knee": 0.032303807920412916
+          },
+          "joint_damping": {
+            "abduction": 0.008665911995729922,
+            "hip_pitch": 0.12783119925556005,
+            "knee": 0.08727267265339446
+          },
+          "contact": {
+            "abduction": 0.02410771010999197,
+            "hip_pitch": 0.04863975874435956,
+            "knee": 0.05151303400058423
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.49775312520309867,
+          "hip_pitch": 1.1899063630450541,
+          "knee": 1.55341055290195
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.1512892108676064,
+          "hip_pitch": 0.4593310022107072,
+          "knee": 0.7299277479550504
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.03086595216127066,
+            "hip_pitch": 0.053804201994198116,
+            "knee": 0.02456047275035387
+          },
+          "armature": {
+            "abduction": 0.016911971239206503,
+            "hip_pitch": 0.062030303519991246,
+            "knee": 0.07477842528067369
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.08596892492203029,
+            "hip_pitch": 0.0744590370909266,
+            "knee": 0.026554083004631926
+          },
+          "joint_damping": {
+            "abduction": 0.002444978249646899,
+            "hip_pitch": 0.04769369998393016,
+            "knee": 0.02163925124197624
+          },
+          "contact": {
+            "abduction": 0.22383654090157148,
+            "hip_pitch": 0.413036022526225,
+            "knee": 0.7447882417849057
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.16994218474771106,
+            "hip_pitch": 0.3014811559342177,
+            "knee": 0.17301875079301526
+          },
+          "armature": {
+            "abduction": 0.1125290604790416,
+            "hip_pitch": 0.33164377828567376,
+            "knee": 0.4660476664424027
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.09245950877545306,
+            "hip_pitch": 0.10161767000203097,
+            "knee": 0.032751007846193995
+          },
+          "joint_damping": {
+            "abduction": 0.008511429917070127,
+            "hip_pitch": 0.1450850420640138,
+            "knee": 0.09424323727896558
+          },
+          "contact": {
+            "abduction": 0.5788689175512571,
+            "hip_pitch": 0.9537924496957492,
+            "knee": 1.5148070122565702
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass1_armature0.3",
+      "link_mass_scale": 1.0,
+      "armature_scale": 0.3,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.9980392156862745,
+      "speed_ratio": -0.8145401748868555,
+      "max_tilt_deg": 6.882298289637859,
+      "total_mass_kg": 1.5586,
+      "leg_steps_swing": 6029,
+      "leg_steps_stance": 4171,
+      "equation_of_motion_residual_rms_nm": 9.510290798407104e-16,
+      "equation_of_motion_residual_peak_nm": 1.532107773982716e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.6922921514674243,
+          "hip_pitch": 1.0944125266081135,
+          "knee": 1.7359342869646235
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.9501480538719067,
+            "hip_pitch": 0.7583178594965022,
+            "knee": 0.919871912484277
+          },
+          "armature": {
+            "abduction": 0.8972819880083468,
+            "hip_pitch": 0.4028427318307994,
+            "knee": 0.9527264353412609
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.08624635590365971,
+            "hip_pitch": 0.07621747040910423,
+            "knee": 0.02848462195403234
+          },
+          "joint_damping": {
+            "abduction": 0.12679412466548842,
+            "hip_pitch": 0.08298897824462251,
+            "knee": 0.13989524168730302
+          },
+          "contact": {
+            "abduction": 0.004081731322465964,
+            "hip_pitch": 0.0035209718677665348,
+            "knee": 0.003022190691273963
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.463683439997293,
+            "hip_pitch": 1.5444468895862336,
+            "knee": 1.1874356282875964
+          },
+          "armature": {
+            "abduction": 1.4913833243299301,
+            "hip_pitch": 0.8385537389289678,
+            "knee": 1.2322746207613815
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.11014038645498433,
+            "hip_pitch": 0.1154254471808446,
+            "knee": 0.03904279149552864
+          },
+          "joint_damping": {
+            "abduction": 0.2683606490935917,
+            "hip_pitch": 0.2161579959998762,
+            "knee": 0.2779723131132214
+          },
+          "contact": {
+            "abduction": 0.09434770061265774,
+            "hip_pitch": 0.09155858440196946,
+            "knee": 0.07484877429544222
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.460803308184269,
+          "hip_pitch": 0.9474552688337308,
+          "knee": 1.4564938220786396
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.35280186260993335,
+            "hip_pitch": 0.41331075087827956,
+            "knee": 0.28586365770615385
+          },
+          "armature": {
+            "abduction": 0.5793197134626894,
+            "hip_pitch": 0.26297245714640577,
+            "knee": 0.38403982084244576
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.08578994740545082,
+            "hip_pitch": 0.07411594018348364,
+            "knee": 0.027319475641142604
+          },
+          "joint_damping": {
+            "abduction": 0.09481698747833611,
+            "hip_pitch": 0.06571332861892394,
+            "knee": 0.08026682964553981
+          },
+          "contact": {
+            "abduction": 1.0999137984755858,
+            "hip_pitch": 0.5843966242430222,
+            "knee": 1.2904547029266946
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.3542766448277697,
+            "hip_pitch": 1.6018973788107203,
+            "knee": 1.1738390935376712
+          },
+          "armature": {
+            "abduction": 1.3492559438861629,
+            "hip_pitch": 0.8315596535012928,
+            "knee": 1.2444905490877
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.11512432478140905,
+            "hip_pitch": 0.11533671148437684,
+            "knee": 0.03541360185870507
+          },
+          "joint_damping": {
+            "abduction": 0.25693802306690783,
+            "hip_pitch": 0.18809133445602333,
+            "knee": 0.2530499805823483
+          },
+          "contact": {
+            "abduction": 2.237764544811257,
+            "hip_pitch": 1.7646220667759014,
+            "knee": 2.1053920667200843
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass1_armature0.1",
+      "link_mass_scale": 1.0,
+      "armature_scale": 0.1,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -4.435069050620342,
+      "max_tilt_deg": 6.382385674732765,
+      "total_mass_kg": 1.5586,
+      "leg_steps_swing": 6955,
+      "leg_steps_stance": 3245,
+      "equation_of_motion_residual_rms_nm": 1.1283549467268841e-15,
+      "equation_of_motion_residual_peak_nm": 2.220446049250313e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.6963110958645293,
+          "hip_pitch": 1.4994338671538756,
+          "knee": 1.8301967492148241
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 1.4281338209370158,
+            "hip_pitch": 1.3700982929675127,
+            "knee": 1.5111265178809228
+          },
+          "armature": {
+            "abduction": 0.46248220701211257,
+            "hip_pitch": 0.22888719058609133,
+            "knee": 0.524186447564662
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.0930972146693422,
+            "hip_pitch": 0.07912385169328269,
+            "knee": 0.030889063959746443
+          },
+          "joint_damping": {
+            "abduction": 0.18374994375737622,
+            "hip_pitch": 0.11056523153127751,
+            "knee": 0.2112038212819247
+          },
+          "contact": {
+            "abduction": 0.0047649806953405,
+            "hip_pitch": 0.002016147820121417,
+            "knee": 0.003297807525000179
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.9405864585674297,
+            "hip_pitch": 1.9231462485922057,
+            "knee": 1.6749592636670703
+          },
+          "armature": {
+            "abduction": 0.8291445186571249,
+            "hip_pitch": 0.4487975933108116,
+            "knee": 0.6989112116545309
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.13951294266017705,
+            "hip_pitch": 0.1374297523238997,
+            "knee": 0.05003774580789512
+          },
+          "joint_damping": {
+            "abduction": 0.4278691077419208,
+            "hip_pitch": 0.2911123896026956,
+            "knee": 0.3857630072754754
+          },
+          "contact": {
+            "abduction": 0.10529502043298543,
+            "hip_pitch": 0.08645788443430799,
+            "knee": 0.06700921647445969
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.6405925168159328,
+          "hip_pitch": 1.4339594276038485,
+          "knee": 1.8098236069638207
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.636082485788771,
+            "hip_pitch": 1.0526547552028578,
+            "knee": 0.7064848586774853
+          },
+          "armature": {
+            "abduction": 0.3239688312529839,
+            "hip_pitch": 0.1750281236431054,
+            "knee": 0.28291728059374366
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.09129558087609956,
+            "hip_pitch": 0.07799051937044615,
+            "knee": 0.029765494542979946
+          },
+          "joint_damping": {
+            "abduction": 0.15986417142307532,
+            "hip_pitch": 0.10655787290247334,
+            "knee": 0.16260496294717092
+          },
+          "contact": {
+            "abduction": 1.3851139992456525,
+            "hip_pitch": 0.8501994297626675,
+            "knee": 1.724567045478059
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.7146992853082026,
+            "hip_pitch": 2.7411404444140937,
+            "knee": 1.8869221138530134
+          },
+          "armature": {
+            "abduction": 0.7662954364891621,
+            "hip_pitch": 0.442923596308272,
+            "knee": 0.7153426974382743
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.14426335690971356,
+            "hip_pitch": 0.1301649343766154,
+            "knee": 0.043141308617446576
+          },
+          "joint_damping": {
+            "abduction": 0.41046575050273015,
+            "hip_pitch": 0.285527882961892,
+            "knee": 0.4083632354241816
+          },
+          "contact": {
+            "abduction": 2.9241211745456646,
+            "hip_pitch": 2.1606751498166497,
+            "knee": 2.4478961079077752
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass1_armature0",
+      "link_mass_scale": 1.0,
+      "armature_scale": 0.0,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -6.939761165110774,
+      "max_tilt_deg": 6.810162063564563,
+      "total_mass_kg": 1.5586,
+      "leg_steps_swing": 7122,
+      "leg_steps_stance": 3078,
+      "equation_of_motion_residual_rms_nm": 1.4280662419959106e-15,
+      "equation_of_motion_residual_peak_nm": 2.398081733190338e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7349923985058293,
+          "hip_pitch": 1.6383513293008605,
+          "knee": 1.8361188044276846
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 1.9589687157496278,
+            "hip_pitch": 1.7556698392119479,
+            "knee": 2.103065593168341
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.09947773095423397,
+            "hip_pitch": 0.08258038960449261,
+            "knee": 0.03378949719941455
+          },
+          "joint_damping": {
+            "abduction": 0.2391273631343341,
+            "hip_pitch": 0.13714532023568296,
+            "knee": 0.27759909926905196
+          },
+          "contact": {
+            "abduction": 0.005576888794462548,
+            "hip_pitch": 0.001642157913389802,
+            "knee": 0.003964027277329947
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 2.563765368984284,
+            "hip_pitch": 2.295544553030408,
+            "knee": 2.413455742351357
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.17032981410315998,
+            "hip_pitch": 0.15398278463238607,
+            "knee": 0.0658143669196403
+          },
+          "joint_damping": {
+            "abduction": 0.5773397801463189,
+            "hip_pitch": 0.34395067596918333,
+            "knee": 0.5217379827136502
+          },
+          "contact": {
+            "abduction": 0.10197470071647989,
+            "hip_pitch": 0.05859070425085195,
+            "knee": 0.07652540006978198
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.6793299365633356,
+          "hip_pitch": 1.497509055042247,
+          "knee": 1.7492524352987693
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.9405127312042383,
+            "hip_pitch": 1.3462272488354352,
+            "knee": 1.0429034080906177
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.09556743565507955,
+            "hip_pitch": 0.08302652478932716,
+            "knee": 0.032064235216956394
+          },
+          "joint_damping": {
+            "abduction": 0.21063694707281688,
+            "hip_pitch": 0.12997695550162577,
+            "knee": 0.209133826681243
+          },
+          "contact": {
+            "abduction": 1.6224869451549733,
+            "hip_pitch": 0.8091607799751184,
+            "knee": 1.7935965418109434
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 2.3226002717686844,
+            "hip_pitch": 3.3299484145140905,
+            "knee": 2.8570190633861534
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.17011756460122504,
+            "hip_pitch": 0.1505904084004418,
+            "knee": 0.06053264573813981
+          },
+          "joint_damping": {
+            "abduction": 0.543033616248977,
+            "hip_pitch": 0.3312573324221104,
+            "knee": 0.5352599072997849
+          },
+          "contact": {
+            "abduction": 3.611794080340953,
+            "hip_pitch": 2.1405029380313527,
+            "knee": 2.6996783944212486
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.5_armature1",
+      "link_mass_scale": 0.5,
+      "armature_scale": 1.0,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 0.8222909001031574,
+      "fraction_of_walking_saturated": 0.0,
+      "speed_ratio": 0.8011930591695268,
+      "max_tilt_deg": 5.283220625737739,
+      "total_mass_kg": 1.5585999999999998,
+      "leg_steps_swing": 2358,
+      "leg_steps_stance": 7842,
+      "equation_of_motion_residual_rms_nm": 7.549888738573038e-08,
+      "equation_of_motion_residual_peak_nm": 9.73574527277088e-06,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.17941958745904363,
+          "hip_pitch": 0.9125333918584922,
+          "knee": 0.8459486505877363
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.06572297707746999,
+          "hip_pitch": 0.26584387716271723,
+          "knee": 0.260158365698529
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.03968225659175551,
+            "hip_pitch": 0.10563928018370816,
+            "knee": 0.04209742342913739
+          },
+          "armature": {
+            "abduction": 0.04895988872289934,
+            "hip_pitch": 0.16520478048944667,
+            "knee": 0.22890197417274366
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04396762024448468,
+            "hip_pitch": 0.03746867231373528,
+            "knee": 0.013935576247330876
+          },
+          "joint_damping": {
+            "abduction": 0.002721591179363218,
+            "hip_pitch": 0.07396445795400274,
+            "knee": 0.04352815579974877
+          },
+          "contact": {
+            "abduction": 0.0013832706709319767,
+            "hip_pitch": 0.0033668514568777268,
+            "knee": 0.0029468599828707445
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.14090266191867673,
+            "hip_pitch": 0.39037501431782823,
+            "knee": 0.15307094852013403
+          },
+          "armature": {
+            "abduction": 0.1347575875767364,
+            "hip_pitch": 0.5604982845381676,
+            "knee": 0.7047463487815627
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.046816840932683346,
+            "hip_pitch": 0.05080721027079382,
+            "knee": 0.016263637516878558
+          },
+          "joint_damping": {
+            "abduction": 0.008040615656038887,
+            "hip_pitch": 0.13046989717401467,
+            "knee": 0.09538426663486421
+          },
+          "contact": {
+            "abduction": 0.02229979816012528,
+            "hip_pitch": 0.055931848729457875,
+            "knee": 0.047015377136078826
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.5143905771954662,
+          "hip_pitch": 1.1091616711727668,
+          "knee": 1.5321446205443594
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.19660498690173636,
+          "hip_pitch": 0.40666854460394314,
+          "knee": 0.7262121584390697
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.01620912575006639,
+            "hip_pitch": 0.032131941707043164,
+            "knee": 0.01346276624223142
+          },
+          "armature": {
+            "abduction": 0.01881665430147831,
+            "hip_pitch": 0.06997495886191936,
+            "knee": 0.0755226384968218
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04308355227135402,
+            "hip_pitch": 0.037507806873479196,
+            "knee": 0.013214803491201967
+          },
+          "joint_damping": {
+            "abduction": 0.0023443141079579474,
+            "hip_pitch": 0.04706511601166901,
+            "knee": 0.021103411394991955
+          },
+          "contact": {
+            "abduction": 0.23476313871410734,
+            "hip_pitch": 0.3533335184090849,
+            "knee": 0.7281901298854646
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.10127747501349353,
+            "hip_pitch": 0.20565491479049647,
+            "knee": 0.10961221918511499
+          },
+          "armature": {
+            "abduction": 0.11956963555732364,
+            "hip_pitch": 0.3632857297434395,
+            "knee": 0.5050034848015179
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04603440777140344,
+            "hip_pitch": 0.050831659227379325,
+            "knee": 0.016306108464137534
+          },
+          "joint_damping": {
+            "abduction": 0.011436960896772846,
+            "hip_pitch": 0.14381683485836078,
+            "knee": 0.09412332580705786
+          },
+          "contact": {
+            "abduction": 0.5610613269110067,
+            "hip_pitch": 0.8827593810174108,
+            "knee": 1.4617717281947198
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.5_armature0.3",
+      "link_mass_scale": 0.5,
+      "armature_scale": 0.3,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -0.6013989403094682,
+      "max_tilt_deg": 6.91135994796838,
+      "total_mass_kg": 1.5585999999999998,
+      "leg_steps_swing": 5733,
+      "leg_steps_stance": 4467,
+      "equation_of_motion_residual_rms_nm": 1.1248976920524059e-15,
+      "equation_of_motion_residual_peak_nm": 1.687538997430238e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7553935812129644,
+          "hip_pitch": 1.6385419894787336,
+          "knee": 1.7947198132670845
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.891807380464084,
+            "hip_pitch": 1.0148421064374624,
+            "knee": 0.6196753290785109
+          },
+          "armature": {
+            "abduction": 1.0437843516844365,
+            "hip_pitch": 0.7380885872488534,
+            "knee": 1.3637239308248639
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04394961154420998,
+            "hip_pitch": 0.03817676963565596,
+            "knee": 0.015179443005682783
+          },
+          "joint_damping": {
+            "abduction": 0.1466907887242785,
+            "hip_pitch": 0.12076562330778924,
+            "knee": 0.19061968180736405
+          },
+          "contact": {
+            "abduction": 0.0036925727936668665,
+            "hip_pitch": 0.0020710765307169377,
+            "knee": 0.003381981505032404
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.4274156458527316,
+            "hip_pitch": 1.422621146066982,
+            "knee": 0.9237235230788041
+          },
+          "armature": {
+            "abduction": 1.726934368381818,
+            "hip_pitch": 1.1601247078705474,
+            "knee": 1.6626993673055939
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.0628869165407567,
+            "hip_pitch": 0.06246316501329448,
+            "knee": 0.02283070268047971
+          },
+          "joint_damping": {
+            "abduction": 0.28621448930798177,
+            "hip_pitch": 0.25553597484849544,
+            "knee": 0.34093714127470426
+          },
+          "contact": {
+            "abduction": 0.10679347199307095,
+            "hip_pitch": 0.07997046708076129,
+            "knee": 0.09780975432574066
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.349913118450358,
+          "hip_pitch": 0.9828721990918435,
+          "knee": 1.3700300828198895
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.21594271849862612,
+            "hip_pitch": 0.34090350694762583,
+            "knee": 0.1597807590988032
+          },
+          "armature": {
+            "abduction": 0.5842773806936309,
+            "hip_pitch": 0.33037388898163333,
+            "knee": 0.4536726880444799
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04318063121608479,
+            "hip_pitch": 0.03731424533373042,
+            "knee": 0.01376805094188411
+          },
+          "joint_damping": {
+            "abduction": 0.09250059996069698,
+            "hip_pitch": 0.07445999124012415,
+            "knee": 0.08368015177007339
+          },
+          "contact": {
+            "abduction": 0.9256063299289589,
+            "hip_pitch": 0.5775617645322186,
+            "knee": 1.195145729729848
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.9681915190591946,
+            "hip_pitch": 1.4514847062562,
+            "knee": 0.8919094572035255
+          },
+          "armature": {
+            "abduction": 1.6446422842419808,
+            "hip_pitch": 1.1898498967034354,
+            "knee": 1.6983760201728377
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.05987603286650546,
+            "hip_pitch": 0.06268632618250056,
+            "knee": 0.02084861199666163
+          },
+          "joint_damping": {
+            "abduction": 0.3180779419818066,
+            "hip_pitch": 0.26783417665098985,
+            "knee": 0.29213227631562744
+          },
+          "contact": {
+            "abduction": 1.835995589772354,
+            "hip_pitch": 1.6049922082559576,
+            "knee": 2.233161398057489
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.5_armature0.1",
+      "link_mass_scale": 0.5,
+      "armature_scale": 0.1,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -4.340224963080662,
+      "max_tilt_deg": 7.679533869157171,
+      "total_mass_kg": 1.5585999999999998,
+      "leg_steps_swing": 7068,
+      "leg_steps_stance": 3132,
+      "equation_of_motion_residual_rms_nm": 1.133596237315066e-15,
+      "equation_of_motion_residual_peak_nm": 2.2870594307278225e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.719708246669388,
+          "hip_pitch": 1.6650111370166356,
+          "knee": 1.8442867058090944
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 1.3680207598098102,
+            "hip_pitch": 1.4269044610895767,
+            "knee": 1.2720238797704866
+          },
+          "armature": {
+            "abduction": 0.6018971642386857,
+            "hip_pitch": 0.4111039206230043,
+            "knee": 0.8876124094531592
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.05417754051688337,
+            "hip_pitch": 0.042413625939260374,
+            "knee": 0.01822267154879332
+          },
+          "joint_damping": {
+            "abduction": 0.2245561186038842,
+            "hip_pitch": 0.17076826145943874,
+            "knee": 0.31778570827327174
+          },
+          "contact": {
+            "abduction": 0.005255426183745967,
+            "hip_pitch": 0.0024906097471826833,
+            "knee": 0.0038277896507385783
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.855912326027823,
+            "hip_pitch": 2.0182494020895017,
+            "knee": 1.6145864666516272
+          },
+          "armature": {
+            "abduction": 1.148324563608855,
+            "hip_pitch": 0.7301682917447354,
+            "knee": 1.1572685809294114
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.10125157983470728,
+            "hip_pitch": 0.08350706144952577,
+            "knee": 0.03736472089725171
+          },
+          "joint_damping": {
+            "abduction": 0.5062065121506271,
+            "hip_pitch": 0.44294263036645254,
+            "knee": 0.6037324469939032
+          },
+          "contact": {
+            "abduction": 0.09927558017932674,
+            "hip_pitch": 0.08464109510182896,
+            "knee": 0.07938697077838387
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.5792309612913145,
+          "hip_pitch": 1.4566003672894543,
+          "knee": 1.7950901783265496
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.5528628161590832,
+            "hip_pitch": 0.8119271272231154,
+            "knee": 0.5356374408183483
+          },
+          "armature": {
+            "abduction": 0.3679865513196161,
+            "hip_pitch": 0.24407023942871223,
+            "knee": 0.409012014920173
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04956954128021714,
+            "hip_pitch": 0.04279823309923763,
+            "knee": 0.016377755368842263
+          },
+          "joint_damping": {
+            "abduction": 0.18700816906860765,
+            "hip_pitch": 0.1314415935960525,
+            "knee": 0.22480321629197028
+          },
+          "contact": {
+            "abduction": 1.1977753640121356,
+            "hip_pitch": 0.9194878769281611,
+            "knee": 1.716465755496719
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.6151152569193692,
+            "hip_pitch": 2.5758034998325563,
+            "knee": 1.681210935817977
+          },
+          "armature": {
+            "abduction": 1.0446459000134942,
+            "hip_pitch": 0.7642800081929558,
+            "knee": 1.1881467914535129
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.10785828233222748,
+            "hip_pitch": 0.08162865005440384,
+            "knee": 0.042196870319428606
+          },
+          "joint_damping": {
+            "abduction": 0.5182353017707596,
+            "hip_pitch": 0.4054963734078554,
+            "knee": 0.5443239742540789
+          },
+          "contact": {
+            "abduction": 2.415407673129704,
+            "hip_pitch": 2.066674983607875,
+            "knee": 2.4423745805541843
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.5_armature0",
+      "link_mass_scale": 0.5,
+      "armature_scale": 0.0,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -6.686832648011711,
+      "max_tilt_deg": 7.459724919934675,
+      "total_mass_kg": 1.5585999999999998,
+      "leg_steps_swing": 7203,
+      "leg_steps_stance": 2997,
+      "equation_of_motion_residual_rms_nm": 1.538938518399433e-15,
+      "equation_of_motion_residual_peak_nm": 6.600275881396556e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7647142778891922,
+          "hip_pitch": 1.7507709599343821,
+          "knee": 1.839312062414719
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 2.0672675942771406,
+            "hip_pitch": 1.9716646046093216,
+            "knee": 2.308141297237606
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.07079369989313296,
+            "hip_pitch": 0.04843212608308256,
+            "knee": 0.02398205403281771
+          },
+          "joint_damping": {
+            "abduction": 0.3264666676163385,
+            "hip_pitch": 0.23890236487841487,
+            "knee": 0.4816867459132897
+          },
+          "contact": {
+            "abduction": 0.004335331750796246,
+            "hip_pitch": 0.0024934388644658073,
+            "knee": 0.014473337249186164
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 2.8256101011229964,
+            "hip_pitch": 2.4809685847037444,
+            "knee": 2.7920588253871377
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.16278690285828082,
+            "hip_pitch": 0.12431762559195594,
+            "knee": 0.06203376777665599
+          },
+          "joint_damping": {
+            "abduction": 0.9420667854244826,
+            "hip_pitch": 0.5862139147103261,
+            "knee": 0.8794075588349402
+          },
+          "contact": {
+            "abduction": 0.1052344922377653,
+            "hip_pitch": 0.08127054095427623,
+            "knee": 1.1908057584720204
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.6097939089843272,
+          "hip_pitch": 1.545002329697544,
+          "knee": 1.7133085394640453
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.8926970315001722,
+            "hip_pitch": 1.2955952027650242,
+            "knee": 0.9907833402359811
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.05814245959325724,
+            "hip_pitch": 0.04705111441164415,
+            "knee": 0.02061040968186349
+          },
+          "joint_damping": {
+            "abduction": 0.26193831682871604,
+            "hip_pitch": 0.18365366153403256,
+            "knee": 0.314312448211764
+          },
+          "contact": {
+            "abduction": 1.3713791695709137,
+            "hip_pitch": 1.0010471027336831,
+            "knee": 1.7542183162680762
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 2.5805368236210677,
+            "hip_pitch": 4.507795293439802,
+            "knee": 3.047520909020213
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.16289952946543734,
+            "hip_pitch": 0.12335820781218537,
+            "knee": 0.0631791839985192
+          },
+          "joint_damping": {
+            "abduction": 0.9118941492367283,
+            "hip_pitch": 0.5789685957129442,
+            "knee": 0.8618186525378788
+          },
+          "contact": {
+            "abduction": 2.8829808728910487,
+            "hip_pitch": 3.2802142442166597,
+            "knee": 2.8282419738670366
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.25_armature1",
+      "link_mass_scale": 0.25,
+      "armature_scale": 1.0,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 0.8190594968710152,
+      "fraction_of_walking_saturated": 0.0,
+      "speed_ratio": 0.7402178001002973,
+      "max_tilt_deg": 4.684857922472222,
+      "total_mass_kg": 1.5586,
+      "leg_steps_swing": 2100,
+      "leg_steps_stance": 8100,
+      "equation_of_motion_residual_rms_nm": 1.942212374439361e-08,
+      "equation_of_motion_residual_peak_nm": 2.568579520773051e-06,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.16708224978255787,
+          "hip_pitch": 0.8654335923565936,
+          "knee": 0.8119959166140576
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.054097198843420895,
+          "hip_pitch": 0.29952924364957395,
+          "knee": 0.2864706968604829
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.0253906785878063,
+            "hip_pitch": 0.07538375343641694,
+            "knee": 0.026505733429515402
+          },
+          "armature": {
+            "abduction": 0.0503803850833653,
+            "hip_pitch": 0.22900541341860797,
+            "knee": 0.27224103136809974
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.021985471006776273,
+            "hip_pitch": 0.01901051088172372,
+            "knee": 0.006986453535286144
+          },
+          "joint_damping": {
+            "abduction": 0.002633070960292832,
+            "hip_pitch": 0.0781144519664295,
+            "knee": 0.04431046342947781
+          },
+          "contact": {
+            "abduction": 0.004720296382890249,
+            "hip_pitch": 0.006387148590140443,
+            "knee": 0.0032389708810589995
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.08999887936277051,
+            "hip_pitch": 0.23613944470619408,
+            "knee": 0.08523872648220077
+          },
+          "armature": {
+            "abduction": 0.13702118171352873,
+            "hip_pitch": 0.6368836650250355,
+            "knee": 0.7153416930370541
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.023366640871088237,
+            "hip_pitch": 0.025427464656318496,
+            "knee": 0.008184179632614441
+          },
+          "joint_damping": {
+            "abduction": 0.007166422441744727,
+            "hip_pitch": 0.14726871740133837,
+            "knee": 0.09552046064957526
+          },
+          "contact": {
+            "abduction": 0.06775718002739617,
+            "hip_pitch": 0.08277529317389234,
+            "knee": 0.04509844417505082
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.5276363767884839,
+          "hip_pitch": 1.0258203234577015,
+          "knee": 1.526123664848127
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.21985980796644689,
+          "hip_pitch": 0.37245000391584304,
+          "knee": 0.7129174321464203
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.007915945261207188,
+            "hip_pitch": 0.018465950316293618,
+            "knee": 0.007349142125480916
+          },
+          "armature": {
+            "abduction": 0.02002732135718911,
+            "hip_pitch": 0.07579269500409601,
+            "knee": 0.07961338741939594
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.021578497651356592,
+            "hip_pitch": 0.018795416920550652,
+            "knee": 0.006593081112183214
+          },
+          "joint_damping": {
+            "abduction": 0.002208370528333764,
+            "hip_pitch": 0.046626273952603534,
+            "knee": 0.021703940689388294
+          },
+          "contact": {
+            "abduction": 0.23894272222011098,
+            "hip_pitch": 0.31454788033459957,
+            "knee": 0.7079608351780324
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.05357704384896138,
+            "hip_pitch": 0.12352424288765579,
+            "knee": 0.06576822145821415
+          },
+          "armature": {
+            "abduction": 0.11450922825940234,
+            "hip_pitch": 0.40879559019978373,
+            "knee": 0.5629492377089079
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.022919918911108568,
+            "hip_pitch": 0.025403907663582272,
+            "knee": 0.008141211739250975
+          },
+          "joint_damping": {
+            "abduction": 0.009172090478305545,
+            "hip_pitch": 0.1479982891719816,
+            "knee": 0.09303064664970156
+          },
+          "contact": {
+            "abduction": 0.5455335597724897,
+            "hip_pitch": 0.8086011094471498,
+            "knee": 1.4200116543785373
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.25_armature0.3",
+      "link_mass_scale": 0.25,
+      "armature_scale": 0.3,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.9988235294117647,
+      "speed_ratio": 0.05306181200796683,
+      "max_tilt_deg": 7.1997077475181,
+      "total_mass_kg": 1.5586,
+      "leg_steps_swing": 5307,
+      "leg_steps_stance": 4893,
+      "equation_of_motion_residual_rms_nm": 1.1678468964644935e-15,
+      "equation_of_motion_residual_peak_nm": 1.354472090042691e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7586476597316987,
+          "hip_pitch": 1.7133496265757786,
+          "knee": 1.8066061849293529
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.7279624337606979,
+            "hip_pitch": 0.8620381432474514,
+            "knee": 0.4069950997640545
+          },
+          "armature": {
+            "abduction": 1.2399734083151972,
+            "hip_pitch": 1.0150076696689998,
+            "knee": 1.632100054180546
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.023275843060545167,
+            "hip_pitch": 0.01971573572175837,
+            "knee": 0.008253856377619655
+          },
+          "joint_damping": {
+            "abduction": 0.16884061574978576,
+            "hip_pitch": 0.15300056447592855,
+            "knee": 0.22014413425314497
+          },
+          "contact": {
+            "abduction": 0.0045901322172754114,
+            "hip_pitch": 0.003867882992947762,
+            "knee": 0.005295215513285819
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.3420549679498759,
+            "hip_pitch": 1.380284690942807,
+            "knee": 0.7244903798094344
+          },
+          "armature": {
+            "abduction": 1.931025876053109,
+            "hip_pitch": 1.552322645982082,
+            "knee": 1.9705000242151574
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.03796141047867937,
+            "hip_pitch": 0.032763873755012,
+            "knee": 0.014213106148523287
+          },
+          "joint_damping": {
+            "abduction": 0.33898966875242353,
+            "hip_pitch": 0.3221040339678058,
+            "knee": 0.38153540201679653
+          },
+          "contact": {
+            "abduction": 0.09386866547198638,
+            "hip_pitch": 0.10303363661706014,
+            "knee": 0.10701396201493932
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.2104813837682478,
+          "hip_pitch": 0.9526484148061926,
+          "knee": 1.3113644375015017
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.1757815936346234,
+            "hip_pitch": 0.26524930054191675,
+            "knee": 0.11510060743724533
+          },
+          "armature": {
+            "abduction": 0.567045456081999,
+            "hip_pitch": 0.42176002708713517,
+            "knee": 0.588689664524805
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.02197328972051597,
+            "hip_pitch": 0.019232417783402112,
+            "knee": 0.006963298248627995
+          },
+          "joint_damping": {
+            "abduction": 0.09133440850190992,
+            "hip_pitch": 0.08513771036943121,
+            "knee": 0.09426695091695939
+          },
+          "contact": {
+            "abduction": 0.7794703133692514,
+            "hip_pitch": 0.5652994847279422,
+            "knee": 1.0906839806658262
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.1147924009679024,
+            "hip_pitch": 1.2787301853882567,
+            "knee": 0.7098587699961518
+          },
+          "armature": {
+            "abduction": 1.7620335139610064,
+            "hip_pitch": 1.6170405351523398,
+            "knee": 2.2451411169624302
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.03431193689647745,
+            "hip_pitch": 0.03542675759840279,
+            "knee": 0.0123809258069889
+          },
+          "joint_damping": {
+            "abduction": 0.3261579560397951,
+            "hip_pitch": 0.32839808540746257,
+            "knee": 0.3688889199623302
+          },
+          "contact": {
+            "abduction": 1.9056862495838423,
+            "hip_pitch": 2.311258296719059,
+            "knee": 2.1492907859056594
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.25_armature0.1",
+      "link_mass_scale": 0.25,
+      "armature_scale": 0.1,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -2.1613062906905665,
+      "max_tilt_deg": 9.549234711528277,
+      "total_mass_kg": 1.5586,
+      "leg_steps_swing": 6901,
+      "leg_steps_stance": 3299,
+      "equation_of_motion_residual_rms_nm": 1.1481811009009952e-15,
+      "equation_of_motion_residual_peak_nm": 1.8207657603852567e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7727768692120538,
+          "hip_pitch": 1.7527909670090893,
+          "knee": 1.8453733208882217
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 1.293669224962058,
+            "hip_pitch": 1.3716368757242063,
+            "knee": 0.9847111197150132
+          },
+          "armature": {
+            "abduction": 0.8114720260716287,
+            "hip_pitch": 0.6372217782196409,
+            "knee": 1.2815180840890785
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.03137854038994646,
+            "hip_pitch": 0.02317223631309493,
+            "knee": 0.011627597288910135
+          },
+          "joint_damping": {
+            "abduction": 0.28013368080343765,
+            "hip_pitch": 0.2374717252057837,
+            "knee": 0.40992160517453063
+          },
+          "contact": {
+            "abduction": 0.004697918023661805,
+            "hip_pitch": 0.0026570189682628767,
+            "knee": 0.003671854015963796
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.8536205688957652,
+            "hip_pitch": 1.919102043050585,
+            "knee": 1.3795562484629418
+          },
+          "armature": {
+            "abduction": 1.513203009428892,
+            "hip_pitch": 1.0599984473905557,
+            "knee": 1.659753444351275
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.07110949031714242,
+            "hip_pitch": 0.057835805161561685,
+            "knee": 0.029110979398253523
+          },
+          "joint_damping": {
+            "abduction": 0.6486204911024647,
+            "hip_pitch": 0.5721480310880035,
+            "knee": 0.7050203679287398
+          },
+          "contact": {
+            "abduction": 0.09692231168208698,
+            "hip_pitch": 0.07541717318585264,
+            "knee": 0.07710347674468399
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.577798511478313,
+          "hip_pitch": 1.4642543775151744,
+          "knee": 1.7192429003761653
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.5087853455430301,
+            "hip_pitch": 0.6680320501621935,
+            "knee": 0.4147474260751922
+          },
+          "armature": {
+            "abduction": 0.47314200686782065,
+            "hip_pitch": 0.3594147705694753,
+            "knee": 0.5914896132150705
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.02712047861721685,
+            "hip_pitch": 0.023350441291266844,
+            "knee": 0.009667448584209325
+          },
+          "joint_damping": {
+            "abduction": 0.22369535370518426,
+            "hip_pitch": 0.17200054377759016,
+            "knee": 0.2706496542348199
+          },
+          "contact": {
+            "abduction": 1.1465435437031173,
+            "hip_pitch": 0.9440161802647087,
+            "knee": 1.60852430612269
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.8439962930141114,
+            "hip_pitch": 2.1856058506148743,
+            "knee": 1.4793847330764232
+          },
+          "armature": {
+            "abduction": 1.4173299123656753,
+            "hip_pitch": 1.129650998752477,
+            "knee": 1.8043271112665438
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.08072083143325984,
+            "hip_pitch": 0.06294859398360457,
+            "knee": 0.02849953648589893
+          },
+          "joint_damping": {
+            "abduction": 0.6624503512541738,
+            "hip_pitch": 0.5970544358481449,
+            "knee": 0.7176922025846582
+          },
+          "contact": {
+            "abduction": 2.0816031796138255,
+            "hip_pitch": 2.506376365677725,
+            "knee": 2.531537639756412
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.25_armature0",
+      "link_mass_scale": 0.25,
+      "armature_scale": 0.0,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -1.122780802367957,
+      "max_tilt_deg": 10.379885379894183,
+      "total_mass_kg": 1.5586,
+      "leg_steps_swing": 7298,
+      "leg_steps_stance": 2902,
+      "equation_of_motion_residual_rms_nm": 1.5888869718421096e-15,
+      "equation_of_motion_residual_peak_nm": 4.107825191113079e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.806308162757828,
+          "hip_pitch": 1.7909303128182676,
+          "knee": 1.8330981475203574
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 2.255507568281633,
+            "hip_pitch": 2.1330208575360867,
+            "knee": 2.527165967009402
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.0584285260806494,
+            "hip_pitch": 0.034432018367873365,
+            "knee": 0.021138623681652147
+          },
+          "joint_damping": {
+            "abduction": 0.4895316683838837,
+            "hip_pitch": 0.37170119249314876,
+            "knee": 0.7194942049092145
+          },
+          "contact": {
+            "abduction": 0.002695862973616233,
+            "hip_pitch": 0.0018825744998645813,
+            "knee": 0.10241317667683358
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 3.127777286123387,
+            "hip_pitch": 2.760256014011654,
+            "knee": 3.120200455451729
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.17696691368950118,
+            "hip_pitch": 0.09970674799308121,
+            "knee": 0.07634015859449814
+          },
+          "joint_damping": {
+            "abduction": 1.1681894105365431,
+            "hip_pitch": 0.9140900020856698,
+            "knee": 1.2436857750941737
+          },
+          "contact": {
+            "abduction": 0.08701511622861607,
+            "hip_pitch": 0.08104055692173037,
+            "knee": 3.189668050140383
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.6514018966979798,
+          "hip_pitch": 1.6406913639631662,
+          "knee": 1.6757933370876208
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 1.074502676490244,
+            "hip_pitch": 1.2513304407908472,
+            "knee": 1.0106133042680852
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04153688837583999,
+            "hip_pitch": 0.02915480705283929,
+            "knee": 0.01651617795027575
+          },
+          "joint_damping": {
+            "abduction": 0.37449889026867494,
+            "hip_pitch": 0.27985196614754676,
+            "knee": 0.4489505555967348
+          },
+          "contact": {
+            "abduction": 1.2593751138390814,
+            "hip_pitch": 1.0670578725731246,
+            "knee": 1.8370145506957296
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 3.0458131407272626,
+            "hip_pitch": 4.838953743866117,
+            "knee": 3.704030012906317
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.1729810982729028,
+            "hip_pitch": 0.09633636314846969,
+            "knee": 0.06126197287373448
+          },
+          "joint_damping": {
+            "abduction": 1.2700230152684076,
+            "hip_pitch": 0.9012932421098303,
+            "knee": 1.277982987930943
+          },
+          "contact": {
+            "abduction": 3.0389146623065995,
+            "hip_pitch": 2.987670293010762,
+            "knee": 3.2263404333387307
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.1_armature1",
+      "link_mass_scale": 0.1,
+      "armature_scale": 1.0,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 0.8233855371679653,
+      "fraction_of_walking_saturated": 0.0,
+      "speed_ratio": 0.6712911627613677,
+      "max_tilt_deg": 3.7838415953479005,
+      "total_mass_kg": 1.5586000000000002,
+      "leg_steps_swing": 1878,
+      "leg_steps_stance": 8322,
+      "equation_of_motion_residual_rms_nm": 9.868567925096165e-17,
+      "equation_of_motion_residual_peak_nm": 9.43689570931383e-16,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.16135157601981964,
+          "hip_pitch": 0.7684074074633567,
+          "knee": 0.8428248146068822
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.04913162687793265,
+          "hip_pitch": 0.33806685252421687,
+          "knee": 0.3274496584705204
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.014161853141646353,
+            "hip_pitch": 0.04141574694769987,
+            "knee": 0.013317950459430104
+          },
+          "armature": {
+            "abduction": 0.049287166754068024,
+            "hip_pitch": 0.3048784563876141,
+            "knee": 0.3287672257088992
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.008779985277500716,
+            "hip_pitch": 0.007733005336077761,
+            "knee": 0.002808969111261987
+          },
+          "joint_damping": {
+            "abduction": 0.002630326175962705,
+            "hip_pitch": 0.08392513035506348,
+            "knee": 0.04432719131478021
+          },
+          "contact": {
+            "abduction": 0.0038372915631585524,
+            "hip_pitch": 0.008658455168876224,
+            "knee": 0.005358131157709834
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.043588300382686476,
+            "hip_pitch": 0.09941479000983455,
+            "knee": 0.03722241063627185
+          },
+          "armature": {
+            "abduction": 0.15741166872656534,
+            "hip_pitch": 0.6469691900998736,
+            "knee": 0.8204261909307702
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.00929044517229399,
+            "hip_pitch": 0.010143763584795438,
+            "knee": 0.003305701828823503
+          },
+          "joint_damping": {
+            "abduction": 0.008716118179066616,
+            "hip_pitch": 0.153952485306858,
+            "knee": 0.09689673117669528
+          },
+          "contact": {
+            "abduction": 0.04900684622648084,
+            "hip_pitch": 0.08928481596616142,
+            "knee": 0.0494962279598329
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.5456607900574105,
+          "hip_pitch": 0.9544277725122604,
+          "knee": 1.534184217832963
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.2341775293500731,
+          "hip_pitch": 0.3476138387515852,
+          "knee": 0.6979421567617822
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.003131062453335285,
+            "hip_pitch": 0.008991743520436647,
+            "knee": 0.0033181532529395806
+          },
+          "armature": {
+            "abduction": 0.021114879746039164,
+            "hip_pitch": 0.08642248427965962,
+            "knee": 0.08640048006641418
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.008646355739714128,
+            "hip_pitch": 0.007539843672629147,
+            "knee": 0.002629038099486286
+          },
+          "joint_damping": {
+            "abduction": 0.002061417032929248,
+            "hip_pitch": 0.04574129251769854,
+            "knee": 0.022756183474401465
+          },
+          "contact": {
+            "abduction": 0.2415430956467953,
+            "hip_pitch": 0.2833420328011244,
+            "knee": 0.6879666810108627
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.024183554100305885,
+            "hip_pitch": 0.054892388797397274,
+            "knee": 0.02909699639341745
+          },
+          "armature": {
+            "abduction": 0.13967721064925848,
+            "hip_pitch": 0.3800852592884967,
+            "knee": 0.5388912412851464
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.009099218070293735,
+            "hip_pitch": 0.010157118247941193,
+            "knee": 0.0032178387431958657
+          },
+          "joint_damping": {
+            "abduction": 0.010319156419664246,
+            "hip_pitch": 0.12873843782077302,
+            "knee": 0.0874673682364539
+          },
+          "contact": {
+            "abduction": 0.5431380431949535,
+            "hip_pitch": 0.7427112514523794,
+            "knee": 1.40851934347192
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.1_armature0.3",
+      "link_mass_scale": 0.1,
+      "armature_scale": 0.3,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.9996078431372549,
+      "speed_ratio": 0.2082026939356898,
+      "max_tilt_deg": 6.503223351619705,
+      "total_mass_kg": 1.5586000000000002,
+      "leg_steps_swing": 4915,
+      "leg_steps_stance": 5285,
+      "equation_of_motion_residual_rms_nm": 9.087620585165144e-16,
+      "equation_of_motion_residual_peak_nm": 1.2434497875801753e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7682858609865781,
+          "hip_pitch": 1.7670139698141787,
+          "knee": 1.8187366874280901
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.4620413143773919,
+            "hip_pitch": 0.5570969046991916,
+            "knee": 0.2145999163394678
+          },
+          "armature": {
+            "abduction": 1.5455669207489457,
+            "hip_pitch": 1.4201743632470176,
+            "knee": 1.8693255431847031
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.010344765670917497,
+            "hip_pitch": 0.008329549042846158,
+            "knee": 0.0038601754483115823
+          },
+          "joint_damping": {
+            "abduction": 0.20163047027562223,
+            "hip_pitch": 0.19732889021361324,
+            "knee": 0.24583558363297445
+          },
+          "contact": {
+            "abduction": 0.004978267944316514,
+            "hip_pitch": 0.004610440970866581,
+            "knee": 0.005165199668773067
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.885535454106616,
+            "hip_pitch": 0.9643115967542282,
+            "knee": 0.42855425644591416
+          },
+          "armature": {
+            "abduction": 2.0469849265388427,
+            "hip_pitch": 1.8409745272287357,
+            "knee": 2.172637826987914
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.01817104247302008,
+            "hip_pitch": 0.016081262623450485,
+            "knee": 0.00794517762411338
+          },
+          "joint_damping": {
+            "abduction": 0.4084868765601403,
+            "hip_pitch": 0.39664121685672593,
+            "knee": 0.43221374077635066
+          },
+          "contact": {
+            "abduction": 0.10009657858710405,
+            "hip_pitch": 0.10725867919707086,
+            "knee": 0.09549802424688272
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.115228675326201,
+          "hip_pitch": 1.0155219127396147,
+          "knee": 1.27128686357038
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.11866235261215477,
+            "hip_pitch": 0.18709203683972853,
+            "knee": 0.06206937055844192
+          },
+          "armature": {
+            "abduction": 0.6159462331086623,
+            "hip_pitch": 0.5899749475958233,
+            "knee": 0.742618169529492
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.00909111885204674,
+            "hip_pitch": 0.007923839454624155,
+            "knee": 0.002914909285306754
+          },
+          "joint_damping": {
+            "abduction": 0.0998319251371143,
+            "hip_pitch": 0.10796674974659841,
+            "knee": 0.10718288170888758
+          },
+          "contact": {
+            "abduction": 0.6800968822475915,
+            "hip_pitch": 0.5765060885222711,
+            "knee": 1.013692540874294
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.7554955109750103,
+            "hip_pitch": 0.9079457905382844,
+            "knee": 0.426158854076667
+          },
+          "armature": {
+            "abduction": 1.8257827920151792,
+            "hip_pitch": 1.9766073341887418,
+            "knee": 2.4931664878090527
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.01806062125909949,
+            "hip_pitch": 0.017617552740604083,
+            "knee": 0.006779892394462419
+          },
+          "joint_damping": {
+            "abduction": 0.3880641248571526,
+            "hip_pitch": 0.3990514641703106,
+            "knee": 0.4424271517543842
+          },
+          "contact": {
+            "abduction": 1.896571139737004,
+            "hip_pitch": 2.0426418768135273,
+            "knee": 2.139953291139011
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.1_armature0.1",
+      "link_mass_scale": 0.1,
+      "armature_scale": 0.1,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -5.810510317730386,
+      "max_tilt_deg": 7.999298651425758,
+      "total_mass_kg": 1.5586000000000002,
+      "leg_steps_swing": 7130,
+      "leg_steps_stance": 3070,
+      "equation_of_motion_residual_rms_nm": 9.765553675003064e-16,
+      "equation_of_motion_residual_peak_nm": 1.554312234475219e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.8062513576143113,
+          "hip_pitch": 1.7847237191758443,
+          "knee": 1.8419046368198908
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 1.1148067308750926,
+            "hip_pitch": 1.1601121066419458,
+            "knee": 0.6559612905884349
+          },
+          "armature": {
+            "abduction": 1.084291695602272,
+            "hip_pitch": 0.9626618294333166,
+            "knee": 1.684420528737424
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.01285724008225384,
+            "hip_pitch": 0.011668273646116526,
+            "knee": 0.006416014587214318
+          },
+          "joint_damping": {
+            "abduction": 0.3453190056543982,
+            "hip_pitch": 0.32789055318042953,
+            "knee": 0.4844695191999911
+          },
+          "contact": {
+            "abduction": 0.005121589895873212,
+            "hip_pitch": 0.0031325403452651984,
+            "knee": 0.029862509784308187
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.5405071093917373,
+            "hip_pitch": 1.719533092391105,
+            "knee": 0.9530203975118898
+          },
+          "armature": {
+            "abduction": 2.1311090499317107,
+            "hip_pitch": 1.6350130521442925,
+            "knee": 2.2616994450232446
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04653122366831433,
+            "hip_pitch": 0.03338810153256538,
+            "knee": 0.015036636515339744
+          },
+          "joint_damping": {
+            "abduction": 0.8029296991681205,
+            "hip_pitch": 0.7292020498970956,
+            "knee": 0.8662429726232113
+          },
+          "contact": {
+            "abduction": 0.09822776903901519,
+            "hip_pitch": 0.08353188258454702,
+            "knee": 2.488904656495664
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.6935487695420617,
+          "hip_pitch": 1.6617834843540014,
+          "knee": 1.7311781666037145
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.45036128487163357,
+            "hip_pitch": 0.5467327043056437,
+            "knee": 0.30687324182388503
+          },
+          "armature": {
+            "abduction": 0.7103497019668621,
+            "hip_pitch": 0.6024337443389202,
+            "knee": 0.8841765854986221
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.013080589285529378,
+            "hip_pitch": 0.0125214891504665,
+            "knee": 0.005720440979596002
+          },
+          "joint_damping": {
+            "abduction": 0.3312814815003866,
+            "hip_pitch": 0.2749116476180501,
+            "knee": 0.38079478247529736
+          },
+          "contact": {
+            "abduction": 1.2258045076723807,
+            "hip_pitch": 1.0820035295482515,
+            "knee": 1.6430796081935461
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.356868115617454,
+            "hip_pitch": 1.5779179646060744,
+            "knee": 1.0143474340625616
+          },
+          "armature": {
+            "abduction": 1.9507157037175549,
+            "hip_pitch": 1.6937005202749544,
+            "knee": 2.514724204473518
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04961257623345754,
+            "hip_pitch": 0.03818374959493894,
+            "knee": 0.018905241658713712
+          },
+          "joint_damping": {
+            "abduction": 0.8104392454183714,
+            "hip_pitch": 0.7036865874874938,
+            "knee": 0.864980282502687
+          },
+          "contact": {
+            "abduction": 2.0936909598085656,
+            "hip_pitch": 2.3977720997546403,
+            "knee": 2.6485983329331724
+          }
+        }
+      }
+    },
+    {
+      "label": "grid_mass0.1_armature0",
+      "link_mass_scale": 0.1,
+      "armature_scale": 0.0,
+      "knee_cable": false,
+      "body_servos_moved": [],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -2.4095956872400577,
+      "max_tilt_deg": 22.49979157481266,
+      "total_mass_kg": 1.5586000000000002,
+      "leg_steps_swing": 7546,
+      "leg_steps_stance": 2654,
+      "equation_of_motion_residual_rms_nm": 1.5395154480023076e-15,
+      "equation_of_motion_residual_peak_nm": 3.019806626980426e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.8458639115541533,
+          "hip_pitch": 1.823698288273412,
+          "knee": 1.8493357528282097
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 2.4924153817739154,
+            "hip_pitch": 2.369462554643041,
+            "knee": 2.8603143592186027
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.034487326620365355,
+            "hip_pitch": 0.03108892338373214,
+            "knee": 0.016140279221761714
+          },
+          "joint_damping": {
+            "abduction": 0.6796247485513878,
+            "hip_pitch": 0.5711227281863626,
+            "knee": 1.0331726957353484
+          },
+          "contact": {
+            "abduction": 0.001342032249772659,
+            "hip_pitch": 0.07442770624987344,
+            "knee": 0.16911055508384662
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 3.6742778848125344,
+            "hip_pitch": 3.8795651476601174,
+            "knee": 3.8630767267426243
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.15881662383442,
+            "hip_pitch": 0.10892577495373199,
+            "knee": 0.06815017915030593
+          },
+          "joint_damping": {
+            "abduction": 1.7490176879632682,
+            "hip_pitch": 2.0372971141046903,
+            "knee": 1.987077362140205
+          },
+          "contact": {
+            "abduction": 0.07230846125152814,
+            "hip_pitch": 6.464900063742756,
+            "knee": 3.7721389844732776
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.568903495201951,
+          "hip_pitch": 1.534399485232652,
+          "knee": 1.5967529995440777
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.9792947002164935,
+            "hip_pitch": 1.0501026919553256,
+            "knee": 0.7552573737315604
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.01984024960957163,
+            "hip_pitch": 0.01948206046023238,
+            "knee": 0.010259378306385923
+          },
+          "joint_damping": {
+            "abduction": 0.4554102708376052,
+            "hip_pitch": 0.388136358084165,
+            "knee": 0.5578471111028828
+          },
+          "contact": {
+            "abduction": 1.3369141251955747,
+            "hip_pitch": 1.143483244659539,
+            "knee": 1.833394155581253
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 3.8471981201032905,
+            "hip_pitch": 4.750043394308142,
+            "knee": 4.243330463108662
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.1243982184665662,
+            "hip_pitch": 0.09915115461180997,
+            "knee": 0.050162458147248457
+          },
+          "joint_damping": {
+            "abduction": 1.773116092780104,
+            "hip_pitch": 1.605231327631399,
+            "knee": 1.6483864902005374
+          },
+          "contact": {
+            "abduction": 3.541154996569176,
+            "hip_pitch": 3.340465155352904,
+            "knee": 3.8806961318832496
+          }
+        }
+      }
+    },
+    {
+      "label": "rigid_cable_armature1",
+      "link_mass_scale": 1.0,
+      "armature_scale": 1.0,
+      "knee_cable": true,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 0.8887895717987395,
+      "fraction_of_walking_saturated": 0.0,
+      "speed_ratio": 0.7712629894086724,
+      "max_tilt_deg": 5.080369181562748,
+      "total_mass_kg": 1.5590000000000002,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.14307537657131356,
+          "hip_pitch": 1.2067172796775547,
+          "knee": 0.7116972750742165
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.059951332984530266,
+          "hip_pitch": 0.293620575110471,
+          "knee": 0.29786079366208557
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.5174380865918917,
+          "hip_pitch": 1.5201343567274894,
+          "knee": 1.6560491683132206
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.19476047498744614,
+          "hip_pitch": 0.5645373724920842,
+          "knee": 0.7499846530488846
+        }
+      }
+    },
+    {
+      "label": "rigid_cable_armature0.3",
+      "link_mass_scale": 1.0,
+      "armature_scale": 0.3,
+      "knee_cable": true,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.996078431372549,
+      "speed_ratio": 0.5864069801696545,
+      "max_tilt_deg": 5.915178528620304,
+      "total_mass_kg": 1.5590000000000002,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7400269702993147,
+          "hip_pitch": 1.5128914297695413,
+          "knee": 1.647068065506061
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.5102047816104212,
+          "hip_pitch": 1.190349397083695,
+          "knee": 1.3481073656644376
+        }
+      }
+    },
+    {
+      "label": "rigid_cable_armature0.1",
+      "link_mass_scale": 1.0,
+      "armature_scale": 0.1,
+      "knee_cable": true,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.9996078431372549,
+      "speed_ratio": -0.7252895986910596,
+      "max_tilt_deg": 6.361649136014068,
+      "total_mass_kg": 1.5590000000000002,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7275887182789031,
+          "hip_pitch": 1.6318179158247175,
+          "knee": 1.627258545097057
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.6736460495729812,
+          "hip_pitch": 1.373545062875544,
+          "knee": 1.390727430138631
+        }
+      }
+    },
+    {
+      "label": "rigid_cable_armature0",
+      "link_mass_scale": 1.0,
+      "armature_scale": 0.0,
+      "knee_cable": true,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -3.2375087927951216,
+      "max_tilt_deg": 5.046274420138969,
+      "total_mass_kg": 1.5590000000000002,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 0.5994096396046791
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.815221466712086,
+          "hip_pitch": 1.6214153855498998,
+          "knee": 0.2133786457164695
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 0.5994070115578793
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7460924262091972,
+          "hip_pitch": 1.4676318509350157,
+          "knee": 0.21028423282110784
+        }
+      }
+    },
+    {
+      "label": "both_in_body_armature1",
+      "link_mass_scale": 1.0,
+      "armature_scale": 1.0,
+      "knee_cable": false,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 0.8250861241492354,
+      "fraction_of_walking_saturated": 0.0,
+      "speed_ratio": 0.8531379378958628,
+      "max_tilt_deg": 5.5629048598142665,
+      "total_mass_kg": 1.5586000000000002,
+      "leg_steps_swing": 2623,
+      "leg_steps_stance": 7577,
+      "equation_of_motion_residual_rms_nm": 1.2154964603304736e-16,
+      "equation_of_motion_residual_peak_nm": 1.4849232954361469e-15,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.18847754480101658,
+          "hip_pitch": 0.9965595393579542,
+          "knee": 0.8703349791177328
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.06389095634329305,
+          "hip_pitch": 0.2626043329122124,
+          "knee": 0.23720827895551153
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.04575863565453192,
+            "hip_pitch": 0.12095505244662064,
+            "knee": 0.06353219571507114
+          },
+          "armature": {
+            "abduction": 0.04180246568770138,
+            "hip_pitch": 0.1448879928233667,
+            "knee": 0.18326622647306254
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04317753432718115,
+            "hip_pitch": 0.03921841831097155,
+            "knee": 0.02775900108315501
+          },
+          "joint_damping": {
+            "abduction": 0.002604720563862053,
+            "hip_pitch": 0.07154730132699573,
+            "knee": 0.04166251421975222
+          },
+          "contact": {
+            "abduction": 0.0022575987000208755,
+            "hip_pitch": 0.003419232847037255,
+            "knee": 0.003538485465201228
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.17692463829768332,
+            "hip_pitch": 0.4658418724643053,
+            "knee": 0.2660132934697125
+          },
+          "armature": {
+            "abduction": 0.12395765989604368,
+            "hip_pitch": 0.5532644518985074,
+            "knee": 0.6610338032706975
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.047385020924708574,
+            "hip_pitch": 0.05863203345341475,
+            "knee": 0.032624054462207036
+          },
+          "joint_damping": {
+            "abduction": 0.007293866064219207,
+            "hip_pitch": 0.13565889613463278,
+            "knee": 0.08383855646236425
+          },
+          "contact": {
+            "abduction": 0.04539051774033796,
+            "hip_pitch": 0.06594137936975263,
+            "knee": 0.06701208724829871
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 0.5843855018534995,
+          "hip_pitch": 1.1411430860054494,
+          "knee": 1.537352859483739
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 0.2006353596750812,
+          "hip_pitch": 0.4307061832349701,
+          "knee": 0.7353565188501976
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.02058506747618306,
+            "hip_pitch": 0.04062089603604973,
+            "knee": 0.024778535221787364
+          },
+          "armature": {
+            "abduction": 0.020189378952029803,
+            "hip_pitch": 0.06915499753538297,
+            "knee": 0.07417809998249864
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04199516604402473,
+            "hip_pitch": 0.03950721367254257,
+            "knee": 0.026456359534267886
+          },
+          "joint_damping": {
+            "abduction": 0.002687070879607706,
+            "hip_pitch": 0.04713740388123683,
+            "knee": 0.021068412782514718
+          },
+          "contact": {
+            "abduction": 0.23787707125396204,
+            "hip_pitch": 0.3853757369343452,
+            "knee": 0.7503176848975537
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 0.12667082558540924,
+            "hip_pitch": 0.2152750296625584,
+            "knee": 0.17457631294822346
+          },
+          "armature": {
+            "abduction": 0.12100553263654439,
+            "hip_pitch": 0.36252802099616105,
+            "knee": 0.4540848730486628
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04649542030373813,
+            "hip_pitch": 0.05850835708757957,
+            "knee": 0.03280432841390077
+          },
+          "joint_damping": {
+            "abduction": 0.010038482788397168,
+            "hip_pitch": 0.1439531590684527,
+            "knee": 0.08700400691476577
+          },
+          "contact": {
+            "abduction": 0.6186340882760755,
+            "hip_pitch": 0.9185643625716599,
+            "knee": 1.482146632724657
+          }
+        }
+      }
+    },
+    {
+      "label": "both_in_body_armature0.3",
+      "link_mass_scale": 1.0,
+      "armature_scale": 0.3,
+      "knee_cable": false,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -1.5513317570027334,
+      "max_tilt_deg": 6.46620000232812,
+      "total_mass_kg": 1.5586000000000002,
+      "leg_steps_swing": 6046,
+      "leg_steps_stance": 4154,
+      "equation_of_motion_residual_rms_nm": 1.086041374572219e-15,
+      "equation_of_motion_residual_peak_nm": 1.7763568394002505e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.7274840475439297,
+          "hip_pitch": 1.4947990479341533,
+          "knee": 1.7480879020902769
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.9676217532699791,
+            "hip_pitch": 0.9693174230225705,
+            "knee": 0.8439765459042732
+          },
+          "armature": {
+            "abduction": 0.9141389185946276,
+            "hip_pitch": 0.6221631691673478,
+            "knee": 1.0566175511846998
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.041918960273275914,
+            "hip_pitch": 0.0401831990279367,
+            "knee": 0.02900134980692165
+          },
+          "joint_damping": {
+            "abduction": 0.130613491159314,
+            "hip_pitch": 0.10620053331560998,
+            "knee": 0.15249052385794648
+          },
+          "contact": {
+            "abduction": 0.004341950625935507,
+            "hip_pitch": 0.002046147060898113,
+            "knee": 0.003572910451317689
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.4624963179044344,
+            "hip_pitch": 1.4191373522366457,
+            "knee": 1.206989824333914
+          },
+          "armature": {
+            "abduction": 1.5089492281510652,
+            "hip_pitch": 1.0302409592965016,
+            "knee": 1.3517851282441558
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.06524731880550286,
+            "hip_pitch": 0.06867383035985683,
+            "knee": 0.04541135451968003
+          },
+          "joint_damping": {
+            "abduction": 0.2573808432717178,
+            "hip_pitch": 0.25484300695844747,
+            "knee": 0.2871802181292101
+          },
+          "contact": {
+            "abduction": 0.10263548850183862,
+            "hip_pitch": 0.06779268514421727,
+            "knee": 0.07788302771527644
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.4908795280617082,
+          "hip_pitch": 1.1074572366552293,
+          "knee": 1.44667930380246
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.28048208254921736,
+            "hip_pitch": 0.4225854886781081,
+            "knee": 0.22798453015001274
+          },
+          "armature": {
+            "abduction": 0.6238663132121521,
+            "hip_pitch": 0.33632632380870714,
+            "knee": 0.4155049810029493
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04201415522904521,
+            "hip_pitch": 0.03780540246201278,
+            "knee": 0.02770845348610089
+          },
+          "joint_damping": {
+            "abduction": 0.09687623876979015,
+            "hip_pitch": 0.07796866839949629,
+            "knee": 0.08323824736690758
+          },
+          "contact": {
+            "abduction": 0.9481447509613496,
+            "hip_pitch": 0.6279791196032012,
+            "knee": 1.2908562227193825
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.175567584918165,
+            "hip_pitch": 1.4492344942204642,
+            "knee": 1.3240262862028263
+          },
+          "armature": {
+            "abduction": 1.3978600977815507,
+            "hip_pitch": 1.0287953830191927,
+            "knee": 1.3722821632021913
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.06403564877160632,
+            "hip_pitch": 0.07196976179093935,
+            "knee": 0.0403178997247126
+          },
+          "joint_damping": {
+            "abduction": 0.24537785870755757,
+            "hip_pitch": 0.25911053098700026,
+            "knee": 0.2619082724168428
+          },
+          "contact": {
+            "abduction": 1.7553486170027055,
+            "hip_pitch": 1.5192401516072884,
+            "knee": 2.2209574931590383
+          }
+        }
+      }
+    },
+    {
+      "label": "both_in_body_armature0.1",
+      "link_mass_scale": 1.0,
+      "armature_scale": 0.1,
+      "knee_cable": false,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -2.8785189484735763,
+      "max_tilt_deg": 7.68486469702989,
+      "total_mass_kg": 1.5586000000000002,
+      "leg_steps_swing": 6945,
+      "leg_steps_stance": 3255,
+      "equation_of_motion_residual_rms_nm": 1.1942362389893472e-15,
+      "equation_of_motion_residual_peak_nm": 2.220446049250313e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.6787318185790214,
+          "hip_pitch": 1.6511833037245918,
+          "knee": 1.8339879859739867
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 1.4139260923755814,
+            "hip_pitch": 1.4552155545838001,
+            "knee": 1.4663858714350264
+          },
+          "armature": {
+            "abduction": 0.45644292830838457,
+            "hip_pitch": 0.34005499169832515,
+            "knee": 0.6013697687857386
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.05382407604890615,
+            "hip_pitch": 0.041934736278795834,
+            "knee": 0.03303909258713531
+          },
+          "joint_damping": {
+            "abduction": 0.1808373693384014,
+            "hip_pitch": 0.1474293388752751,
+            "knee": 0.2368376463365916
+          },
+          "contact": {
+            "abduction": 0.005937929793523222,
+            "hip_pitch": 0.0019432884827148853,
+            "knee": 0.004225208137001669
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.853073842839461,
+            "hip_pitch": 1.8857613969146754,
+            "knee": 1.756663722186439
+          },
+          "armature": {
+            "abduction": 0.8519217260743557,
+            "hip_pitch": 0.6081336037626041,
+            "knee": 0.8033558375540615
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.10898861909502779,
+            "hip_pitch": 0.08755578350657947,
+            "knee": 0.0628714134692242
+          },
+          "joint_damping": {
+            "abduction": 0.41375175662495034,
+            "hip_pitch": 0.38397027994234556,
+            "knee": 0.4440726381389505
+          },
+          "contact": {
+            "abduction": 0.1054218767038856,
+            "hip_pitch": 0.04633365181380423,
+            "knee": 0.06868135256518094
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.5508814832024258,
+          "hip_pitch": 1.4791882322807142,
+          "knee": 1.7781364611091195
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.6333842715486068,
+            "hip_pitch": 0.9128060329521945,
+            "knee": 0.699287214861066
+          },
+          "armature": {
+            "abduction": 0.29415345219405353,
+            "hip_pitch": 0.22491114239374096,
+            "knee": 0.32077126220112545
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.04921040578724039,
+            "hip_pitch": 0.04088657422240554,
+            "knee": 0.03128896116633163
+          },
+          "joint_damping": {
+            "abduction": 0.14838409973308772,
+            "hip_pitch": 0.1288178557673107,
+            "knee": 0.1733255654744608
+          },
+          "contact": {
+            "abduction": 1.1271621324831183,
+            "hip_pitch": 0.873920877761574,
+            "knee": 1.6853365623635266
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 1.6291467688786625,
+            "hip_pitch": 2.236015702562712,
+            "knee": 1.992043590033142
+          },
+          "armature": {
+            "abduction": 0.7814293138666724,
+            "hip_pitch": 0.5797705880098417,
+            "knee": 0.8396469870178537
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.10338193858329237,
+            "hip_pitch": 0.08376062358832873,
+            "knee": 0.05757920750739355
+          },
+          "joint_damping": {
+            "abduction": 0.4213321657270621,
+            "hip_pitch": 0.4145149970782469,
+            "knee": 0.44451101529993375
+          },
+          "contact": {
+            "abduction": 2.3591956964554788,
+            "hip_pitch": 2.0515047751435924,
+            "knee": 2.4390027231086617
+          }
+        }
+      }
+    },
+    {
+      "label": "both_in_body_armature0",
+      "link_mass_scale": 1.0,
+      "armature_scale": 0.0,
+      "knee_cable": false,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "torque_scale": 1.0,
+      "walked": true,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 1.0,
+      "speed_ratio": -5.868693425846489,
+      "max_tilt_deg": 7.573361299010398,
+      "total_mass_kg": 1.5586000000000002,
+      "leg_steps_swing": 7022,
+      "leg_steps_stance": 3178,
+      "equation_of_motion_residual_rms_nm": 1.4600703781452565e-15,
+      "equation_of_motion_residual_peak_nm": 2.5091040356528538e-14,
+      "swing": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.731459368367954,
+          "hip_pitch": 1.7178537064249662,
+          "knee": 1.8340927733890164
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 1.9579389019083997,
+            "hip_pitch": 1.892924310858178,
+            "knee": 2.1400982712624255
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.06452960352723539,
+            "hip_pitch": 0.04435970029693156,
+            "knee": 0.03794053755613933
+          },
+          "joint_damping": {
+            "abduction": 0.2419702902252083,
+            "hip_pitch": 0.19050848319483615,
+            "knee": 0.31715239939056344
+          },
+          "contact": {
+            "abduction": 0.005585952046184551,
+            "hip_pitch": 0.002290715161538815,
+            "knee": 0.003942745346839416
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 2.5218355771746355,
+            "hip_pitch": 2.3769948919829993,
+            "knee": 2.5057613527603526
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.1422505276688991,
+            "hip_pitch": 0.11938070367586233,
+            "knee": 0.08593031021934028
+          },
+          "joint_damping": {
+            "abduction": 0.5844193007967807,
+            "hip_pitch": 0.526611092562505,
+            "knee": 0.6105373969133098
+          },
+          "contact": {
+            "abduction": 0.10659450178026397,
+            "hip_pitch": 0.09710195370556235,
+            "knee": 0.08830383033184255
+          }
+        }
+      },
+      "stance": {
+        "servo_torque_peak_nm": {
+          "abduction": 1.8632635,
+          "hip_pitch": 1.8632635,
+          "knee": 1.8632635
+        },
+        "servo_torque_rms_nm": {
+          "abduction": 1.5993809483202985,
+          "hip_pitch": 1.5327802841105735,
+          "knee": 1.7192155540729517
+        },
+        "term_rms_nm": {
+          "link_inertia": {
+            "abduction": 0.9218490627017748,
+            "hip_pitch": 1.2192405194990172,
+            "knee": 1.0560595354919975
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.05548254709600668,
+            "hip_pitch": 0.04326050040770412,
+            "knee": 0.034758032583881764
+          },
+          "joint_damping": {
+            "abduction": 0.199099691317613,
+            "hip_pitch": 0.15590262023746274,
+            "knee": 0.2240376948615049
+          },
+          "contact": {
+            "abduction": 1.3045260584795415,
+            "hip_pitch": 0.9001762401618532,
+            "knee": 1.743639074456992
+          }
+        },
+        "term_peak_abs_nm": {
+          "link_inertia": {
+            "abduction": 2.375905116147112,
+            "hip_pitch": 3.182435457502479,
+            "knee": 2.84676572880277
+          },
+          "armature": {
+            "abduction": 0.0,
+            "hip_pitch": 0.0,
+            "knee": 0.0
+          },
+          "gravity_and_coriolis": {
+            "abduction": 0.1391030164989023,
+            "hip_pitch": 0.10858632490913658,
+            "knee": 0.07827348030656742
+          },
+          "joint_damping": {
+            "abduction": 0.5921648345823942,
+            "hip_pitch": 0.45471511379758855,
+            "knee": 0.5765093333941411
+          },
+          "contact": {
+            "abduction": 2.882532495523896,
+            "hip_pitch": 2.1349297061469525,
+            "knee": 2.731184501009385
+          }
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "git_commit": "c063bdef7688d0250964bbc5b3a272c9e82f25a4",
+    "git_dirty": true,
+    "script": "scripts/torque_study/swing_torque_sensitivity.py",
+    "argv": [],
+    "python": "3.13.18",
+    "numpy": "2.5.4",
+    "utc": "2026-12-09T06:46:05Z"
+  }
+}

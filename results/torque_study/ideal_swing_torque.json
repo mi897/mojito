@@ -1,0 +1,770 @@
+{
+  "what": "swing torque a perfect servo would need for the commanded trot (inverse dynamics, body held still, contacts off) against the swing torque of the servo model in the same trot (one run per row, torque scale 1.0). Swing = commanded flight for the ideal column, foot load at most 0.5 N for the measured one. The cable rows are the analytic motor and hip-servo torques of an ideal loop (pulley ratio 1) with the measured column from the rigid-cable run. Placeholder masses, armature, servo.",
+  "runs": [
+    {
+      "label": "default",
+      "commanded_velocity_m_s": 0.1,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.11313232354965647,
+          "rms_nm": 0.08593686649124414
+        },
+        "hip_pitch": {
+          "peak_nm": 0.2663149880272495,
+          "rms_nm": 0.059456013141952764
+        },
+        "knee": {
+          "peak_nm": 0.11611730909111287,
+          "rms_nm": 0.037666694001031106
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.1973946640115669,
+          "rms_nm": 0.09041153264573717
+        },
+        "hip_pitch": {
+          "peak_nm": 0.7942899767815774,
+          "rms_nm": 0.20626108321696074
+        },
+        "knee": {
+          "peak_nm": 0.8343219784059204,
+          "rms_nm": 0.20865209702767556
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.7940890343403518,
+      "walked": true,
+      "speed_ratio": 0.8099235239323841,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.12947347128516315,
+          "rms_nm": 0.08304728676972335
+        },
+        "hip_pitch": {
+          "peak_nm": 0.4844864059871159,
+          "rms_nm": 0.11493306501419345
+        },
+        "knee": {
+          "peak_nm": 0.2864111328287074,
+          "rms_nm": 0.061153807408046885
+        }
+      }
+    },
+    {
+      "label": "default_servo_at_knee",
+      "commanded_velocity_m_s": 0.1,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.1226788400431503,
+          "rms_nm": 0.0859556895264611
+        },
+        "hip_pitch": {
+          "peak_nm": 0.3351729619495012,
+          "rms_nm": 0.08333732159767164
+        },
+        "knee": {
+          "peak_nm": 0.11611730909111281,
+          "rms_nm": 0.037666694001031106
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.1858793712397498,
+          "rms_nm": 0.09256319436142388
+        },
+        "hip_pitch": {
+          "peak_nm": 0.8127650598957745,
+          "rms_nm": 0.20752111403241746
+        },
+        "knee": {
+          "peak_nm": 0.8434970066219425,
+          "rms_nm": 0.20412917651078866
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.7819509042419927,
+      "walked": true,
+      "speed_ratio": 0.8065355723927137,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.13099160793062165,
+          "rms_nm": 0.0846384243992074
+        },
+        "hip_pitch": {
+          "peak_nm": 0.49922574896112937,
+          "rms_nm": 0.12403654485718017
+        },
+        "knee": {
+          "peak_nm": 0.31303103255728815,
+          "rms_nm": 0.06409959928968527
+        }
+      }
+    },
+    {
+      "label": "both_in_body",
+      "commanded_velocity_m_s": 0.1,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.055969346513073906,
+          "rms_nm": 0.04182003652065706
+        },
+        "hip_pitch": {
+          "peak_nm": 0.19582046172975026,
+          "rms_nm": 0.03708470971092579
+        },
+        "knee": {
+          "peak_nm": 0.11611730909111284,
+          "rms_nm": 0.037666694001031106
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.14791420127378918,
+          "rms_nm": 0.05816860526322611
+        },
+        "hip_pitch": {
+          "peak_nm": 0.8713463404458981,
+          "rms_nm": 0.2109808914885283
+        },
+        "knee": {
+          "peak_nm": 0.7900407710698252,
+          "rms_nm": 0.20259511365870214
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8115223959148514,
+      "walked": true,
+      "speed_ratio": 0.8191344376265322,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.10344280514496519,
+          "rms_nm": 0.045302600835663044
+        },
+        "hip_pitch": {
+          "peak_nm": 0.45309596223409443,
+          "rms_nm": 0.11566917610238578
+        },
+        "knee": {
+          "peak_nm": 0.23766663447566377,
+          "rms_nm": 0.059002051986258956
+        }
+      }
+    },
+    {
+      "label": "both_in_body_rigid_cable",
+      "commanded_velocity_m_s": 0.1,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "cable": true,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.055969346513073906,
+          "rms_nm": 0.04182003652065706
+        },
+        "hip_pitch": {
+          "peak_nm": 0.2770806229646423,
+          "rms_nm": 0.06711682401740354
+        },
+        "knee": {
+          "peak_nm": 0.3412849836279248,
+          "rms_nm": 0.045121087926596935
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.12461462764781862,
+          "rms_nm": 0.05454110626416871
+        },
+        "hip_pitch": {
+          "peak_nm": 0.7631004834419026,
+          "rms_nm": 0.23702143357077154
+        },
+        "knee": {
+          "peak_nm": 0.6444421266268434,
+          "rms_nm": 0.251969803125434
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8676600871241296,
+      "walked": true,
+      "speed_ratio": 0.724634334701805
+    },
+    {
+      "label": "default",
+      "commanded_velocity_m_s": 0.15,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.11937386278172604,
+          "rms_nm": 0.08595851598945284
+        },
+        "hip_pitch": {
+          "peak_nm": 0.3598148874684171,
+          "rms_nm": 0.061506911636149915
+        },
+        "knee": {
+          "peak_nm": 0.20136206320893044,
+          "rms_nm": 0.04303861083881681
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.2238991490786481,
+          "rms_nm": 0.091281654954898
+        },
+        "hip_pitch": {
+          "peak_nm": 1.0469562672836508,
+          "rms_nm": 0.25747793191471285
+        },
+        "knee": {
+          "peak_nm": 0.9001859909842501,
+          "rms_nm": 0.24191780038318028
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8337041716869085,
+      "walked": true,
+      "speed_ratio": 0.851420597827554,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.1393760023099329,
+          "rms_nm": 0.08228396929344578
+        },
+        "hip_pitch": {
+          "peak_nm": 0.69027006839391,
+          "rms_nm": 0.18528463152262525
+        },
+        "knee": {
+          "peak_nm": 0.4348459078548288,
+          "rms_nm": 0.11228185706581467
+        }
+      }
+    },
+    {
+      "label": "default_servo_at_knee",
+      "commanded_velocity_m_s": 0.15,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.1311643090460458,
+          "rms_nm": 0.08601055284658399
+        },
+        "hip_pitch": {
+          "peak_nm": 0.4484399341270415,
+          "rms_nm": 0.0798083076404614
+        },
+        "knee": {
+          "peak_nm": 0.20136206320893058,
+          "rms_nm": 0.04303861083881681
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.23061129979861827,
+          "rms_nm": 0.09324830198301876
+        },
+        "hip_pitch": {
+          "peak_nm": 1.0347394712102538,
+          "rms_nm": 0.2519866439720783
+        },
+        "knee": {
+          "peak_nm": 0.9315483369608655,
+          "rms_nm": 0.24632375673740564
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8488904723026832,
+      "walked": true,
+      "speed_ratio": 0.8502867903144192,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.13703151641533912,
+          "rms_nm": 0.08461711709223935
+        },
+        "hip_pitch": {
+          "peak_nm": 0.7152137203002171,
+          "rms_nm": 0.18664105338353768
+        },
+        "knee": {
+          "peak_nm": 0.4753241575899213,
+          "rms_nm": 0.12044767730218657
+        }
+      }
+    },
+    {
+      "label": "both_in_body",
+      "commanded_velocity_m_s": 0.15,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.05915098151219905,
+          "rms_nm": 0.041832368115125876
+        },
+        "hip_pitch": {
+          "peak_nm": 0.27399432149889874,
+          "rms_nm": 0.051783329725987745
+        },
+        "knee": {
+          "peak_nm": 0.20136206320893058,
+          "rms_nm": 0.04303861083881681
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.18847754480101658,
+          "rms_nm": 0.06389095634329305
+        },
+        "hip_pitch": {
+          "peak_nm": 0.9965595393579542,
+          "rms_nm": 0.2626043329122124
+        },
+        "knee": {
+          "peak_nm": 0.8703349791177328,
+          "rms_nm": 0.23720827895551153
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8250861241492354,
+      "walked": true,
+      "speed_ratio": 0.8531379378958628,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.13131238943278464,
+          "rms_nm": 0.05084929123250792
+        },
+        "hip_pitch": {
+          "peak_nm": 0.6317873174869302,
+          "rms_nm": 0.1813514974193325
+        },
+        "knee": {
+          "peak_nm": 0.36064069894287776,
+          "rms_nm": 0.0996233116757134
+        }
+      }
+    },
+    {
+      "label": "both_in_body_rigid_cable",
+      "commanded_velocity_m_s": 0.15,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "cable": true,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.05915098151219905,
+          "rms_nm": 0.041832368115125876
+        },
+        "hip_pitch": {
+          "peak_nm": 0.4171168492762596,
+          "rms_nm": 0.07923166754862049
+        },
+        "knee": {
+          "peak_nm": 0.5743378635241362,
+          "rms_nm": 0.05725622381323838
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.14307537657131356,
+          "rms_nm": 0.059951332984530266
+        },
+        "hip_pitch": {
+          "peak_nm": 1.2067172796775547,
+          "rms_nm": 0.293620575110471
+        },
+        "knee": {
+          "peak_nm": 0.7116972750742165,
+          "rms_nm": 0.29786079366208557
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8887895717987395,
+      "walked": true,
+      "speed_ratio": 0.7712629894086724
+    },
+    {
+      "label": "default",
+      "commanded_velocity_m_s": 0.2,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.11969749018728876,
+          "rms_nm": 0.08599201478975024
+        },
+        "hip_pitch": {
+          "peak_nm": 0.4492172575813226,
+          "rms_nm": 0.07127865051458299
+        },
+        "knee": {
+          "peak_nm": 0.3099989256297898,
+          "rms_nm": 0.05189559963420056
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.25556398123043544,
+          "rms_nm": 0.09206129236278307
+        },
+        "hip_pitch": {
+          "peak_nm": 1.2208793807364249,
+          "rms_nm": 0.2970882506441072
+        },
+        "knee": {
+          "peak_nm": 1.0420894102240834,
+          "rms_nm": 0.28548905972916205
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8825229165777755,
+      "walked": true,
+      "speed_ratio": 0.8703602567108931,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.14110619590291099,
+          "rms_nm": 0.08211776822730948
+        },
+        "hip_pitch": {
+          "peak_nm": 0.9099454009682257,
+          "rms_nm": 0.2385210349893723
+        },
+        "knee": {
+          "peak_nm": 0.6070505085536048,
+          "rms_nm": 0.16768904153690736
+        }
+      }
+    },
+    {
+      "label": "default_servo_at_knee",
+      "commanded_velocity_m_s": 0.2,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.13160960277984146,
+          "rms_nm": 0.08607364865603748
+        },
+        "hip_pitch": {
+          "peak_nm": 0.5561679865719528,
+          "rms_nm": 0.08326756394752635
+        },
+        "knee": {
+          "peak_nm": 0.30999892562978976,
+          "rms_nm": 0.05189559963420056
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.26592414687457006,
+          "rms_nm": 0.09469812855127421
+        },
+        "hip_pitch": {
+          "peak_nm": 1.2865361296745519,
+          "rms_nm": 0.2924983134009392
+        },
+        "knee": {
+          "peak_nm": 1.0844481646268482,
+          "rms_nm": 0.30238328214367727
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.904077501627997,
+      "walked": true,
+      "speed_ratio": 0.8684749187662932,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.14612289458483907,
+          "rms_nm": 0.08533721534428662
+        },
+        "hip_pitch": {
+          "peak_nm": 0.9235768745926182,
+          "rms_nm": 0.2368824581275125
+        },
+        "knee": {
+          "peak_nm": 0.6716887731214376,
+          "rms_nm": 0.18124557769758157
+        }
+      }
+    },
+    {
+      "label": "both_in_body",
+      "commanded_velocity_m_s": 0.2,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.05930870028835326,
+          "rms_nm": 0.04185040712492912
+        },
+        "hip_pitch": {
+          "peak_nm": 0.349505611781608,
+          "rms_nm": 0.06985813814114117
+        },
+        "knee": {
+          "peak_nm": 0.3099989256297898,
+          "rms_nm": 0.05189559963420056
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.21532371078397164,
+          "rms_nm": 0.06851607684173741
+        },
+        "hip_pitch": {
+          "peak_nm": 1.1672181721462556,
+          "rms_nm": 0.31877485319271265
+        },
+        "knee": {
+          "peak_nm": 0.9652259089669065,
+          "rms_nm": 0.2685815386876383
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.9083771505486213,
+      "walked": true,
+      "speed_ratio": 0.872530784300754,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.16393644562440282,
+          "rms_nm": 0.05482413797337818
+        },
+        "hip_pitch": {
+          "peak_nm": 0.8146536296679312,
+          "rms_nm": 0.23483040507620528
+        },
+        "knee": {
+          "peak_nm": 0.5032854026701274,
+          "rms_nm": 0.14479182201030896
+        }
+      }
+    },
+    {
+      "label": "both_in_body_rigid_cable",
+      "commanded_velocity_m_s": 0.2,
+      "link_mass_scale": 1.0,
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "cable": true,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.05930870028835326,
+          "rms_nm": 0.04185040712492912
+        },
+        "hip_pitch": {
+          "peak_nm": 0.5765909802329002,
+          "rms_nm": 0.10086416338014657
+        },
+        "knee": {
+          "peak_nm": 0.8479278929115419,
+          "rms_nm": 0.07442119510195445
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.17160478077201297,
+          "rms_nm": 0.062306912963008165
+        },
+        "hip_pitch": {
+          "peak_nm": 1.1115890479083266,
+          "rms_nm": 0.35146627097440447
+        },
+        "knee": {
+          "peak_nm": 0.7775973971212657,
+          "rms_nm": 0.3725420344711322
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.9684698176452611,
+      "walked": true,
+      "speed_ratio": 0.8030087747110882
+    },
+    {
+      "label": "default_leg_mass_x0.5",
+      "commanded_velocity_m_s": 0.15,
+      "link_mass_scale": 0.5,
+      "body_servos_moved": [],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.05968693139086302,
+          "rms_nm": 0.04297925799472642
+        },
+        "hip_pitch": {
+          "peak_nm": 0.2450375754842299,
+          "rms_nm": 0.04898312720147137
+        },
+        "knee": {
+          "peak_nm": 0.15250461881563335,
+          "rms_nm": 0.03749982062923611
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.17941958745904363,
+          "rms_nm": 0.06572297707746999
+        },
+        "hip_pitch": {
+          "peak_nm": 0.9125333918584922,
+          "rms_nm": 0.26584387716271723
+        },
+        "knee": {
+          "peak_nm": 0.8459486505877363,
+          "rms_nm": 0.260158365698529
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8222909001031574,
+      "walked": true,
+      "speed_ratio": 0.8011930591695268,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.10568839256352938,
+          "rms_nm": 0.04761875577754745
+        },
+        "hip_pitch": {
+          "peak_nm": 0.5369172348814919,
+          "rms_nm": 0.15296514322040136
+        },
+        "knee": {
+          "peak_nm": 0.31107562556592716,
+          "rms_nm": 0.08130662546461252
+        }
+      }
+    },
+    {
+      "label": "default_leg_mass_x0.25",
+      "commanded_velocity_m_s": 0.15,
+      "link_mass_scale": 0.25,
+      "body_servos_moved": [],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.029843465695431504,
+          "rms_nm": 0.02148962899736321
+        },
+        "hip_pitch": {
+          "peak_nm": 0.1876489194921363,
+          "rms_nm": 0.05303474189959994
+        },
+        "knee": {
+          "peak_nm": 0.12807589661898472,
+          "rms_nm": 0.03628978952960407
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.16708224978255787,
+          "rms_nm": 0.054097198843420895
+        },
+        "hip_pitch": {
+          "peak_nm": 0.8654335923565936,
+          "rms_nm": 0.29952924364957395
+        },
+        "knee": {
+          "peak_nm": 0.8119959166140576,
+          "rms_nm": 0.2864706968604829
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8190594968710152,
+      "walked": true,
+      "speed_ratio": 0.7402178001002973,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.08309301762975263,
+          "rms_nm": 0.029938760147334147
+        },
+        "hip_pitch": {
+          "peak_nm": 0.4318769150404189,
+          "rms_nm": 0.12703537678183674
+        },
+        "knee": {
+          "peak_nm": 0.22912027764233567,
+          "rms_nm": 0.06358624593424711
+        }
+      }
+    },
+    {
+      "label": "default_leg_mass_x0.1",
+      "commanded_velocity_m_s": 0.15,
+      "link_mass_scale": 0.1,
+      "body_servos_moved": [],
+      "cable": false,
+      "ideal_swing": {
+        "abduction": {
+          "peak_nm": 0.011937386278172604,
+          "rms_nm": 0.008595851598945286
+        },
+        "hip_pitch": {
+          "peak_nm": 0.15321572589688015,
+          "rms_nm": 0.058432478357657976
+        },
+        "knee": {
+          "peak_nm": 0.11341866330099551,
+          "rms_nm": 0.03614108181757198
+        }
+      },
+      "measured_swing": {
+        "abduction": {
+          "peak_nm": 0.16135157601981964,
+          "rms_nm": 0.04913162687793265
+        },
+        "hip_pitch": {
+          "peak_nm": 0.7684074074633567,
+          "rms_nm": 0.33806685252421687
+        },
+        "knee": {
+          "peak_nm": 0.8428248146068822,
+          "rms_nm": 0.3274496584705204
+        }
+      },
+      "peak_torque_fraction_of_limit": 0.8233855371679653,
+      "walked": true,
+      "speed_ratio": 0.6712911627613677,
+      "measured_swing_without_quantisation": {
+        "abduction": {
+          "peak_nm": 0.07944536460982699,
+          "rms_nm": 0.020386840431770272
+        },
+        "hip_pitch": {
+          "peak_nm": 0.3509436779998678,
+          "rms_nm": 0.11145627118637211
+        },
+        "knee": {
+          "peak_nm": 0.18504807437948745,
+          "rms_nm": 0.054551478194186334
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "git_commit": "c063bdef7688d0250964bbc5b3a272c9e82f25a4",
+    "git_dirty": true,
+    "script": "scripts/torque_study/ideal_swing_torque.py",
+    "argv": [],
+    "python": "3.13.18",
+    "numpy": "2.5.4",
+    "utc": "2026-12-09T06:45:24Z"
+  }
+}

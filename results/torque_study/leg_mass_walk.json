@@ -1,0 +1,3324 @@
+{
+  "what": "scripted trot (tuned settings) and crawl, one run per cell, for each leg variant of mojito/sim/cable_drive.py at servo torque scale 1.0 and 1.2. Swing = the foot carries at most 0.5 N in that step. Torque in N\u00b7m over the walking phase; the knee column of the cable variant is the motor's. The cable is ideal (no slack, no string or pulley mass or friction) with the stiffness and damping of cable_drive.py. Placeholder everything.",
+  "variants": {
+    "default": {
+      "body_servos_moved": [],
+      "knee_servo_at_knee": false,
+      "knee_cable": false,
+      "role_masses_kg": {
+        "body": 0.6866,
+        "hip": 0.0854,
+        "thigh": 0.1003,
+        "shank": 0.0223,
+        "foot": 0.01
+      }
+    },
+    "default_servo_at_knee": {
+      "body_servos_moved": [],
+      "knee_servo_at_knee": true,
+      "knee_cable": false,
+      "role_masses_kg": {
+        "body": 0.6866,
+        "hip": 0.0854,
+        "thigh": 0.0403,
+        "shank": 0.0223,
+        "foot": 0.01
+      }
+    },
+    "knee_in_body": {
+      "body_servos_moved": [
+        "thigh"
+      ],
+      "knee_servo_at_knee": false,
+      "knee_cable": false,
+      "role_masses_kg": {
+        "body": 0.9266,
+        "hip": 0.0854,
+        "thigh": 0.0403,
+        "shank": 0.0223,
+        "foot": 0.01
+      }
+    },
+    "both_in_body": {
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "knee_servo_at_knee": false,
+      "knee_cable": false,
+      "role_masses_kg": {
+        "body": 1.1665999999999999,
+        "hip": 0.025400000000000006,
+        "thigh": 0.0403,
+        "shank": 0.0223,
+        "foot": 0.01
+      }
+    },
+    "both_in_body_rigid_cable": {
+      "body_servos_moved": [
+        "hip",
+        "thigh"
+      ],
+      "knee_servo_at_knee": false,
+      "knee_cable": true,
+      "role_masses_kg": {
+        "body": 1.1665999999999999,
+        "hip": 0.025400000000000006,
+        "thigh": 0.0403,
+        "shank": 0.0223,
+        "foot": 0.01
+      }
+    }
+  },
+  "cable": {
+    "stiffness_n_m_per_rad": 100.0,
+    "damping_n_m_s_per_rad": 0.5,
+    "pulley_ratio": 1.0,
+    "knee_pulley_inertia_kg_m2": 1e-05,
+    "integrator": "implicitfast",
+    "headline_variant": "both_in_body_rigid_cable (an inextensible string, an equality constraint)"
+  },
+  "timestep_s": 0.002,
+  "runs": [
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.2543316530154887,
+      "peak_torque_fraction_of_limit": 0.6731906963322626,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.036186980391191066,
+      "speed_ratio": 0.7237396078238213,
+      "max_tilt_deg": 6.049129598395974,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2136,
+        "peak_nm": {
+          "abduction": 0.2133890749167104,
+          "hip_pitch": 0.6999810664992727,
+          "knee": 0.6288688158381812
+        },
+        "rms_nm": {
+          "abduction": 0.0899279109071054,
+          "hip_pitch": 0.1617218570403097,
+          "knee": 0.18578732771050926
+        }
+      },
+      "stance": {
+        "leg_steps": 8064,
+        "peak_nm": {
+          "abduction": 0.4029636854571734,
+          "hip_pitch": 1.0474261231366506,
+          "knee": 1.2543316530154887
+        },
+        "rms_nm": {
+          "abduction": 0.1646963619502781,
+          "hip_pitch": 0.2902285475999823,
+          "knee": 0.694787500682524
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.2543316530154887,
+      "peak_torque_fraction_of_limit": 0.5609922469435522,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.036186980391191066,
+      "speed_ratio": 0.7237396078238213,
+      "max_tilt_deg": 6.049129598395974,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2136,
+        "peak_nm": {
+          "abduction": 0.2133890749167104,
+          "hip_pitch": 0.6999810664992727,
+          "knee": 0.6288688158381812
+        },
+        "rms_nm": {
+          "abduction": 0.0899279109071054,
+          "hip_pitch": 0.1617218570403097,
+          "knee": 0.18578732771050926
+        }
+      },
+      "stance": {
+        "leg_steps": 8064,
+        "peak_nm": {
+          "abduction": 0.4029636854571734,
+          "hip_pitch": 1.0474261231366506,
+          "knee": 1.2543316530154887
+        },
+        "rms_nm": {
+          "abduction": 0.1646963619502781,
+          "hip_pitch": 0.2902285475999823,
+          "knee": 0.694787500682524
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.4795971134366241,
+      "peak_torque_fraction_of_limit": 0.7940890343403518,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.08099235239323842,
+      "speed_ratio": 0.8099235239323841,
+      "max_tilt_deg": 5.720140731236986,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2369,
+        "peak_nm": {
+          "abduction": 0.1973946640115669,
+          "hip_pitch": 0.7942899767815774,
+          "knee": 0.8343219784059204
+        },
+        "rms_nm": {
+          "abduction": 0.09041153264573717,
+          "hip_pitch": 0.20626108321696074,
+          "knee": 0.20865209702767556
+        }
+      },
+      "stance": {
+        "leg_steps": 7831,
+        "peak_nm": {
+          "abduction": 0.4802011830743799,
+          "hip_pitch": 1.043799141888694,
+          "knee": 1.4795971134366241
+        },
+        "rms_nm": {
+          "abduction": 0.1567113538871823,
+          "hip_pitch": 0.38309648933516166,
+          "knee": 0.7159720187273187
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.4795971134366241,
+      "peak_torque_fraction_of_limit": 0.6617408619502932,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.08099235239323842,
+      "speed_ratio": 0.8099235239323841,
+      "max_tilt_deg": 5.720140731236986,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2369,
+        "peak_nm": {
+          "abduction": 0.1973946640115669,
+          "hip_pitch": 0.7942899767815774,
+          "knee": 0.8343219784059204
+        },
+        "rms_nm": {
+          "abduction": 0.09041153264573717,
+          "hip_pitch": 0.20626108321696074,
+          "knee": 0.20865209702767556
+        }
+      },
+      "stance": {
+        "leg_steps": 7831,
+        "peak_nm": {
+          "abduction": 0.4802011830743799,
+          "hip_pitch": 1.043799141888694,
+          "knee": 1.4795971134366241
+        },
+        "rms_nm": {
+          "abduction": 0.1567113538871823,
+          "hip_pitch": 0.38309648933516166,
+          "knee": 0.7159720187273187
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.55341055290195,
+      "peak_torque_fraction_of_limit": 0.8337041716869085,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.12771308967413308,
+      "speed_ratio": 0.851420597827554,
+      "max_tilt_deg": 5.8116095874049085,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2582,
+        "peak_nm": {
+          "abduction": 0.2238991490786481,
+          "hip_pitch": 1.0469562672836508,
+          "knee": 0.9001859909842501
+        },
+        "rms_nm": {
+          "abduction": 0.091281654954898,
+          "hip_pitch": 0.25747793191471285,
+          "knee": 0.24191780038318028
+        }
+      },
+      "stance": {
+        "leg_steps": 7618,
+        "peak_nm": {
+          "abduction": 0.49775312520309867,
+          "hip_pitch": 1.1899063630450541,
+          "knee": 1.55341055290195
+        },
+        "rms_nm": {
+          "abduction": 0.1512892108676064,
+          "hip_pitch": 0.4593310022107072,
+          "knee": 0.7299277479550504
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.55341055290195,
+      "peak_torque_fraction_of_limit": 0.6947534764057571,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.12771308967413308,
+      "speed_ratio": 0.851420597827554,
+      "max_tilt_deg": 5.8116095874049085,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2582,
+        "peak_nm": {
+          "abduction": 0.2238991490786481,
+          "hip_pitch": 1.0469562672836508,
+          "knee": 0.9001859909842501
+        },
+        "rms_nm": {
+          "abduction": 0.091281654954898,
+          "hip_pitch": 0.25747793191471285,
+          "knee": 0.24191780038318028
+        }
+      },
+      "stance": {
+        "leg_steps": 7618,
+        "peak_nm": {
+          "abduction": 0.49775312520309867,
+          "hip_pitch": 1.1899063630450541,
+          "knee": 1.55341055290195
+        },
+        "rms_nm": {
+          "abduction": 0.1512892108676064,
+          "hip_pitch": 0.4593310022107072,
+          "knee": 0.7299277479550504
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.6443727383729139,
+      "peak_torque_fraction_of_limit": 0.8825229165777755,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.17407205134217862,
+      "speed_ratio": 0.8703602567108931,
+      "max_tilt_deg": 5.963310611348461,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2703,
+        "peak_nm": {
+          "abduction": 0.25556398123043544,
+          "hip_pitch": 1.2208793807364249,
+          "knee": 1.0420894102240834
+        },
+        "rms_nm": {
+          "abduction": 0.09206129236278307,
+          "hip_pitch": 0.2970882506441072,
+          "knee": 0.28548905972916205
+        }
+      },
+      "stance": {
+        "leg_steps": 7497,
+        "peak_nm": {
+          "abduction": 0.5505152662458199,
+          "hip_pitch": 1.3286416094749682,
+          "knee": 1.6443727383729139
+        },
+        "rms_nm": {
+          "abduction": 0.14882935347122253,
+          "hip_pitch": 0.5281035603001506,
+          "knee": 0.7365219736971754
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.6443727383729139,
+      "peak_torque_fraction_of_limit": 0.735435763814813,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.17407205134217862,
+      "speed_ratio": 0.8703602567108931,
+      "max_tilt_deg": 5.963310611348461,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2703,
+        "peak_nm": {
+          "abduction": 0.25556398123043544,
+          "hip_pitch": 1.2208793807364249,
+          "knee": 1.0420894102240834
+        },
+        "rms_nm": {
+          "abduction": 0.09206129236278307,
+          "hip_pitch": 0.2970882506441072,
+          "knee": 0.28548905972916205
+        }
+      },
+      "stance": {
+        "leg_steps": 7497,
+        "peak_nm": {
+          "abduction": 0.5505152662458199,
+          "hip_pitch": 1.3286416094749682,
+          "knee": 1.6443727383729139
+        },
+        "rms_nm": {
+          "abduction": 0.14882935347122253,
+          "hip_pitch": 0.5281035603001506,
+          "knee": 0.7365219736971754
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": false,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.8632635,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.21372549019607842,
+      "measured_forward_velocity_m_s": 0.24780063668975516,
+      "speed_ratio": 0.8260021222991839,
+      "max_tilt_deg": 6.624269741784424,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2804,
+        "peak_nm": {
+          "abduction": 0.2597784080664221,
+          "hip_pitch": 1.5278179353122692,
+          "knee": 1.308689385679525
+        },
+        "rms_nm": {
+          "abduction": 0.0915579955367562,
+          "hip_pitch": 0.48063670691680205,
+          "knee": 0.39375289772273314
+        }
+      },
+      "stance": {
+        "leg_steps": 7396,
+        "peak_nm": {
+          "abduction": 0.5503548660594537,
+          "hip_pitch": 1.5021111853905744,
+          "knee": 1.8632635
+        },
+        "rms_nm": {
+          "abduction": 0.14913770119830766,
+          "hip_pitch": 0.6228110743323997,
+          "knee": 0.7578853591362694
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": false,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 2.2359161999999997,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.05568627450980392,
+      "measured_forward_velocity_m_s": 0.24770356043403488,
+      "speed_ratio": 0.8256785347801163,
+      "max_tilt_deg": 6.703269577972452,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2800,
+        "peak_nm": {
+          "abduction": 0.2640551664587578,
+          "hip_pitch": 1.6612635674995069,
+          "knee": 1.315851802097081
+        },
+        "rms_nm": {
+          "abduction": 0.09301529176579176,
+          "hip_pitch": 0.4870402270643349,
+          "knee": 0.40040403977946964
+        }
+      },
+      "stance": {
+        "leg_steps": 7400,
+        "peak_nm": {
+          "abduction": 0.5552291179434012,
+          "hip_pitch": 1.6845594737308165,
+          "knee": 2.2359161999999997
+        },
+        "rms_nm": {
+          "abduction": 0.14917406813825726,
+          "hip_pitch": 0.6253824020773074,
+          "knee": 0.7583822713413928
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.7393416885729966,
+      "peak_torque_fraction_of_limit": 0.9334920630243638,
+      "fraction_of_walking_saturated": 0.016,
+      "measured_forward_velocity_m_s": 0.01060204944556247,
+      "speed_ratio": 0.5301024722781235,
+      "max_tilt_deg": 4.085041790553331,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1298,
+        "peak_nm": {
+          "abduction": 0.5301237743745071,
+          "hip_pitch": 0.5955537226453664,
+          "knee": 0.609901007487733
+        },
+        "rms_nm": {
+          "abduction": 0.10278047678288443,
+          "hip_pitch": 0.1234394094737768,
+          "knee": 0.11660901562216394
+        }
+      },
+      "stance": {
+        "leg_steps": 6702,
+        "peak_nm": {
+          "abduction": 0.7049672005042499,
+          "hip_pitch": 0.8872122420729809,
+          "knee": 1.7393416885729966
+        },
+        "rms_nm": {
+          "abduction": 0.23340095792094473,
+          "hip_pitch": 0.38973053844082556,
+          "knee": 0.5771771107698568
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.7665346851190034,
+      "peak_torque_fraction_of_limit": 0.7900719557910997,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.010313966039473576,
+      "speed_ratio": 0.5156983019736788,
+      "max_tilt_deg": 4.047070324340955,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1301,
+        "peak_nm": {
+          "abduction": 0.5311574342553833,
+          "hip_pitch": 0.5962722482630718,
+          "knee": 0.6099205333059715
+        },
+        "rms_nm": {
+          "abduction": 0.10266786188202484,
+          "hip_pitch": 0.12335656816208432,
+          "knee": 0.11662126139862933
+        }
+      },
+      "stance": {
+        "leg_steps": 6699,
+        "peak_nm": {
+          "abduction": 0.7056190611423558,
+          "hip_pitch": 0.8948742074013173,
+          "knee": 1.7665346851190034
+        },
+        "rms_nm": {
+          "abduction": 0.23309718383271455,
+          "hip_pitch": 0.39053062385750753,
+          "knee": 0.5777975480301994
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.7463764705216729,
+      "peak_torque_fraction_of_limit": 0.9372675794495373,
+      "fraction_of_walking_saturated": 0.0265,
+      "measured_forward_velocity_m_s": 0.02892896977893647,
+      "speed_ratio": 0.7232242444734117,
+      "max_tilt_deg": 3.279150702032212,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1361,
+        "peak_nm": {
+          "abduction": 0.4366186114397431,
+          "hip_pitch": 0.6389446160838198,
+          "knee": 0.5383961110173221
+        },
+        "rms_nm": {
+          "abduction": 0.09636791799880898,
+          "hip_pitch": 0.12934568014937156,
+          "knee": 0.118422602836064
+        }
+      },
+      "stance": {
+        "leg_steps": 6639,
+        "peak_nm": {
+          "abduction": 0.8385981814884124,
+          "hip_pitch": 0.9726865142706753,
+          "knee": 1.7463764705216729
+        },
+        "rms_nm": {
+          "abduction": 0.25659966829673647,
+          "hip_pitch": 0.3971270168679209,
+          "knee": 0.5849861645328709
+        }
+      }
+    },
+    {
+      "variant": "default",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.7777965287559585,
+      "peak_torque_fraction_of_limit": 0.7951087472580407,
+      "fraction_of_walking_saturated": 0.002,
+      "measured_forward_velocity_m_s": 0.028352276210891172,
+      "speed_ratio": 0.7088069052722793,
+      "max_tilt_deg": 3.2146592290047167,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1360,
+        "peak_nm": {
+          "abduction": 0.42129082498745896,
+          "hip_pitch": 0.6012100617878078,
+          "knee": 0.5321910481887064
+        },
+        "rms_nm": {
+          "abduction": 0.0971175612031462,
+          "hip_pitch": 0.12949199364058483,
+          "knee": 0.11927363193357766
+        }
+      },
+      "stance": {
+        "leg_steps": 6640,
+        "peak_nm": {
+          "abduction": 0.837459018206462,
+          "hip_pitch": 0.971728669445038,
+          "knee": 1.7777965287559585
+        },
+        "rms_nm": {
+          "abduction": 0.25607252351419557,
+          "hip_pitch": 0.3980443388627815,
+          "knee": 0.5860985886545587
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.2530279953706467,
+      "peak_torque_fraction_of_limit": 0.6724910327340425,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.035505425895825365,
+      "speed_ratio": 0.7101085179165073,
+      "max_tilt_deg": 5.946576795667613,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2052,
+        "peak_nm": {
+          "abduction": 0.218126299935933,
+          "hip_pitch": 0.7261474902917819,
+          "knee": 0.6285927719993343
+        },
+        "rms_nm": {
+          "abduction": 0.0916642460913844,
+          "hip_pitch": 0.1731443006922471,
+          "knee": 0.18522138154367937
+        }
+      },
+      "stance": {
+        "leg_steps": 8148,
+        "peak_nm": {
+          "abduction": 0.3805872501450246,
+          "hip_pitch": 1.0402104309345697,
+          "knee": 1.2530279953706467
+        },
+        "rms_nm": {
+          "abduction": 0.15730800897109448,
+          "hip_pitch": 0.3166462401488567,
+          "knee": 0.688572870667731
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.2530279953706467,
+      "peak_torque_fraction_of_limit": 0.5604091939450355,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.035505425895825365,
+      "speed_ratio": 0.7101085179165073,
+      "max_tilt_deg": 5.946576795667613,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2052,
+        "peak_nm": {
+          "abduction": 0.218126299935933,
+          "hip_pitch": 0.7261474902917819,
+          "knee": 0.6285927719993343
+        },
+        "rms_nm": {
+          "abduction": 0.0916642460913844,
+          "hip_pitch": 0.1731443006922471,
+          "knee": 0.18522138154367937
+        }
+      },
+      "stance": {
+        "leg_steps": 8148,
+        "peak_nm": {
+          "abduction": 0.3805872501450246,
+          "hip_pitch": 1.0402104309345697,
+          "knee": 1.2530279953706467
+        },
+        "rms_nm": {
+          "abduction": 0.15730800897109448,
+          "hip_pitch": 0.3166462401488567,
+          "knee": 0.688572870667731
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.4569805786661,
+      "peak_torque_fraction_of_limit": 0.7819509042419927,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.08065355723927137,
+      "speed_ratio": 0.8065355723927137,
+      "max_tilt_deg": 5.811869401937954,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2314,
+        "peak_nm": {
+          "abduction": 0.1858793712397498,
+          "hip_pitch": 0.8127650598957745,
+          "knee": 0.8434970066219425
+        },
+        "rms_nm": {
+          "abduction": 0.09256319436142388,
+          "hip_pitch": 0.20752111403241746,
+          "knee": 0.20412917651078866
+        }
+      },
+      "stance": {
+        "leg_steps": 7886,
+        "peak_nm": {
+          "abduction": 0.4882843090097704,
+          "hip_pitch": 1.0778608570677675,
+          "knee": 1.4569805786661
+        },
+        "rms_nm": {
+          "abduction": 0.14788169675194027,
+          "hip_pitch": 0.4082831627506467,
+          "knee": 0.7113467288004258
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.4569805786661,
+      "peak_torque_fraction_of_limit": 0.651625753534994,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.08065355723927137,
+      "speed_ratio": 0.8065355723927137,
+      "max_tilt_deg": 5.811869401937954,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2314,
+        "peak_nm": {
+          "abduction": 0.1858793712397498,
+          "hip_pitch": 0.8127650598957745,
+          "knee": 0.8434970066219425
+        },
+        "rms_nm": {
+          "abduction": 0.09256319436142388,
+          "hip_pitch": 0.20752111403241746,
+          "knee": 0.20412917651078866
+        }
+      },
+      "stance": {
+        "leg_steps": 7886,
+        "peak_nm": {
+          "abduction": 0.4882843090097704,
+          "hip_pitch": 1.0778608570677675,
+          "knee": 1.4569805786661
+        },
+        "rms_nm": {
+          "abduction": 0.14788169675194027,
+          "hip_pitch": 0.4082831627506467,
+          "knee": 0.7113467288004258
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.5817066325393505,
+      "peak_torque_fraction_of_limit": 0.8488904723026832,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.12754301854716288,
+      "speed_ratio": 0.8502867903144192,
+      "max_tilt_deg": 5.9318879880149105,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2587,
+        "peak_nm": {
+          "abduction": 0.23061129979861827,
+          "hip_pitch": 1.0347394712102538,
+          "knee": 0.9315483369608655
+        },
+        "rms_nm": {
+          "abduction": 0.09324830198301876,
+          "hip_pitch": 0.2519866439720783,
+          "knee": 0.24632375673740564
+        }
+      },
+      "stance": {
+        "leg_steps": 7613,
+        "peak_nm": {
+          "abduction": 0.4900742168902719,
+          "hip_pitch": 1.2179246513073112,
+          "knee": 1.5817066325393505
+        },
+        "rms_nm": {
+          "abduction": 0.14501239279661865,
+          "hip_pitch": 0.4856195098511292,
+          "knee": 0.7283933995586711
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.5817066325393505,
+      "peak_torque_fraction_of_limit": 0.7074087269189028,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.12754301854716288,
+      "speed_ratio": 0.8502867903144192,
+      "max_tilt_deg": 5.9318879880149105,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2587,
+        "peak_nm": {
+          "abduction": 0.23061129979861827,
+          "hip_pitch": 1.0347394712102538,
+          "knee": 0.9315483369608655
+        },
+        "rms_nm": {
+          "abduction": 0.09324830198301876,
+          "hip_pitch": 0.2519866439720783,
+          "knee": 0.24632375673740564
+        }
+      },
+      "stance": {
+        "leg_steps": 7613,
+        "peak_nm": {
+          "abduction": 0.4900742168902719,
+          "hip_pitch": 1.2179246513073112,
+          "knee": 1.5817066325393505
+        },
+        "rms_nm": {
+          "abduction": 0.14501239279661865,
+          "hip_pitch": 0.4856195098511292,
+          "knee": 0.7283933995586711
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.6845346099546374,
+      "peak_torque_fraction_of_limit": 0.904077501627997,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.17369498375325865,
+      "speed_ratio": 0.8684749187662932,
+      "max_tilt_deg": 6.061800029534336,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2690,
+        "peak_nm": {
+          "abduction": 0.26592414687457006,
+          "hip_pitch": 1.2865361296745519,
+          "knee": 1.0844481646268482
+        },
+        "rms_nm": {
+          "abduction": 0.09469812855127421,
+          "hip_pitch": 0.2924983134009392,
+          "knee": 0.30238328214367727
+        }
+      },
+      "stance": {
+        "leg_steps": 7510,
+        "peak_nm": {
+          "abduction": 0.5606999192964988,
+          "hip_pitch": 1.3619963526438439,
+          "knee": 1.6845346099546374
+        },
+        "rms_nm": {
+          "abduction": 0.1430206934164408,
+          "hip_pitch": 0.5512498925404181,
+          "knee": 0.734669835591401
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.6845346099546374,
+      "peak_torque_fraction_of_limit": 0.753397918023331,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.17369498375325865,
+      "speed_ratio": 0.8684749187662932,
+      "max_tilt_deg": 6.061800029534336,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2690,
+        "peak_nm": {
+          "abduction": 0.26592414687457006,
+          "hip_pitch": 1.2865361296745519,
+          "knee": 1.0844481646268482
+        },
+        "rms_nm": {
+          "abduction": 0.09469812855127421,
+          "hip_pitch": 0.2924983134009392,
+          "knee": 0.30238328214367727
+        }
+      },
+      "stance": {
+        "leg_steps": 7510,
+        "peak_nm": {
+          "abduction": 0.5606999192964988,
+          "hip_pitch": 1.3619963526438439,
+          "knee": 1.6845346099546374
+        },
+        "rms_nm": {
+          "abduction": 0.1430206934164408,
+          "hip_pitch": 0.5512498925404181,
+          "knee": 0.734669835591401
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": false,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.8632635,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.2690196078431373,
+      "measured_forward_velocity_m_s": 0.24611032138527358,
+      "speed_ratio": 0.820367737950912,
+      "max_tilt_deg": 6.9132565587429315,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2842,
+        "peak_nm": {
+          "abduction": 0.2591505772369871,
+          "hip_pitch": 1.7086263707886633,
+          "knee": 1.355693751299162
+        },
+        "rms_nm": {
+          "abduction": 0.09562622243591863,
+          "hip_pitch": 0.489410703807018,
+          "knee": 0.41635326927222394
+        }
+      },
+      "stance": {
+        "leg_steps": 7358,
+        "peak_nm": {
+          "abduction": 0.5871061203113643,
+          "hip_pitch": 1.6726470373674203,
+          "knee": 1.8632635
+        },
+        "rms_nm": {
+          "abduction": 0.1481460438419764,
+          "hip_pitch": 0.6464121967801293,
+          "knee": 0.7635359375765721
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": false,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 2.17614946378421,
+      "peak_torque_fraction_of_limit": 0.9732696886333263,
+      "fraction_of_walking_saturated": 0.0596078431372549,
+      "measured_forward_velocity_m_s": 0.24651730190126311,
+      "speed_ratio": 0.8217243396708771,
+      "max_tilt_deg": 6.9931605243636055,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2845,
+        "peak_nm": {
+          "abduction": 0.2860003154389323,
+          "hip_pitch": 1.7209679487490899,
+          "knee": 1.3801448219529686
+        },
+        "rms_nm": {
+          "abduction": 0.09820111441125637,
+          "hip_pitch": 0.5002772030223511,
+          "knee": 0.4195562927188794
+        }
+      },
+      "stance": {
+        "leg_steps": 7355,
+        "peak_nm": {
+          "abduction": 0.5759874808511467,
+          "hip_pitch": 1.735804501007116,
+          "knee": 2.17614946378421
+        },
+        "rms_nm": {
+          "abduction": 0.14765587811715783,
+          "hip_pitch": 0.6473357778588631,
+          "knee": 0.7642899660114091
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.7353765155460346,
+      "peak_torque_fraction_of_limit": 0.931363983433387,
+      "fraction_of_walking_saturated": 0.0155,
+      "measured_forward_velocity_m_s": 0.00930145312421251,
+      "speed_ratio": 0.4650726562106255,
+      "max_tilt_deg": 3.994627591843105,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1306,
+        "peak_nm": {
+          "abduction": 0.4665203561868167,
+          "hip_pitch": 0.5693314290007956,
+          "knee": 0.5256244290982502
+        },
+        "rms_nm": {
+          "abduction": 0.10464831087244231,
+          "hip_pitch": 0.13533213892542537,
+          "knee": 0.11795565377675007
+        }
+      },
+      "stance": {
+        "leg_steps": 6694,
+        "peak_nm": {
+          "abduction": 0.7037265695793748,
+          "hip_pitch": 0.889765273110232,
+          "knee": 1.7353765155460346
+        },
+        "rms_nm": {
+          "abduction": 0.22935610378703553,
+          "hip_pitch": 0.4019682673905377,
+          "knee": 0.5851551974164156
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.7605748313784582,
+      "peak_torque_fraction_of_limit": 0.7874064472445159,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.009129035669345385,
+      "speed_ratio": 0.4564517834672693,
+      "max_tilt_deg": 3.967189395105988,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1307,
+        "peak_nm": {
+          "abduction": 0.4681206325388151,
+          "hip_pitch": 0.5514428156172777,
+          "knee": 0.5246524530596177
+        },
+        "rms_nm": {
+          "abduction": 0.10512358385515576,
+          "hip_pitch": 0.13479966776476288,
+          "knee": 0.11791713862008353
+        }
+      },
+      "stance": {
+        "leg_steps": 6693,
+        "peak_nm": {
+          "abduction": 0.7042578387849019,
+          "hip_pitch": 0.9292432450053502,
+          "knee": 1.7605748313784582
+        },
+        "rms_nm": {
+          "abduction": 0.22950609836766014,
+          "hip_pitch": 0.40273793366854793,
+          "knee": 0.5856289231450929
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.7362132766959153,
+      "peak_torque_fraction_of_limit": 0.9318130670707151,
+      "fraction_of_walking_saturated": 0.0255,
+      "measured_forward_velocity_m_s": 0.028063078615791034,
+      "speed_ratio": 0.7015769653947759,
+      "max_tilt_deg": 3.1915724690225256,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1424,
+        "peak_nm": {
+          "abduction": 0.4111274714418347,
+          "hip_pitch": 0.6085408243335395,
+          "knee": 0.5562646942882686
+        },
+        "rms_nm": {
+          "abduction": 0.09818977027626818,
+          "hip_pitch": 0.13487416687986437,
+          "knee": 0.11644831367662943
+        }
+      },
+      "stance": {
+        "leg_steps": 6576,
+        "peak_nm": {
+          "abduction": 0.8546107815762959,
+          "hip_pitch": 0.9992371769514318,
+          "knee": 1.7362132766959153
+        },
+        "rms_nm": {
+          "abduction": 0.2536239056456018,
+          "hip_pitch": 0.4125864738235231,
+          "knee": 0.5961524449267359
+        }
+      }
+    },
+    {
+      "variant": "default_servo_at_knee",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586,
+      "peak_torque_nm": 1.7649800076237836,
+      "peak_torque_fraction_of_limit": 0.7893766356824035,
+      "fraction_of_walking_saturated": 0.001,
+      "measured_forward_velocity_m_s": 0.0276124754731026,
+      "speed_ratio": 0.690311886827565,
+      "max_tilt_deg": 3.147901719004639,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1426,
+        "peak_nm": {
+          "abduction": 0.4542615165110758,
+          "hip_pitch": 0.6076069217809901,
+          "knee": 0.5413907816727126
+        },
+        "rms_nm": {
+          "abduction": 0.09874516774631872,
+          "hip_pitch": 0.1344782376541834,
+          "knee": 0.11667621948884091
+        }
+      },
+      "stance": {
+        "leg_steps": 6574,
+        "peak_nm": {
+          "abduction": 0.8547121309090049,
+          "hip_pitch": 0.9990470287232085,
+          "knee": 1.7649800076237836
+        },
+        "rms_nm": {
+          "abduction": 0.25344235364056295,
+          "hip_pitch": 0.41385295715863385,
+          "knee": 0.5972784755508188
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.2389307803958338,
+      "peak_torque_fraction_of_limit": 0.6649251597510679,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.03707636445316909,
+      "speed_ratio": 0.7415272890633818,
+      "max_tilt_deg": 6.1155131299466365,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2277,
+        "peak_nm": {
+          "abduction": 0.1589140136135663,
+          "hip_pitch": 0.6651158159670351,
+          "knee": 0.6613371932132018
+        },
+        "rms_nm": {
+          "abduction": 0.0627318706194935,
+          "hip_pitch": 0.15270372606585428,
+          "knee": 0.18840170561419545
+        }
+      },
+      "stance": {
+        "leg_steps": 7923,
+        "peak_nm": {
+          "abduction": 0.45929351264669016,
+          "hip_pitch": 1.0564465816608848,
+          "knee": 1.2389307803958338
+        },
+        "rms_nm": {
+          "abduction": 0.19954573964635763,
+          "hip_pitch": 0.2609782441679894,
+          "knee": 0.7048858437567502
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.2389307803958338,
+      "peak_torque_fraction_of_limit": 0.5541042997925566,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.03707636445316909,
+      "speed_ratio": 0.7415272890633818,
+      "max_tilt_deg": 6.1155131299466365,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2277,
+        "peak_nm": {
+          "abduction": 0.1589140136135663,
+          "hip_pitch": 0.6651158159670351,
+          "knee": 0.6613371932132018
+        },
+        "rms_nm": {
+          "abduction": 0.0627318706194935,
+          "hip_pitch": 0.15270372606585428,
+          "knee": 0.18840170561419545
+        }
+      },
+      "stance": {
+        "leg_steps": 7923,
+        "peak_nm": {
+          "abduction": 0.45929351264669016,
+          "hip_pitch": 1.0564465816608848,
+          "knee": 1.2389307803958338
+        },
+        "rms_nm": {
+          "abduction": 0.19954573964635763,
+          "hip_pitch": 0.2609782441679894,
+          "knee": 0.7048858437567502
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.510111716123347,
+      "peak_torque_fraction_of_limit": 0.8104660001783682,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.08199243235496766,
+      "speed_ratio": 0.8199243235496765,
+      "max_tilt_deg": 5.5763657398127,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2496,
+        "peak_nm": {
+          "abduction": 0.15144318442977545,
+          "hip_pitch": 0.8572401430710277,
+          "knee": 0.7656537984338578
+        },
+        "rms_nm": {
+          "abduction": 0.06561786098560057,
+          "hip_pitch": 0.21224090331357898,
+          "knee": 0.203059940573132
+        }
+      },
+      "stance": {
+        "leg_steps": 7704,
+        "peak_nm": {
+          "abduction": 0.5099971705621049,
+          "hip_pitch": 0.9884526107094656,
+          "knee": 1.510111716123347
+        },
+        "rms_nm": {
+          "abduction": 0.1925271284464294,
+          "hip_pitch": 0.35152933424364513,
+          "knee": 0.7261291230387622
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.510111716123347,
+      "peak_torque_fraction_of_limit": 0.6753883334819737,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.08199243235496766,
+      "speed_ratio": 0.8199243235496765,
+      "max_tilt_deg": 5.5763657398127,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2496,
+        "peak_nm": {
+          "abduction": 0.15144318442977545,
+          "hip_pitch": 0.8572401430710277,
+          "knee": 0.7656537984338578
+        },
+        "rms_nm": {
+          "abduction": 0.06561786098560057,
+          "hip_pitch": 0.21224090331357898,
+          "knee": 0.203059940573132
+        }
+      },
+      "stance": {
+        "leg_steps": 7704,
+        "peak_nm": {
+          "abduction": 0.5099971705621049,
+          "hip_pitch": 0.9884526107094656,
+          "knee": 1.510111716123347
+        },
+        "rms_nm": {
+          "abduction": 0.1925271284464294,
+          "hip_pitch": 0.35152933424364513,
+          "knee": 0.7261291230387622
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.5178604269711407,
+      "peak_torque_fraction_of_limit": 0.8146246770631962,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.12816820075097737,
+      "speed_ratio": 0.8544546716731826,
+      "max_tilt_deg": 5.645424664107309,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2637,
+        "peak_nm": {
+          "abduction": 0.18557469361024942,
+          "hip_pitch": 0.9728399687489402,
+          "knee": 0.8783555996743155
+        },
+        "rms_nm": {
+          "abduction": 0.06805564689619999,
+          "hip_pitch": 0.267319146879537,
+          "knee": 0.23274414183874226
+        }
+      },
+      "stance": {
+        "leg_steps": 7563,
+        "peak_nm": {
+          "abduction": 0.5515945671659905,
+          "hip_pitch": 1.1401747042519612,
+          "knee": 1.5178604269711407
+        },
+        "rms_nm": {
+          "abduction": 0.1877672718729892,
+          "hip_pitch": 0.43039683571512416,
+          "knee": 0.7363294255344589
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.5178604269711407,
+      "peak_torque_fraction_of_limit": 0.6788538975526636,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.12816820075097737,
+      "speed_ratio": 0.8544546716731826,
+      "max_tilt_deg": 5.645424664107309,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2637,
+        "peak_nm": {
+          "abduction": 0.18557469361024942,
+          "hip_pitch": 0.9728399687489402,
+          "knee": 0.8783555996743155
+        },
+        "rms_nm": {
+          "abduction": 0.06805564689619999,
+          "hip_pitch": 0.267319146879537,
+          "knee": 0.23274414183874226
+        }
+      },
+      "stance": {
+        "leg_steps": 7563,
+        "peak_nm": {
+          "abduction": 0.5515945671659905,
+          "hip_pitch": 1.1401747042519612,
+          "knee": 1.5178604269711407
+        },
+        "rms_nm": {
+          "abduction": 0.1877672718729892,
+          "hip_pitch": 0.43039683571512416,
+          "knee": 0.7363294255344589
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.6966611617819234,
+      "peak_torque_fraction_of_limit": 0.9105857339994711,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.17468599656963935,
+      "speed_ratio": 0.8734299828481967,
+      "max_tilt_deg": 5.759584044523737,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2710,
+        "peak_nm": {
+          "abduction": 0.2063786560274307,
+          "hip_pitch": 1.178797849928844,
+          "knee": 0.9975893679507221
+        },
+        "rms_nm": {
+          "abduction": 0.07114866168341348,
+          "hip_pitch": 0.3102227779050258,
+          "knee": 0.27928660687455886
+        }
+      },
+      "stance": {
+        "leg_steps": 7490,
+        "peak_nm": {
+          "abduction": 0.5939492770969759,
+          "hip_pitch": 1.287205742803729,
+          "knee": 1.6966611617819234
+        },
+        "rms_nm": {
+          "abduction": 0.18215404000095026,
+          "hip_pitch": 0.4997183876471269,
+          "knee": 0.7411662131094177
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.6966611617819234,
+      "peak_torque_fraction_of_limit": 0.7588214449995593,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.17468599656963935,
+      "speed_ratio": 0.8734299828481967,
+      "max_tilt_deg": 5.759584044523737,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2710,
+        "peak_nm": {
+          "abduction": 0.2063786560274307,
+          "hip_pitch": 1.178797849928844,
+          "knee": 0.9975893679507221
+        },
+        "rms_nm": {
+          "abduction": 0.07114866168341348,
+          "hip_pitch": 0.3102227779050258,
+          "knee": 0.27928660687455886
+        }
+      },
+      "stance": {
+        "leg_steps": 7490,
+        "peak_nm": {
+          "abduction": 0.5939492770969759,
+          "hip_pitch": 1.287205742803729,
+          "knee": 1.6966611617819234
+        },
+        "rms_nm": {
+          "abduction": 0.18215404000095026,
+          "hip_pitch": 0.4997183876471269,
+          "knee": 0.7411662131094177
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": false,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.8632635,
+      "peak_torque_fraction_of_limit": 1.0,
+      "fraction_of_walking_saturated": 0.17254901960784313,
+      "measured_forward_velocity_m_s": 0.25081636689337816,
+      "speed_ratio": 0.8360545563112606,
+      "max_tilt_deg": 6.300352172843542,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2823,
+        "peak_nm": {
+          "abduction": 0.2299286196823006,
+          "hip_pitch": 1.6417356986489915,
+          "knee": 1.2105058872593872
+        },
+        "rms_nm": {
+          "abduction": 0.07433120153608276,
+          "hip_pitch": 0.4717481938018147,
+          "knee": 0.3793167492162468
+        }
+      },
+      "stance": {
+        "leg_steps": 7377,
+        "peak_nm": {
+          "abduction": 0.6753260887510579,
+          "hip_pitch": 1.5458807400112788,
+          "knee": 1.8632635
+        },
+        "rms_nm": {
+          "abduction": 0.18048902830971172,
+          "hip_pitch": 0.5984113079123358,
+          "knee": 0.756464925158764
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": false,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 2.1130531972800153,
+      "peak_torque_fraction_of_limit": 0.9450502649786319,
+      "fraction_of_walking_saturated": 0.040392156862745096,
+      "measured_forward_velocity_m_s": 0.2507428722094378,
+      "speed_ratio": 0.8358095740314594,
+      "max_tilt_deg": 6.347522288419914,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2826,
+        "peak_nm": {
+          "abduction": 0.25416349127191984,
+          "hip_pitch": 1.656715343074903,
+          "knee": 1.1880806643475799
+        },
+        "rms_nm": {
+          "abduction": 0.07530663414767853,
+          "hip_pitch": 0.47865446946923884,
+          "knee": 0.37951622006937125
+        }
+      },
+      "stance": {
+        "leg_steps": 7374,
+        "peak_nm": {
+          "abduction": 0.6768438216830532,
+          "hip_pitch": 1.6909921447980514,
+          "knee": 2.1130531972800153
+        },
+        "rms_nm": {
+          "abduction": 0.18071749816223195,
+          "hip_pitch": 0.6007758298559703,
+          "knee": 0.7569042083502491
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.7413912927596402,
+      "peak_torque_fraction_of_limit": 0.9345920707187364,
+      "fraction_of_walking_saturated": 0.016,
+      "measured_forward_velocity_m_s": 0.010945045256134716,
+      "speed_ratio": 0.5472522628067358,
+      "max_tilt_deg": 4.183021658497762,
+      "feet_down_min": 1,
+      "swing": {
+        "leg_steps": 1275,
+        "peak_nm": {
+          "abduction": 0.45733072801832453,
+          "hip_pitch": 0.5637542258427652,
+          "knee": 0.6201951102905316
+        },
+        "rms_nm": {
+          "abduction": 0.08634707045192687,
+          "hip_pitch": 0.11101551045593057,
+          "knee": 0.11632957198105266
+        }
+      },
+      "stance": {
+        "leg_steps": 6725,
+        "peak_nm": {
+          "abduction": 0.6686228282765099,
+          "hip_pitch": 0.9370505296824855,
+          "knee": 1.7413912927596402
+        },
+        "rms_nm": {
+          "abduction": 0.23646502656172189,
+          "hip_pitch": 0.38533259950816434,
+          "knee": 0.5688010372456305
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.7689062321142213,
+      "peak_torque_fraction_of_limit": 0.7911326158441097,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.010674260875537614,
+      "speed_ratio": 0.5337130437768807,
+      "max_tilt_deg": 4.136701000468752,
+      "feet_down_min": 1,
+      "swing": {
+        "leg_steps": 1277,
+        "peak_nm": {
+          "abduction": 0.45995476193943263,
+          "hip_pitch": 0.5654287416778077,
+          "knee": 0.6203858989968888
+        },
+        "rms_nm": {
+          "abduction": 0.08674924894582293,
+          "hip_pitch": 0.11216134675662986,
+          "knee": 0.11629861804609148
+        }
+      },
+      "stance": {
+        "leg_steps": 6723,
+        "peak_nm": {
+          "abduction": 0.6682900926355194,
+          "hip_pitch": 0.9408574192835694,
+          "knee": 1.7689062321142213
+        },
+        "rms_nm": {
+          "abduction": 0.2364381830043335,
+          "hip_pitch": 0.38577664864671174,
+          "knee": 0.5692643502246743
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.7523861624316397,
+      "peak_torque_fraction_of_limit": 0.9404929374893244,
+      "fraction_of_walking_saturated": 0.027,
+      "measured_forward_velocity_m_s": 0.02859350297181439,
+      "speed_ratio": 0.7148375742953598,
+      "max_tilt_deg": 3.4292192971283755,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1284,
+        "peak_nm": {
+          "abduction": 0.43949022803520194,
+          "hip_pitch": 0.5750144191878559,
+          "knee": 0.5498365639988982
+        },
+        "rms_nm": {
+          "abduction": 0.0866725634089719,
+          "hip_pitch": 0.12630540351574507,
+          "knee": 0.12147957342753929
+        }
+      },
+      "stance": {
+        "leg_steps": 6716,
+        "peak_nm": {
+          "abduction": 0.7917265400765088,
+          "hip_pitch": 0.9578989586596911,
+          "knee": 1.7523861624316397
+        },
+        "rms_nm": {
+          "abduction": 0.2536972416791835,
+          "hip_pitch": 0.38989412364467524,
+          "knee": 0.5736968071285787
+        }
+      }
+    },
+    {
+      "variant": "knee_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5585999999999998,
+      "peak_torque_nm": 1.790230502106323,
+      "peak_torque_fraction_of_limit": 0.8006697666515066,
+      "fraction_of_walking_saturated": 0.003,
+      "measured_forward_velocity_m_s": 0.027992936303868562,
+      "speed_ratio": 0.699823407596714,
+      "max_tilt_deg": 3.3360593926934556,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1282,
+        "peak_nm": {
+          "abduction": 0.39719878818237975,
+          "hip_pitch": 0.531125736135023,
+          "knee": 0.6330453764654013
+        },
+        "rms_nm": {
+          "abduction": 0.08667173990637532,
+          "hip_pitch": 0.12693606988491293,
+          "knee": 0.12270967314501056
+        }
+      },
+      "stance": {
+        "leg_steps": 6718,
+        "peak_nm": {
+          "abduction": 0.7914238737628256,
+          "hip_pitch": 0.9491625706195477,
+          "knee": 1.790230502106323
+        },
+        "rms_nm": {
+          "abduction": 0.2530877207402554,
+          "hip_pitch": 0.3906100214849091,
+          "knee": 0.5746652634474301
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.2354819288994745,
+      "peak_torque_fraction_of_limit": 0.6630741861789674,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.037093189274639636,
+      "speed_ratio": 0.7418637854927926,
+      "max_tilt_deg": 6.066142604471349,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2237,
+        "peak_nm": {
+          "abduction": 0.14669161411748635,
+          "hip_pitch": 0.666065391032935,
+          "knee": 0.637993047463648
+        },
+        "rms_nm": {
+          "abduction": 0.05202988520358627,
+          "hip_pitch": 0.1557264988151557,
+          "knee": 0.1898995049945407
+        }
+      },
+      "stance": {
+        "leg_steps": 7963,
+        "peak_nm": {
+          "abduction": 0.48337010091104304,
+          "hip_pitch": 1.043261751408551,
+          "knee": 1.2354819288994745
+        },
+        "rms_nm": {
+          "abduction": 0.21121960410172544,
+          "hip_pitch": 0.25778418715892354,
+          "knee": 0.7029126601503777
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.2354819288994745,
+      "peak_torque_fraction_of_limit": 0.5525618218158063,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.037093189274639636,
+      "speed_ratio": 0.7418637854927926,
+      "max_tilt_deg": 6.066142604471349,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2237,
+        "peak_nm": {
+          "abduction": 0.14669161411748635,
+          "hip_pitch": 0.666065391032935,
+          "knee": 0.637993047463648
+        },
+        "rms_nm": {
+          "abduction": 0.05202988520358627,
+          "hip_pitch": 0.1557264988151557,
+          "knee": 0.1898995049945407
+        }
+      },
+      "stance": {
+        "leg_steps": 7963,
+        "peak_nm": {
+          "abduction": 0.48337010091104304,
+          "hip_pitch": 1.043261751408551,
+          "knee": 1.2354819288994745
+        },
+        "rms_nm": {
+          "abduction": 0.21121960410172544,
+          "hip_pitch": 0.25778418715892354,
+          "knee": 0.7029126601503777
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.5120800597406918,
+      "peak_torque_fraction_of_limit": 0.8115223959148514,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.08191344376265322,
+      "speed_ratio": 0.8191344376265322,
+      "max_tilt_deg": 5.542450050959065,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2480,
+        "peak_nm": {
+          "abduction": 0.14791420127378918,
+          "hip_pitch": 0.8713463404458981,
+          "knee": 0.7900407710698252
+        },
+        "rms_nm": {
+          "abduction": 0.05816860526322611,
+          "hip_pitch": 0.2109808914885283,
+          "knee": 0.20259511365870214
+        }
+      },
+      "stance": {
+        "leg_steps": 7720,
+        "peak_nm": {
+          "abduction": 0.5457133207210001,
+          "hip_pitch": 0.9861752354833233,
+          "knee": 1.5120800597406918
+        },
+        "rms_nm": {
+          "abduction": 0.20532874804870047,
+          "hip_pitch": 0.3502007675687886,
+          "knee": 0.7252229302312458
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.5120800597406918,
+      "peak_torque_fraction_of_limit": 0.6762686632623763,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.08191344376265322,
+      "speed_ratio": 0.8191344376265322,
+      "max_tilt_deg": 5.542450050959065,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2480,
+        "peak_nm": {
+          "abduction": 0.14791420127378918,
+          "hip_pitch": 0.8713463404458981,
+          "knee": 0.7900407710698252
+        },
+        "rms_nm": {
+          "abduction": 0.05816860526322611,
+          "hip_pitch": 0.2109808914885283,
+          "knee": 0.20259511365870214
+        }
+      },
+      "stance": {
+        "leg_steps": 7720,
+        "peak_nm": {
+          "abduction": 0.5457133207210001,
+          "hip_pitch": 0.9861752354833233,
+          "knee": 1.5120800597406918
+        },
+        "rms_nm": {
+          "abduction": 0.20532874804870047,
+          "hip_pitch": 0.3502007675687886,
+          "knee": 0.7252229302312458
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.537352859483739,
+      "peak_torque_fraction_of_limit": 0.8250861241492354,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.1279706906843794,
+      "speed_ratio": 0.8531379378958628,
+      "max_tilt_deg": 5.5629048598142665,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2623,
+        "peak_nm": {
+          "abduction": 0.18847754480101658,
+          "hip_pitch": 0.9965595393579542,
+          "knee": 0.8703349791177328
+        },
+        "rms_nm": {
+          "abduction": 0.06389095634329305,
+          "hip_pitch": 0.2626043329122124,
+          "knee": 0.23720827895551153
+        }
+      },
+      "stance": {
+        "leg_steps": 7577,
+        "peak_nm": {
+          "abduction": 0.5843855018534995,
+          "hip_pitch": 1.1411430860054494,
+          "knee": 1.537352859483739
+        },
+        "rms_nm": {
+          "abduction": 0.2006353596750812,
+          "hip_pitch": 0.4307061832349701,
+          "knee": 0.7353565188501976
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.537352859483739,
+      "peak_torque_fraction_of_limit": 0.687571770124363,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.1279706906843794,
+      "speed_ratio": 0.8531379378958628,
+      "max_tilt_deg": 5.5629048598142665,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2623,
+        "peak_nm": {
+          "abduction": 0.18847754480101658,
+          "hip_pitch": 0.9965595393579542,
+          "knee": 0.8703349791177328
+        },
+        "rms_nm": {
+          "abduction": 0.06389095634329305,
+          "hip_pitch": 0.2626043329122124,
+          "knee": 0.23720827895551153
+        }
+      },
+      "stance": {
+        "leg_steps": 7577,
+        "peak_nm": {
+          "abduction": 0.5843855018534995,
+          "hip_pitch": 1.1411430860054494,
+          "knee": 1.537352859483739
+        },
+        "rms_nm": {
+          "abduction": 0.2006353596750812,
+          "hip_pitch": 0.4307061832349701,
+          "knee": 0.7353565188501976
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.692545988851251,
+      "peak_torque_fraction_of_limit": 0.9083771505486213,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.1745061568601508,
+      "speed_ratio": 0.872530784300754,
+      "max_tilt_deg": 5.757233727650143,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2701,
+        "peak_nm": {
+          "abduction": 0.21532371078397164,
+          "hip_pitch": 1.1672181721462556,
+          "knee": 0.9652259089669065
+        },
+        "rms_nm": {
+          "abduction": 0.06851607684173741,
+          "hip_pitch": 0.31877485319271265,
+          "knee": 0.2685815386876383
+        }
+      },
+      "stance": {
+        "leg_steps": 7499,
+        "peak_nm": {
+          "abduction": 0.6563228306129506,
+          "hip_pitch": 1.2943833233153481,
+          "knee": 1.692545988851251
+        },
+        "rms_nm": {
+          "abduction": 0.1955759029361059,
+          "hip_pitch": 0.49799330655581037,
+          "knee": 0.7392397318721824
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.692545988851251,
+      "peak_torque_fraction_of_limit": 0.7569809587905179,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.1745061568601508,
+      "speed_ratio": 0.872530784300754,
+      "max_tilt_deg": 5.757233727650143,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2701,
+        "peak_nm": {
+          "abduction": 0.21532371078397164,
+          "hip_pitch": 1.1672181721462556,
+          "knee": 0.9652259089669065
+        },
+        "rms_nm": {
+          "abduction": 0.06851607684173741,
+          "hip_pitch": 0.31877485319271265,
+          "knee": 0.2685815386876383
+        }
+      },
+      "stance": {
+        "leg_steps": 7499,
+        "peak_nm": {
+          "abduction": 0.6563228306129506,
+          "hip_pitch": 1.2943833233153481,
+          "knee": 1.692545988851251
+        },
+        "rms_nm": {
+          "abduction": 0.1955759029361059,
+          "hip_pitch": 0.49799330655581037,
+          "knee": 0.7392397318721824
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": false,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.8385659768709606,
+      "peak_torque_fraction_of_limit": 0.9867450185499586,
+      "fraction_of_walking_saturated": 0.15450980392156863,
+      "measured_forward_velocity_m_s": 0.25067329921177417,
+      "speed_ratio": 0.8355776640392473,
+      "max_tilt_deg": 6.267485202110578,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2829,
+        "peak_nm": {
+          "abduction": 0.24894427591422974,
+          "hip_pitch": 1.5986672254547367,
+          "knee": 1.1660950065806526
+        },
+        "rms_nm": {
+          "abduction": 0.0720919354637542,
+          "hip_pitch": 0.46806185390231664,
+          "knee": 0.3726517188421044
+        }
+      },
+      "stance": {
+        "leg_steps": 7371,
+        "peak_nm": {
+          "abduction": 0.737411775835897,
+          "hip_pitch": 1.4739706964727297,
+          "knee": 1.8385659768709606
+        },
+        "rms_nm": {
+          "abduction": 0.19477639515338505,
+          "hip_pitch": 0.5983379486609075,
+          "knee": 0.7556739289722854
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": false,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.9887811036056486,
+      "peak_torque_fraction_of_limit": 0.8894703225486039,
+      "fraction_of_walking_saturated": 0.03372549019607843,
+      "measured_forward_velocity_m_s": 0.25089975046035357,
+      "speed_ratio": 0.8363325015345119,
+      "max_tilt_deg": 6.334218538352974,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2836,
+        "peak_nm": {
+          "abduction": 0.2283807971216858,
+          "hip_pitch": 1.5967939377646103,
+          "knee": 1.1922568223819194
+        },
+        "rms_nm": {
+          "abduction": 0.07278742115332126,
+          "hip_pitch": 0.47559423734541545,
+          "knee": 0.36540748100655274
+        }
+      },
+      "stance": {
+        "leg_steps": 7364,
+        "peak_nm": {
+          "abduction": 0.7476022636689407,
+          "hip_pitch": 1.6817413918316337,
+          "knee": 1.9887811036056486
+        },
+        "rms_nm": {
+          "abduction": 0.19544172254498055,
+          "hip_pitch": 0.5983585904677221,
+          "knee": 0.7563468270576839
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.7344059278875332,
+      "peak_torque_fraction_of_limit": 0.9308430760799711,
+      "fraction_of_walking_saturated": 0.0155,
+      "measured_forward_velocity_m_s": 0.010667391943787151,
+      "speed_ratio": 0.5333695971893575,
+      "max_tilt_deg": 4.126261418269893,
+      "feet_down_min": 1,
+      "swing": {
+        "leg_steps": 1249,
+        "peak_nm": {
+          "abduction": 0.48378676789884295,
+          "hip_pitch": 0.5883293187719809,
+          "knee": 0.6371356072327052
+        },
+        "rms_nm": {
+          "abduction": 0.08247612998506781,
+          "hip_pitch": 0.11018319039209808,
+          "knee": 0.11579022909211655
+        }
+      },
+      "stance": {
+        "leg_steps": 6751,
+        "peak_nm": {
+          "abduction": 0.6430474912688975,
+          "hip_pitch": 0.9567005521585658,
+          "knee": 1.7344059278875332
+        },
+        "rms_nm": {
+          "abduction": 0.23769909563912206,
+          "hip_pitch": 0.38694057024794476,
+          "knee": 0.5664743959389139
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.7585477091457005,
+      "peak_torque_fraction_of_limit": 0.7864998290838006,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.010434139197273332,
+      "speed_ratio": 0.5217069598636666,
+      "max_tilt_deg": 4.089470451113465,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1250,
+        "peak_nm": {
+          "abduction": 0.4838420973475582,
+          "hip_pitch": 0.5886710470415111,
+          "knee": 0.6373687936499686
+        },
+        "rms_nm": {
+          "abduction": 0.0826242081425106,
+          "hip_pitch": 0.1110377642849291,
+          "knee": 0.115703984629565
+        }
+      },
+      "stance": {
+        "leg_steps": 6750,
+        "peak_nm": {
+          "abduction": 0.6431587980937343,
+          "hip_pitch": 0.9582840787702148,
+          "knee": 1.7585477091457005
+        },
+        "rms_nm": {
+          "abduction": 0.23761692394566505,
+          "hip_pitch": 0.3872235611985038,
+          "knee": 0.5669320622662491
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.7508551151290475,
+      "peak_torque_fraction_of_limit": 0.9396712355118036,
+      "fraction_of_walking_saturated": 0.027,
+      "measured_forward_velocity_m_s": 0.02789510683710647,
+      "speed_ratio": 0.6973776709276618,
+      "max_tilt_deg": 3.3924704142303805,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1263,
+        "peak_nm": {
+          "abduction": 0.4587686682054218,
+          "hip_pitch": 0.5376727939233719,
+          "knee": 0.5830973387804612
+        },
+        "rms_nm": {
+          "abduction": 0.08585573429363519,
+          "hip_pitch": 0.1270091115371602,
+          "knee": 0.12254051835878166
+        }
+      },
+      "stance": {
+        "leg_steps": 6737,
+        "peak_nm": {
+          "abduction": 0.7681141582772801,
+          "hip_pitch": 0.9650989364859315,
+          "knee": 1.7508551151290475
+        },
+        "rms_nm": {
+          "abduction": 0.2526298636880728,
+          "hip_pitch": 0.39118345548721717,
+          "knee": 0.5720918787876988
+        }
+      }
+    },
+    {
+      "variant": "both_in_body",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5586000000000002,
+      "peak_torque_nm": 1.782787036839854,
+      "peak_torque_fraction_of_limit": 0.7973407218212625,
+      "fraction_of_walking_saturated": 0.0015,
+      "measured_forward_velocity_m_s": 0.027440022076446302,
+      "speed_ratio": 0.6860005519111575,
+      "max_tilt_deg": 3.3033310343640827,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1262,
+        "peak_nm": {
+          "abduction": 0.46077194534636723,
+          "hip_pitch": 0.5770163956327075,
+          "knee": 0.5426188323996232
+        },
+        "rms_nm": {
+          "abduction": 0.08527132353936753,
+          "hip_pitch": 0.12808791446567186,
+          "knee": 0.12310943393563092
+        }
+      },
+      "stance": {
+        "leg_steps": 6738,
+        "peak_nm": {
+          "abduction": 0.7696309405455452,
+          "hip_pitch": 0.9547247444967731,
+          "knee": 1.782787036839854
+        },
+        "rms_nm": {
+          "abduction": 0.25226941902651434,
+          "hip_pitch": 0.39186022717113705,
+          "knee": 0.5730566835381001
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.5325480391068784,
+      "peak_torque_fraction_of_limit": 0.8225074119183242,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.03205110429527922,
+      "speed_ratio": 0.6410220859055844,
+      "max_tilt_deg": 4.878973892875316,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1925,
+        "peak_nm": {
+          "abduction": 0.13221960589504586,
+          "hip_pitch": 0.5406576715043176,
+          "knee": 0.6245607875502774
+        },
+        "rms_nm": {
+          "abduction": 0.050242449215414195,
+          "hip_pitch": 0.16111379578381183,
+          "knee": 0.1858629464018345
+        }
+      },
+      "stance": {
+        "leg_steps": 8275,
+        "peak_nm": {
+          "abduction": 0.4673212197493408,
+          "hip_pitch": 1.1292871601800227,
+          "knee": 1.5325480391068784
+        },
+        "rms_nm": {
+          "abduction": 0.2096128920964584,
+          "hip_pitch": 0.5782987083837395,
+          "knee": 0.6985860094295767
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.05,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.5325480391068784,
+      "peak_torque_fraction_of_limit": 0.6854228432652703,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.03205110429527922,
+      "speed_ratio": 0.6410220859055844,
+      "max_tilt_deg": 4.878973892875316,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1925,
+        "peak_nm": {
+          "abduction": 0.13221960589504586,
+          "hip_pitch": 0.5406576715043176,
+          "knee": 0.6245607875502774
+        },
+        "rms_nm": {
+          "abduction": 0.050242449215414195,
+          "hip_pitch": 0.16111379578381183,
+          "knee": 0.1858629464018345
+        }
+      },
+      "stance": {
+        "leg_steps": 8275,
+        "peak_nm": {
+          "abduction": 0.4673212197493408,
+          "hip_pitch": 1.1292871601800227,
+          "knee": 1.5325480391068784
+        },
+        "rms_nm": {
+          "abduction": 0.2096128920964584,
+          "hip_pitch": 0.5782987083837395,
+          "knee": 0.6985860094295767
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.6166793707452105,
+      "peak_torque_fraction_of_limit": 0.8676600871241296,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.07246343347018051,
+      "speed_ratio": 0.724634334701805,
+      "max_tilt_deg": 4.961271936937662,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1899,
+        "peak_nm": {
+          "abduction": 0.12461462764781862,
+          "hip_pitch": 0.7631004834419026,
+          "knee": 0.6444421266268434
+        },
+        "rms_nm": {
+          "abduction": 0.05454110626416871,
+          "hip_pitch": 0.23702143357077154,
+          "knee": 0.251969803125434
+        }
+      },
+      "stance": {
+        "leg_steps": 8301,
+        "peak_nm": {
+          "abduction": 0.4742302138722614,
+          "hip_pitch": 1.2582530013063835,
+          "knee": 1.6166793707452105
+        },
+        "rms_nm": {
+          "abduction": 0.1985802996614807,
+          "hip_pitch": 0.5648697687115662,
+          "knee": 0.7224151987091796
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.1,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.6166793707452105,
+      "peak_torque_fraction_of_limit": 0.7230500726034413,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.07246343347018051,
+      "speed_ratio": 0.724634334701805,
+      "max_tilt_deg": 4.961271936937662,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1899,
+        "peak_nm": {
+          "abduction": 0.12461462764781862,
+          "hip_pitch": 0.7631004834419026,
+          "knee": 0.6444421266268434
+        },
+        "rms_nm": {
+          "abduction": 0.05454110626416871,
+          "hip_pitch": 0.23702143357077154,
+          "knee": 0.251969803125434
+        }
+      },
+      "stance": {
+        "leg_steps": 8301,
+        "peak_nm": {
+          "abduction": 0.4742302138722614,
+          "hip_pitch": 1.2582530013063835,
+          "knee": 1.6166793707452105
+        },
+        "rms_nm": {
+          "abduction": 0.1985802996614807,
+          "hip_pitch": 0.5648697687115662,
+          "knee": 0.7224151987091796
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.6560491683132206,
+      "peak_torque_fraction_of_limit": 0.8887895717987395,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.11568944841130087,
+      "speed_ratio": 0.7712629894086724,
+      "max_tilt_deg": 5.080369181562748,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2070,
+        "peak_nm": {
+          "abduction": 0.14307537657131356,
+          "hip_pitch": 1.2067172796775547,
+          "knee": 0.7116972750742165
+        },
+        "rms_nm": {
+          "abduction": 0.059951332984530266,
+          "hip_pitch": 0.293620575110471,
+          "knee": 0.29786079366208557
+        }
+      },
+      "stance": {
+        "leg_steps": 8130,
+        "peak_nm": {
+          "abduction": 0.5174380865918917,
+          "hip_pitch": 1.5201343567274894,
+          "knee": 1.6560491683132206
+        },
+        "rms_nm": {
+          "abduction": 0.19476047498744614,
+          "hip_pitch": 0.5645373724920842,
+          "knee": 0.7499846530488846
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.15,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.6560491683132206,
+      "peak_torque_fraction_of_limit": 0.7406579764989496,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.11568944841130087,
+      "speed_ratio": 0.7712629894086724,
+      "max_tilt_deg": 5.080369181562748,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2070,
+        "peak_nm": {
+          "abduction": 0.14307537657131356,
+          "hip_pitch": 1.2067172796775547,
+          "knee": 0.7116972750742165
+        },
+        "rms_nm": {
+          "abduction": 0.059951332984530266,
+          "hip_pitch": 0.293620575110471,
+          "knee": 0.29786079366208557
+        }
+      },
+      "stance": {
+        "leg_steps": 8130,
+        "peak_nm": {
+          "abduction": 0.5174380865918917,
+          "hip_pitch": 1.5201343567274894,
+          "knee": 1.6560491683132206
+        },
+        "rms_nm": {
+          "abduction": 0.19476047498744614,
+          "hip_pitch": 0.5645373724920842,
+          "knee": 0.7499846530488846
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.8045144620700708,
+      "peak_torque_fraction_of_limit": 0.9684698176452611,
+      "fraction_of_walking_saturated": 0.00823529411764706,
+      "measured_forward_velocity_m_s": 0.16060175494221765,
+      "speed_ratio": 0.8030087747110882,
+      "max_tilt_deg": 5.250855852881115,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2252,
+        "peak_nm": {
+          "abduction": 0.17160478077201297,
+          "hip_pitch": 1.1115890479083266,
+          "knee": 0.7775973971212657
+        },
+        "rms_nm": {
+          "abduction": 0.062306912963008165,
+          "hip_pitch": 0.35146627097440447,
+          "knee": 0.3725420344711322
+        }
+      },
+      "stance": {
+        "leg_steps": 7948,
+        "peak_nm": {
+          "abduction": 0.5659042605182025,
+          "hip_pitch": 1.8045144620700708,
+          "knee": 1.6640089701323133
+        },
+        "rms_nm": {
+          "abduction": 0.19332299767277764,
+          "hip_pitch": 0.5630436132482161,
+          "knee": 0.7706154014892689
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.2,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.804121050996389,
+      "peak_torque_fraction_of_limit": 0.8068822306472797,
+      "fraction_of_walking_saturated": 0.0,
+      "measured_forward_velocity_m_s": 0.16060367824019367,
+      "speed_ratio": 0.8030183912009683,
+      "max_tilt_deg": 5.249765541165613,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2254,
+        "peak_nm": {
+          "abduction": 0.17158375921920022,
+          "hip_pitch": 1.188113361023241,
+          "knee": 0.7771243198416027
+        },
+        "rms_nm": {
+          "abduction": 0.06201618649526945,
+          "hip_pitch": 0.35057201909436375,
+          "knee": 0.3710605655982875
+        }
+      },
+      "stance": {
+        "leg_steps": 7946,
+        "peak_nm": {
+          "abduction": 0.5658544981777109,
+          "hip_pitch": 1.804121050996389,
+          "knee": 1.669039624275717
+        },
+        "rms_nm": {
+          "abduction": 0.19336446447871602,
+          "hip_pitch": 0.5629837905550568,
+          "knee": 0.7707143666389666
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": false,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.8506298643759584,
+      "peak_torque_fraction_of_limit": 0.9932196194343733,
+      "fraction_of_walking_saturated": 0.20980392156862746,
+      "measured_forward_velocity_m_s": 0.2463540934351572,
+      "speed_ratio": 0.8211803114505241,
+      "max_tilt_deg": 6.400468821793886,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2428,
+        "peak_nm": {
+          "abduction": 0.21003306675123612,
+          "hip_pitch": 1.1562823569895602,
+          "knee": 1.038903141590303
+        },
+        "rms_nm": {
+          "abduction": 0.06519064376415892,
+          "hip_pitch": 0.46630586473869134,
+          "knee": 0.360436748573447
+        }
+      },
+      "stance": {
+        "leg_steps": 7772,
+        "peak_nm": {
+          "abduction": 0.6119530040867924,
+          "hip_pitch": 1.8506298643759584,
+          "knee": 1.7403141107010835
+        },
+        "rms_nm": {
+          "abduction": 0.19178316483345348,
+          "hip_pitch": 0.5690656577507887,
+          "knee": 0.7953701247659553
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "trot",
+      "commanded_velocity_m_s": 0.3,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": false,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 2.0435954473974838,
+      "peak_torque_fraction_of_limit": 0.9139857063504814,
+      "fraction_of_walking_saturated": 0.04196078431372549,
+      "measured_forward_velocity_m_s": 0.24656213081463488,
+      "speed_ratio": 0.8218737693821163,
+      "max_tilt_deg": 5.901838536306757,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 2423,
+        "peak_nm": {
+          "abduction": 0.2142918630423439,
+          "hip_pitch": 1.1563026254954796,
+          "knee": 1.034771056460056
+        },
+        "rms_nm": {
+          "abduction": 0.06667297916625299,
+          "hip_pitch": 0.47221921036536973,
+          "knee": 0.36129816006938514
+        }
+      },
+      "stance": {
+        "leg_steps": 7777,
+        "peak_nm": {
+          "abduction": 0.6289953872199289,
+          "hip_pitch": 2.0435954473974838,
+          "knee": 1.7489821586471943
+        },
+        "rms_nm": {
+          "abduction": 0.192189717161362,
+          "hip_pitch": 0.5700893990011081,
+          "knee": 0.7960295104440526
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.5860935320427496,
+      "peak_torque_fraction_of_limit": 0.8512448894333784,
+      "fraction_of_walking_saturated": 0.0425,
+      "measured_forward_velocity_m_s": 0.01711980649563425,
+      "speed_ratio": 0.8559903247817124,
+      "max_tilt_deg": 7.378603222662639,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1229,
+        "peak_nm": {
+          "abduction": 0.2250326550402857,
+          "hip_pitch": 0.23167696350295122,
+          "knee": 0.19869446517077072
+        },
+        "rms_nm": {
+          "abduction": 0.06421776893634555,
+          "hip_pitch": 0.0970148504785527,
+          "knee": 0.08005266434446362
+        }
+      },
+      "stance": {
+        "leg_steps": 6771,
+        "peak_nm": {
+          "abduction": 0.6609714600004976,
+          "hip_pitch": 1.5130053137431754,
+          "knee": 1.5860935320427496
+        },
+        "rms_nm": {
+          "abduction": 0.2212468846546663,
+          "hip_pitch": 0.5027883695028819,
+          "knee": 0.551568688413236
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.02,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.6961934520425894,
+      "peak_torque_fraction_of_limit": 0.7586122646468547,
+      "fraction_of_walking_saturated": 0.013,
+      "measured_forward_velocity_m_s": 0.017290793908924577,
+      "speed_ratio": 0.8645396954462288,
+      "max_tilt_deg": 7.5138026549246355,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1232,
+        "peak_nm": {
+          "abduction": 0.22519226905880346,
+          "hip_pitch": 0.23171121347596305,
+          "knee": 0.19859121984409356
+        },
+        "rms_nm": {
+          "abduction": 0.06446716468181457,
+          "hip_pitch": 0.09706186771573158,
+          "knee": 0.07998362440282367
+        }
+      },
+      "stance": {
+        "leg_steps": 6768,
+        "peak_nm": {
+          "abduction": 0.6671307943275324,
+          "hip_pitch": 1.5333482362521056,
+          "knee": 1.6961934520425894
+        },
+        "rms_nm": {
+          "abduction": 0.22125239132523222,
+          "hip_pitch": 0.5035546805216118,
+          "knee": 0.5530983567048978
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.0,
+      "stall_limit_nm": 1.8632635,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.5254389662380032,
+      "peak_torque_fraction_of_limit": 0.8186920240953591,
+      "fraction_of_walking_saturated": 0.056,
+      "measured_forward_velocity_m_s": 0.0371642186479076,
+      "speed_ratio": 0.92910546619769,
+      "max_tilt_deg": 7.19386708859469,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1224,
+        "peak_nm": {
+          "abduction": 0.21583592746292057,
+          "hip_pitch": 0.224427619902537,
+          "knee": 0.2169529688321239
+        },
+        "rms_nm": {
+          "abduction": 0.0657727566148495,
+          "hip_pitch": 0.11102483516175353,
+          "knee": 0.10418299595636928
+        }
+      },
+      "stance": {
+        "leg_steps": 6776,
+        "peak_nm": {
+          "abduction": 0.6684314325114903,
+          "hip_pitch": 1.5188179106492414,
+          "knee": 1.5254389662380032
+        },
+        "rms_nm": {
+          "abduction": 0.22402036514913765,
+          "hip_pitch": 0.5014265412369364,
+          "knee": 0.5569401599965866
+        }
+      }
+    },
+    {
+      "variant": "both_in_body_rigid_cable",
+      "numerically_stable_and_upright": true,
+      "gait": "crawl",
+      "commanded_velocity_m_s": 0.04,
+      "torque_scale": 1.2,
+      "stall_limit_nm": 2.2359161999999997,
+      "walked": true,
+      "total_mass_kg": 1.5590000000000002,
+      "peak_torque_nm": 1.6427733104533544,
+      "peak_torque_fraction_of_limit": 0.7347204293494338,
+      "fraction_of_walking_saturated": 0.015,
+      "measured_forward_velocity_m_s": 0.0374076189012066,
+      "speed_ratio": 0.935190472530165,
+      "max_tilt_deg": 7.380520198434026,
+      "feet_down_min": 2,
+      "swing": {
+        "leg_steps": 1222,
+        "peak_nm": {
+          "abduction": 0.21595442482703575,
+          "hip_pitch": 0.22553234445767864,
+          "knee": 0.21687022546686124
+        },
+        "rms_nm": {
+          "abduction": 0.06569933169699604,
+          "hip_pitch": 0.11119683410063139,
+          "knee": 0.1041803230056886
+        }
+      },
+      "stance": {
+        "leg_steps": 6778,
+        "peak_nm": {
+          "abduction": 0.6776660956460538,
+          "hip_pitch": 1.5564771897637186,
+          "knee": 1.6427733104533544
+        },
+        "rms_nm": {
+          "abduction": 0.22390293291130403,
+          "hip_pitch": 0.5023223582628705,
+          "knee": 0.5586008329805583
+        }
+      }
+    }
+  ],
+  "cable_stiffness_sweep": {
+    "gait": "trot",
+    "commanded_velocity_m_s": 0.15,
+    "runs": [
+      {
+        "variant": "cable_rigid",
+        "numerically_stable_and_upright": true,
+        "gait": "trot",
+        "commanded_velocity_m_s": 0.15,
+        "torque_scale": 1.0,
+        "stall_limit_nm": 1.8632635,
+        "walked": true,
+        "total_mass_kg": 1.5590000000000002,
+        "peak_torque_nm": 1.6560491683132206,
+        "peak_torque_fraction_of_limit": 0.8887895717987395,
+        "fraction_of_walking_saturated": 0.0,
+        "measured_forward_velocity_m_s": 0.11568944841130087,
+        "speed_ratio": 0.7712629894086724,
+        "max_tilt_deg": 5.080369181562748,
+        "feet_down_min": 2,
+        "swing": {
+          "leg_steps": 2070,
+          "peak_nm": {
+            "abduction": 0.14307537657131356,
+            "hip_pitch": 1.2067172796775547,
+            "knee": 0.7116972750742165
+          },
+          "rms_nm": {
+            "abduction": 0.059951332984530266,
+            "hip_pitch": 0.293620575110471,
+            "knee": 0.29786079366208557
+          }
+        },
+        "stance": {
+          "leg_steps": 8130,
+          "peak_nm": {
+            "abduction": 0.5174380865918917,
+            "hip_pitch": 1.5201343567274894,
+            "knee": 1.6560491683132206
+          },
+          "rms_nm": {
+            "abduction": 0.19476047498744614,
+            "hip_pitch": 0.5645373724920842,
+            "knee": 0.7499846530488846
+          }
+        }
+      },
+      {
+        "variant": "cable_stiffness_50",
+        "numerically_stable_and_upright": true,
+        "gait": "trot",
+        "commanded_velocity_m_s": 0.15,
+        "torque_scale": 1.0,
+        "stall_limit_nm": 1.8632635,
+        "walked": true,
+        "total_mass_kg": 1.5590000000000002,
+        "peak_torque_nm": 1.7177878870299357,
+        "peak_torque_fraction_of_limit": 0.9219242941376439,
+        "fraction_of_walking_saturated": 0.011764705882352941,
+        "measured_forward_velocity_m_s": 0.11352766045692439,
+        "speed_ratio": 0.7568510697128293,
+        "max_tilt_deg": 4.461016105115038,
+        "feet_down_min": 2,
+        "swing": {
+          "leg_steps": 1910,
+          "peak_nm": {
+            "abduction": 0.15713764198188807,
+            "hip_pitch": 1.1441295300067054,
+            "knee": 0.781544275434289
+          },
+          "rms_nm": {
+            "abduction": 0.05984573450092535,
+            "hip_pitch": 0.3149635853382866,
+            "knee": 0.27840232797012476
+          }
+        },
+        "stance": {
+          "leg_steps": 8290,
+          "peak_nm": {
+            "abduction": 0.5346432990805587,
+            "hip_pitch": 1.5001878323569577,
+            "knee": 1.7177878870299357
+          },
+          "rms_nm": {
+            "abduction": 0.193444116726332,
+            "hip_pitch": 0.5594630220511083,
+            "knee": 0.7411538727015127
+          }
+        }
+      },
+      {
+        "variant": "cable_stiffness_100",
+        "numerically_stable_and_upright": true,
+        "gait": "trot",
+        "commanded_velocity_m_s": 0.15,
+        "torque_scale": 1.0,
+        "stall_limit_nm": 1.8632635,
+        "walked": true,
+        "total_mass_kg": 1.5590000000000002,
+        "peak_torque_nm": 1.6985886307293232,
+        "peak_torque_fraction_of_limit": 0.9116201925971947,
+        "fraction_of_walking_saturated": 0.005490196078431373,
+        "measured_forward_velocity_m_s": 0.11760548635486485,
+        "speed_ratio": 0.784036575699099,
+        "max_tilt_deg": 4.883780396015176,
+        "feet_down_min": 2,
+        "swing": {
+          "leg_steps": 2059,
+          "peak_nm": {
+            "abduction": 0.15701211642233642,
+            "hip_pitch": 1.056772864736459,
+            "knee": 1.2771704442965404
+          },
+          "rms_nm": {
+            "abduction": 0.061797544504898744,
+            "hip_pitch": 0.310689164445508,
+            "knee": 0.4291852667170042
+          }
+        },
+        "stance": {
+          "leg_steps": 8141,
+          "peak_nm": {
+            "abduction": 0.5317000276053133,
+            "hip_pitch": 1.5184628583009911,
+            "knee": 1.6985886307293232
+          },
+          "rms_nm": {
+            "abduction": 0.19488446915769517,
+            "hip_pitch": 0.5638411797702227,
+            "knee": 0.7458436194029108
+          }
+        }
+      },
+      {
+        "variant": "cable_stiffness_200",
+        "numerically_stable_and_upright": true,
+        "gait": "trot",
+        "commanded_velocity_m_s": 0.15,
+        "torque_scale": 1.0,
+        "stall_limit_nm": 1.8632635,
+        "walked": true,
+        "total_mass_kg": 1.5590000000000002,
+        "peak_torque_nm": 1.8632635,
+        "peak_torque_fraction_of_limit": 1.0,
+        "fraction_of_walking_saturated": 0.4266666666666667,
+        "measured_forward_velocity_m_s": 0.1306552540282493,
+        "speed_ratio": 0.8710350268549953,
+        "max_tilt_deg": 4.871668414787547,
+        "feet_down_min": 2,
+        "swing": {
+          "leg_steps": 2914,
+          "peak_nm": {
+            "abduction": 0.9249801060344173,
+            "hip_pitch": 1.8632635,
+            "knee": 1.8632635
+          },
+          "rms_nm": {
+            "abduction": 0.19441433117162554,
+            "hip_pitch": 0.6463117432699577,
+            "knee": 1.5405040523357099
+          }
+        },
+        "stance": {
+          "leg_steps": 7286,
+          "peak_nm": {
+            "abduction": 1.0065653995197996,
+            "hip_pitch": 1.8632635,
+            "knee": 1.8632635
+          },
+          "rms_nm": {
+            "abduction": 0.268190906721778,
+            "hip_pitch": 0.6622131373849277,
+            "knee": 0.789132443382291
+          }
+        }
+      },
+      {
+        "variant": "cable_stiffness_400",
+        "numerically_stable_and_upright": false,
+        "gait": "trot",
+        "commanded_velocity_m_s": 0.15,
+        "torque_scale": 1.0,
+        "stall_limit_nm": 1.8632635,
+        "walked": false,
+        "total_mass_kg": 1.5590000000000002,
+        "peak_torque_nm": 1.8632635,
+        "peak_torque_fraction_of_limit": 1.0,
+        "fraction_of_walking_saturated": 1.0,
+        "measured_forward_velocity_m_s": 0.001039258740067413,
+        "speed_ratio": 0.006928391600449421,
+        "max_tilt_deg": 173.4864800548893,
+        "feet_down_min": 0,
+        "swing": {
+          "leg_steps": 8321,
+          "peak_nm": {
+            "abduction": 1.8632635,
+            "hip_pitch": 1.8632635,
+            "knee": 1.8632635
+          },
+          "rms_nm": {
+            "abduction": 1.022439952961965,
+            "hip_pitch": 1.1272208290928714,
+            "knee": 1.3211288166082031
+          }
+        },
+        "stance": {
+          "leg_steps": 1879,
+          "peak_nm": {
+            "abduction": 1.8632635,
+            "hip_pitch": 1.8632635,
+            "knee": 1.8632635
+          },
+          "rms_nm": {
+            "abduction": 0.836257678539114,
+            "hip_pitch": 0.7828941007683489,
+            "knee": 1.1911849922832152
+          }
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "git_commit": "c063bdef7688d0250964bbc5b3a272c9e82f25a4",
+    "git_dirty": true,
+    "script": "scripts/torque_study/leg_mass_walk.py",
+    "argv": [],
+    "python": "3.13.18",
+    "numpy": "2.5.4",
+    "utc": "2026-12-09T06:46:13Z"
+  }
+}
