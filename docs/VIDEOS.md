@@ -19,7 +19,7 @@ reachable and no simulator is needed; the loss is foot position through forward 
 | Piece | Branch | Status |
 |---|---|---|
 | Weights at log-spaced steps during training (`--checkpoint-directory`, `mojito/learning/checkpoints.py`) | `posts/stage-0-checkpointing` | done |
-| Limb configurations: five arms (two, three and four links, unequal lengths, a turret with a yaw joint) and the three-joint leg, each trained with checkpoints (`scripts/learning/train_limb_configurations.py`, `robots/arm_*`) | `posts/stage-0-limb-configurations` | code done, training running |
+| Limb configurations: five arms (two, three and four links, unequal lengths, a turret with a yaw joint) and the three-joint leg, each trained with checkpoints (`scripts/learning/train_limb_configurations.py`, `robots/arm_*`) | `posts/stage-0-limb-configurations` | code done; the full training run has not been done |
 | Checkpoint ladder: first checkpoint reaching each median-error level | | planned |
 | Training video: loss curve growing next to the limb tracking a target | | planned |
 | Error-map evolution per checkpoint | | planned |
@@ -85,3 +85,16 @@ little:
   penalty for Stage 2, where redundancy matters.
 
 None of this is built or measured here.
+
+### Running the limb training
+
+```bash
+uv sync --extra sim --extra torch-gpu          # CUDA PyTorch (NVIDIA GPU)
+uv run --extra sim --extra torch-gpu python scripts/learning/train_limb_configurations.py --backend torch --device cuda --jobs 6
+```
+
+Writes `weights/limbs/<name>.npz`, `results/learning/limbs/<name>_training_log.json` and `limb_configurations.json`, and (gitignored)
+`weights/checkpoints/<name>/step_NNNNNN.npz`. On the CPU (`--backend numpy`, the default) one run takes about 20 to 25 minutes on a
+single thread. The final line compares the retrained leg with `weights/ik_leg.npz`; that is expected to be False on the torch backend
+(different arithmetic), and was not checked on the NumPy backend for the full run. A container restart kills background runs and
+training cannot resume (the checkpoints hold weights, not optimiser state), so run it where it will not be interrupted.
