@@ -1,7 +1,17 @@
 """`locomotion.env.LocomotionEnv` for thousands of worlds on the GPU (MuJoCo Warp physics, PyTorch for the rest).
 
 The same robot, scripted trot, action (a foot offset through the closed-form IK), observation, reward and termination as
-the CPU environment, written over a leading world dimension; see locomotion/env.py for the equations. Every world runs its
+the CPU environment, written over a leading world dimension; see locomotion/env.py for the equations.
+
+Two more ways to act exist only here (no scripted trot and no IK in either):
+    action_mode "joint_target"  the policy sets the 12 joint angles: target = standing angle + mirror x JOINT_HALF_RANGE x action,
+                                clamped to the joint limits, then through the servo's position loop. A zero action stands still.
+    action_mode "torque"        the policy sets the 12 joint torques as fractions of the stall torque; there is no position loop.
+                                A world still standing (the first STAND_TIME) is held by the servo's position loop at the standing
+                                angles, since a policy has not acted yet; the policy's torques start from its first action.
+`EnvConfig.learn_gains` adds 24 outputs, the multipliers GAIN_RANGE ** action on the servo's kp and kd of each joint (position modes
+only); `Randomisation.kp_scale` and `kd_scale` draw them per episode instead. The observation is the same in every mode; its
+"previous action" is the 12 joint (or torque) actions, not the gain outputs. Every world runs its
 own episode: after a reset it stands for STAND_TIME with the home foot targets (as `LocomotionEnv._stand_hold`), then the
 policy acts for `episode_time`. Steps taken while a world stands are returned with `valid` False: their action was not
 used, their reward is 0 and a learner must leave them out. A world whose episode ends is reset at once.
@@ -21,7 +31,18 @@ import torch
 
 from ..geometry.placeholders import SIM_QUADRUPED
 from ..learning.backend import load_model
-from ..locomotion.env import ACTION_SCALE, ATTITUDE_SCALE, CONTROL_PERIOD, FOOT_HALF_RANGE, N_ACTIONS, RAMP_TIME, STAND_TIME, EnvConfig
+from ..locomotion.env import (
+    ACTION_SCALE,
+    ATTITUDE_SCALE,
+    CONTROL_PERIOD,
+    FOOT_HALF_RANGE,
+    GAIN_RANGE,
+    JOINT_HALF_RANGE,
+    N_ACTIONS,
+    RAMP_TIME,
+    STAND_TIME,
+    EnvConfig,
+)
 from ..results import repo_path
 from ..robot import statics
 from ..sim import actuators, mjcf, sensors
@@ -96,6 +117,9 @@ class BatchedLocomotionEnv:
         self.attitude_low, self.attitude_high = (
             torch.tensor([bounds[i] for bounds in config.attitude_command_range], dtype=torch.float32, device=self.torch_device)
             for i in (0, 1))
+        self.n_actions = config.n_actions
+        self.joint_half_range = torch.tensor(JOINT_HALF_RANGE, dtype=torch.float32, device=self.torch_device).repeat(4)  # (12,)
+        self.samples_gains = any(bounds != (1.0, 1.0) for bounds in (randomisation.kp_scale, randomisation.kd_scale))
         self.samples_attitude = any(bound != 0.0 for bounds in config.attitude_command_range for bound in bounds)
 
         def zeros(*shape, dtype=torch.float32):
@@ -106,6 +130,8 @@ class BatchedLocomotionEnv:
         self.attitude_commands = zeros(2)
         self.torque_scales = zeros()
         self.latencies = zeros()
+        self.episode_kp_scale = torch.ones(n_worlds, device=self.torch_device)  # per-episode gain multipliers (Randomisation.kp_scale, kd_scale)
+        self.episode_kd_scale = torch.ones(n_worlds, device=self.torch_device)
         self.previous_action = zeros(N_ACTIONS)
         self.measured = zeros(12)
         self.previous_measured = zeros(12)
@@ -137,6 +163,11 @@ class BatchedLocomotionEnv:
         if self.samples_attitude:  # no draw otherwise, so a level run's random stream is as before set points
             self.attitude_commands = torch.where(column, self._uniform(self.attitude_low, self.attitude_high, (n, 2)),
                                                  self.attitude_commands)
+        if self.samples_gains:  # log-uniform; no draw when both ranges are (1, 1), so earlier runs' random streams are unchanged
+            for name in ("kp_scale", "kd_scale"):
+                low, high = getattr(randomisation, name)
+                drawn = torch.exp(self._uniform(np.log(low), np.log(high), (n,)))
+                setattr(self, f"episode_{name}", torch.where(worlds, drawn, getattr(self, f"episode_{name}")))
         self.torque_scales = torch.where(worlds, self._uniform(*randomisation.torque_scale, (n,)), self.torque_scales)
         self.latencies = torch.where(worlds, self._uniform(*randomisation.latency, (n,)), self.latencies)
         # stall torque = listed stall x torque scale; latency in physics steps = ceil(latency / dt - 1e-9), as servo.py counts it
@@ -218,14 +249,58 @@ class BatchedLocomotionEnv:
             joint_angles = torch.clamp(joint_angles * flip, self.joint_limits[:, 0], self.joint_limits[:, 1]) * flip
         return joint_angles.reshape(-1, 12)
 
+    def joint_target_command(self, actions):
+        """(n, 12) joint targets of `actions` (n, 12) in the joint_target mode: standing angle + mirror x JOINT_HALF_RANGE x action,
+        clamped to the joint limits in the canonical (left-leg) frame, where they are written."""
+        flip = self.kinematics.angle_flip.reshape(12)
+        angles = (self.home_angles + flip * self.joint_half_range * actions).reshape(-1, 4, 3)
+        flip = self.kinematics.angle_flip
+        return (torch.clamp(angles * flip, self.joint_limits[:, 0], self.joint_limits[:, 1]) * flip).reshape(-1, 12)
+
+    def _command_servo(self, full_actions, in_policy, policy_time) -> None:
+        """Write what the servo is sent this period: its targets (angles, or torque fractions in torque mode), whether they are
+        torques, and the gain multipliers (the episode's, times the policy's when it sets them, once it acts)."""
+        physics, mode = self.physics, self.config.action_mode
+        actions = full_actions[:, :N_ACTIONS]
+        if mode == "torque":
+            physics.targets.copy_(torch.where(in_policy[:, None], actions, self.home_angles.expand(self.n_worlds, 12)))
+            physics.torque_mode.copy_(in_policy.to(physics.torque_mode.dtype))  # standing worlds are held by the position loop
+        else:
+            if mode == "joint_target":
+                targets = torch.where(in_policy[:, None], self.joint_target_command(actions), self.home_angles.expand(self.n_worlds, 12))
+            else:
+                feet = torch.where(in_policy[:, None, None], self.foot_command(actions, policy_time), self.home)  # home while standing
+                targets = self.joint_targets(feet)
+            physics.targets.copy_(targets)
+            physics.torque_mode.zero_()
+        kp = self.episode_kp_scale[:, None].expand(self.n_worlds, 12)
+        kd = self.episode_kd_scale[:, None].expand(self.n_worlds, 12)
+        if self.config.learn_gains:
+            learned = GAIN_RANGE ** full_actions[:, N_ACTIONS:]  # (n, 24): 12 kp multipliers, then 12 kd
+            learned = torch.where(in_policy[:, None], learned, torch.ones_like(learned))  # standing: the episode's gains alone
+            kp, kd = kp * learned[:, :N_ACTIONS], kd * learned[:, N_ACTIONS:]
+        physics.kp_scale.copy_(kp)
+        physics.kd_scale.copy_(kd)
+
+    def stand_torque_fraction(self) -> torch.Tensor:
+        """(12,) the mean over worlds of the torque each joint carries at the end of the stand, as a fraction of that world's stall:
+        what the position loop applies to hold the standing pose. Run from the start of an episode, so call it on a fresh
+        environment (it resets every world). Used to start a torque policy from holding the pose; it is measured, not computed."""
+        self.reset(torch.ones(self.n_worlds, dtype=torch.bool, device=self.torch_device))
+        stall = (self.unit_stall_torque * self.torque_scales)[:, None]
+        zero = torch.zeros(self.n_worlds, self.n_actions, device=self.torch_device)
+        for _ in range(self.n_stand_steps):
+            self.step(zero)
+        return (self.physics.last_torque / stall).mean(dim=0)
+
     def step(self, actions) -> StepResult:
-        """Apply `actions` (n, 12) for one control period (ignored for worlds still standing)."""
+        """Apply `actions` (n, n_actions) for one control period (ignored for worlds still standing)."""
         config = self.config
-        actions = torch.clamp(actions.to(torch.float32), -1.0, 1.0)
+        full_actions = torch.clamp(actions.to(torch.float32), -1.0, 1.0)  # (n, n_actions): 12 joint actions, then the gain outputs if any
+        actions = full_actions[:, :N_ACTIONS]
         in_policy = self.step_in_episode >= self.n_stand_steps
         policy_time = (self.step_in_episode - self.n_stand_steps).clamp(min=0).to(torch.float32) * CONTROL_PERIOD
-        feet = torch.where(in_policy[:, None, None], self.foot_command(actions, policy_time), self.home)  # home while standing
-        self.physics.targets.copy_(self.joint_targets(feet))
+        self._command_servo(full_actions, in_policy, policy_time)
         self.physics.run_period()
 
         self.measured = self._read_joint_sensor(self.physics.angles_for_sensor)

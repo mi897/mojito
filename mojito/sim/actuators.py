@@ -10,6 +10,8 @@ be replaced by a datasheet or a measurement, never as the robot's.
 Interface (what a later DC-motor model must also provide):
     reset(n_joints)                                         forget history; n_joints joints from then on
     step(target_angles, joint_angles, joint_velocities, dt)  commanded joint targets and true state -> joint torques
+                                  (`torque_command=True`: the command is a torque as a fraction of stall, for a servo with no
+                                  position loop: the torque-mode study, docs/STAGE2.md "Joint-target policy")
     reports                       names of the signals the actuator itself feeds back
 A hobby servo reports nothing, so `reports` is empty; a motor with current
 sensing would list ("position", "velocity", "current").
@@ -79,9 +81,11 @@ class Servo:
         `n_joints` only sizes `last_saturated` until the first `step`, which takes any number of joints and sets
         `last_saturated` to the size of its targets.
         """
-        self._queue: deque = deque()  # (step index at which the command arrives, quantised target)
+        self._queue: deque = deque()  # (step index at which the command arrives, quantised target or torque fraction, is a torque)
         self._step_index = 0
         self._held = None
+        self._held_is_torque = False
+        self.kp_scale, self.kd_scale = 1.0, 1.0  # multipliers on kp and kd (scalars or (n_joints,)); a policy that sets the gains writes them
         self.last_saturated = np.zeros(n_joints, bool)
 
     def quantise(self, target_angles):
@@ -90,27 +94,36 @@ class Servo:
         step = self.params.resolution
         return self.params.centre + np.round((np.asarray(target_angles, float) - self.params.centre) / step) * step
 
-    def step(self, target_angles, joint_angles, joint_velocities, dt: float) -> np.ndarray:
+    def step(self, target_angles, joint_angles, joint_velocities, dt: float, torque_command: bool = False) -> np.ndarray:
         """Joint torques for one time step of `dt` s. `dt` must stay the same between `reset` calls: the latency is
-        counted in steps of the current `dt`, so a command already queued keeps the step count it was given."""
+        counted in steps of the current `dt`, so a command already queued keeps the step count it was given.
+
+        `torque_command`: `target_angles` is a torque as a fraction of the stall torque (not an angle). It is delayed like a target
+        but not quantised, and when it arrives the torque is fraction x stall with no position loop; the torque-speed line still
+        limits it. A command keeps its kind through the delay, so a switch from targets to torques mid-run is clean."""
         params = self.params
         # A command sent at step k is seen at the first step j whose time is at least its send time plus the latency:
         # j dt >= k dt + latency, so j = k + ceil(latency / dt). Counting whole steps keeps that exact over long runs,
         # where an accumulated float time would drift. The 1e-9 lets a latency that is a multiple of dt up to rounding
         # (0.02 s at 0.002 s) count as that multiple (10 steps), not one more. tests/sim/test_actuators.py checks it.
         n_delay_steps = math.ceil(params.latency / dt - 1e-9)
-        self._queue.append((self._step_index + n_delay_steps, self.quantise(target_angles)))
+        command = np.asarray(target_angles, float) if torque_command else self.quantise(target_angles)
+        self._queue.append((self._step_index + n_delay_steps, command, bool(torque_command)))
         seen = None
         while self._queue and self._queue[0][0] <= self._step_index:
-            seen = self._queue.popleft()[1]
+            seen = self._queue.popleft()
         if seen is not None:
-            self._held = seen
+            self._held, self._held_is_torque = seen[1], seen[2]
         elif self._held is None:  # nothing has arrived yet: hold where the joint is
             self._held = self.quantise(joint_angles)
         self._step_index += 1
         joint_angles, joint_velocities = np.asarray(joint_angles, float), np.asarray(joint_velocities, float)
-        # PD law on the delayed, quantised target:  torque = kp (target - angle) - kd velocity
-        torque = params.kp * (self._held - joint_angles) - params.kd * joint_velocities
+        # PD law on the delayed, quantised target:  torque = kp (target - angle) - kd velocity  (kp, kd times their scales),
+        # or, for a torque command, torque = fraction x stall
+        if self._held_is_torque:
+            torque = self._held * params.stall_torque
+        else:
+            torque = params.kp * self.kp_scale * (self._held - joint_angles) - params.kd * self.kd_scale * joint_velocities
         speed_fraction = np.abs(joint_velocities) / params.noload_speed  # 0 at rest, 1 at the no-load speed
         stall_torque = params.stall_torque
         # Torque-speed line: available torque = stall_torque (1 - |joint velocity| / noload_speed), floored at zero.

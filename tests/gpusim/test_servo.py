@@ -61,5 +61,72 @@ class TestServo(unittest.TestCase):
                                    [actuators.ServoParams(**TROT_SERVO, torque_scale=scale).stall_torque for scale in (0.8, 1.0)])
 
 
+    def run_against_reference(self, mode_of, kp_scale, kd_scale, n_steps=160, seed=1):
+        """Drive the kernel and `actuators.Servo` with the same random commands, states and per-step modes
+        (`mode_of(step, world)` -> 1 for a torque command, 0 for an angle) and compare every step's torques."""
+        rng = np.random.default_rng(seed)
+        dt, n_worlds = 0.002, 5
+        params = actuators.ServoParams(**TROT_SERVO)
+        latencies = np.array([0.0, 0.002, 0.01, 0.02, 0.04])
+        torque_scales = rng.uniform(0.8, 1.0, n_worlds)
+        references = [actuators.Servo(actuators.ServoParams(**TROT_SERVO, torque_scale=scale, latency=latency))
+                      for scale, latency in zip(torque_scales, latencies)]
+        for world, reference in enumerate(references):
+            reference.kp_scale, reference.kd_scale = kp_scale[world], kd_scale[world]
+        device = warp_device()
+        servo = BatchedServo(n_worlds, params, dt, max_latency=0.04, device=device)
+        with wp.ScopedDevice(device):
+            servo.n_delay.assign(n_delay_steps(latencies, dt))
+            servo.stall_torque.assign(stall_torques(params, torque_scales).astype(np.float32))
+            servo.kp_scale.assign(kp_scale.astype(np.float32))
+            servo.kd_scale.assign(kd_scale.astype(np.float32))
+            identity = wp.array(np.arange(12, dtype=np.int32), dtype=int)
+            ctrl = wp.zeros((n_worlds, 12), dtype=float)
+            for step in range(n_steps):
+                modes = np.array([mode_of(step, world) for world in range(n_worlds)], np.int32)
+                counts = rng.integers(-150, 150, (n_worlds, 12)) + rng.uniform(-0.3, 0.3, (n_worlds, 12))
+                targets = np.where(modes[:, None] == 1, rng.uniform(-1.0, 1.0, (n_worlds, 12)),
+                                   params.centre + counts * params.resolution).astype(np.float32)
+                servo.targets.assign(targets)
+                servo.torque_mode.assign(modes)
+                angles = (params.centre + (rng.integers(-150, 150, (n_worlds, 12)) + rng.uniform(-0.3, 0.3, (n_worlds, 12)))
+                          * params.resolution).astype(np.float32)
+                velocities = rng.uniform(-8.0, 8.0, (n_worlds, 12)).astype(np.float32)
+                servo.launch(wp.array(angles, dtype=float), wp.array(velocities, dtype=float), identity, identity, identity, ctrl)
+                got = ctrl.numpy()
+                for world, reference in enumerate(references):
+                    expected = reference.step(targets[world].astype(float), angles[world].astype(float), velocities[world].astype(float), dt,
+                                              torque_command=bool(modes[world]))
+                    np.testing.assert_allclose(got[world], expected, atol=2e-5, err_msg=f"step {step}, world {world}")
+
+    def test_gain_scales_match_the_reference(self):
+        rng = np.random.default_rng(3)
+        kp_scale, kd_scale = rng.uniform(0.25, 4.0, (5, 12)), rng.uniform(0.25, 4.0, (5, 12))
+        self.run_against_reference(lambda step, world: 0, kp_scale, kd_scale)
+
+    def test_torque_commands_match_the_reference(self):
+        ones = np.ones((5, 12))
+        self.run_against_reference(lambda step, world: 1, ones, ones)
+
+    def test_a_command_keeps_its_kind_through_the_latency_when_the_mode_changes(self):
+        # each world flips between angle and torque commands every 7 to 13 steps, so commands of both kinds are in the queue at once
+        ones = np.ones((5, 12))
+        self.run_against_reference(lambda step, world: (step // (7 + 2 * world)) % 2, ones, ones, n_steps=200)
+
+    def test_a_torque_command_is_the_fraction_of_stall_at_rest(self):
+        dt = 0.002
+        params = actuators.ServoParams(**TROT_SERVO)
+        device = warp_device()
+        servo = BatchedServo(1, params, dt, max_latency=0.04, device=device)
+        with wp.ScopedDevice(device):
+            servo.n_delay.assign(np.zeros(1, np.int32))
+            servo.targets.assign(np.full((1, 12), 0.25, np.float32))
+            servo.torque_mode.assign(np.ones(1, np.int32))
+            identity = wp.array(np.arange(12, dtype=np.int32), dtype=int)
+            ctrl = wp.zeros((1, 12), dtype=float)
+            servo.launch(wp.zeros((1, 12), dtype=float), wp.zeros((1, 12), dtype=float), identity, identity, identity, ctrl)
+            np.testing.assert_allclose(ctrl.numpy(), 0.25 * params.stall_torque, rtol=1e-6)  # no position loop: angle and velocity do not matter
+
+
 if __name__ == "__main__":
     unittest.main()

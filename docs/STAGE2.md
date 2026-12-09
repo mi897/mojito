@@ -1424,3 +1424,38 @@ do.
    voltage rating against the 6 V rail, and the IMU model and bus. Battery, ESP32, PCA9685 and
    the one-battery power layout are decided. If the robot must carry more than about 1.5 kg, the legs must be
    shorter.
+
+## Joint-target policy: no scripted gait, no IK, gains and torque (branch `stage-2-joint-target-policy`)
+
+*Question (owner):* can a neural network do the whole job, with no hard-coded trot and no inverse kinematics, and could it improve the
+servo's PD constants or even work without PD? *Why PD at all:* the DS3218 accepts a target angle only; its internal position loop (the `Servo`
+model: kp, kd, a torque-speed line, latency, quantisation) is the servo, not something we chose, and its gains cannot be set from outside. A
+torque command needs a motor with current control (the later DC-motor robot). So in simulation the PD loop is the plant the policy acts
+through; the experiments ask what happens when the policy is also allowed to change it, or to bypass it.
+
+*What was built (everything is in the GPU environment, `mojito/gpusim/env.py`; the CPU environment refuses these settings):*
+`EnvConfig.action_mode` `joint_target` (12 outputs: joint angle = standing + mirror x `JOINT_HALF_RANGE` (0.5, 1.0, 0.8 rad) x action, clamped to the
+limits; a zero action stands) and `torque` (12 outputs: torque as a fraction of the stall torque, no position loop; the first 0.5 s stand is
+held by the position loop, then the policy takes over), `EnvConfig.learn_gains` (24 more outputs: multipliers `GAIN_RANGE ** action`, 1/4 to 4, on kp and kd of every
+joint), and `Randomisation.kp_scale`, `kd_scale` (per-episode log-uniform multipliers, off by default, no random draw when off so earlier runs are unchanged).
+The servo kernel (`mojito/gpusim/servo.py`) takes per-joint gain scales and a per-world torque-command flag; a command keeps its kind
+(angle or torque) through the latency, so a world can switch from standing to torque control cleanly. `actuators.Servo.step(..., torque_command=True)` and
+`Servo.kp_scale/kd_scale` are the NumPy reference. `JOINT_HALF_RANGE` was chosen from the scripted trot's excursions from standing (measured over two
+periods at 0.25 m/s forward with 0.3 rad/s yaw: 0.25 rad abduction, 0.83 hip pitch, 0.42 knee).
+Scripts: `scripts/gpusim/train_joint_policy_gpu.py` (four experiments, from scratch) and `evaluate_joint_policy_gpu.py` (the same conditions for every
+policy, plus "stand still" and "scripted trot" baselines). Handoff for running them on a GPU: `docs/HANDOFF_JOINT_POLICY.md`.
+
+*Checked here (CPU, Warp's CPU device; no GPU in this session):* the kernel's torques match `actuators.Servo` step for step with random per-joint gain
+scales, with torque commands, and with the command kind switching every 7 to 13 steps while commands of both kinds are in the latency queue
+(`tests/gpusim/test_servo.py`); the action-to-target mapping against a NumPy mirror-and-clamp, left/right symmetry, learned and episode gains
+multiplying as stated, log-uniform gain draws, the torque equal to action x stall, and the stand held by the position loop before the policy's torques begin
+(`tests/gpusim/test_env_joint.py`); the PPO loop for a joint-target policy with learned gains and for a torque policy with the warm start, 2 iterations on 4 worlds. The
+pre-existing GPU tests (37) still pass. The measured holding torques at the stand are 0.04 to 0.28 of stall (largest at the knees); with them as a constant action a world
+stays up and level for 1.5 s, with zero torque it falls and resets (`tests/gpusim/test_env_joint.py`, one world).
+
+*Not done and not shown:* **no policy has been trained** (no GPU here, and a CPU smoke run made about 75 samples/s; the earlier PPO on an RTX 5070 made about 20 000). Whether PPO finds walking
+from scratch with this reward is unknown: standing still earns a large part of the return (about 185 against about 322 for the scripted trot on 8 worlds, one episode each: a rough
+first look, not a result), so a policy may settle for standing. The reward has no gait shaping (no foot air time, no joint-limit or posture terms). No CPU twin of the new
+modes exists, so the CPU `watch_policy` viewer and `scripts/gpusim/evaluate_policy.py` do not load these policies; use `evaluate_joint_policy_gpu.py`. Gain
+multipliers are per episode and shared by the 12 joints, which is a model of an unknown servo, not a measurement of the DS3218. A torque policy transfers to no hardware we have.
+
