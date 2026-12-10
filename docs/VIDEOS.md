@@ -21,8 +21,9 @@ reachable and no simulator is needed; the loss is foot position through forward 
 | Weights at log-spaced steps during training (`--checkpoint-directory`, `mojito/learning/checkpoints.py`) | `posts/stage-0-checkpointing` | done |
 | Limb configurations: five arms (two, three and four links, unequal lengths, a turret with a yaw joint) and the three-joint leg, each trained with checkpoints (`scripts/learning/train_limb_configurations.py`, `robots/arm_*`) | `posts/stage-0-limb-configurations` | code done; trained in full on the GPU (torch, CUDA, 40 000 steps each), results in `results/learning/limbs/limb_configurations.json` |
 | Checkpoint ladder: first checkpoint reaching each median-error level (`scripts/learning/checkpoint_ladder.py`) | `posts/stage-0-checkpoint-ladder` | done |
-| Training video: loss curve growing next to the limb tracking a target (`scripts/learning/make_training_video.py`) | `posts/stage-0-training-video` | GIFs of the four planar arms done (`results/learning/limbs/training_video_<name>.gif`, 36 s each); the turret and the leg need a 3D view; MP4 export works (tested on `arm_two_link`, not kept) |
-| Error-map evolution per checkpoint (`scripts/learning/make_error_map_video.py`) | `posts/stage-0-error-maps` | GIFs (18 s) and ladder figures for the four planar arms: `results/learning/limbs/error_map_<name>.gif`, `error_map_ladder_<name>.png`; turret and leg need a 3D view |
+| Training video: loss curve growing next to the limb tracking a target (`scripts/learning/make_training_video.py`) | `posts/stage-0-training-video` | GIFs of the four planar arms done (`results/learning/limbs/training_video_<name>.gif`, 36 s each); planar arms only here (the turret and the leg are in `scripts/learning/make_three_dimensional_view.py`); MP4 export works (tested on `arm_two_link`, not kept) |
+| Error-map evolution per checkpoint (`scripts/learning/make_error_map_video.py`) | `posts/stage-0-error-maps` | GIFs (18 s) and ladder figures for the four planar arms: `results/learning/limbs/error_map_<name>.gif`, `error_map_ladder_<name>.png`; turret and leg: see the 3D view row |
+| 3D view for the turret and the leg: limb tracking a target in 3D, and error maps as two slices of the workspace (`scripts/learning/make_three_dimensional_view.py`) | `posts/stage-0-three-dimensional-view` | GIFs `results/learning/limbs/three_dimensional_{limb,error_map}_<name>.gif` (36 s) and ladder figures `three_dimensional_error_map_ladder_<name>.png` for `arm_turret` and `leg_three_joint` |
 | Quadruped replay at each rung of the ladder (`scripts/body/make_quadruped_replay.py`) | `posts/stage-0-quadruped-replay` | done: metrics for all seven checkpoints and posture, trot and crawl in `results/body/replay/quadruped_replay.json`; GIFs at the 30, 3 and 0.3 mm rungs and the last checkpoint |
 | Narration scripts, captions, MP4 export | | planned |
 
@@ -52,6 +53,19 @@ again (the error is noisy, so the rung is "first reached", not "stayed reached")
 
 Only the saved checkpoints (about 8 per factor of ten of steps) can be rungs, so a step here is the first *saved* one, not the exact
 step the level was crossed. Pure geometry: nothing here says anything about physics.
+
+### 3D view (turret and leg)
+
+`scripts/learning/make_three_dimensional_view.py --limb arm_turret|leg_three_joint --view limb|error_map`. `limb` draws the limb in 3D
+(slowly turning) following a closed tip path made from joint angles, one saved checkpoint at a time, next to the loss curve. `error_map`
+shows two slices through the workspace, a side view (x-z plane, at the median y of the reachable tips) and a top view (x-y plane, at the
+median z), coloured by tip error on the same logarithmic scale as the planar maps; `--format png` gives the ladder rungs side by side.
+A slice is a thin slab of the workspace (`mojito.learning.error_map.reachable_slice`), not its projection and not the whole volume, so
+the slice median differs from the logged median (sampled in joint space). The leg is the built-in leg in its own frame (x forward, y
+lateral, z up), not mounted on a body. Pure geometry; placeholder dimensions.
+
+What the slices show on the turret: in the side slice (y = 0) the error stays about three times larger in a narrow band around x = 0
+than elsewhere even at the last checkpoint (median 1.58 mm for |x| < 12 mm against 0.51 mm elsewhere, one slice, one seed). The cause was not investigated.
 
 ### Quadruped replay
 

@@ -47,7 +47,7 @@ mojito/                the library, in six subpackages (each holds at most about
                        placeholders.py (placeholder dimensions; QuadrupedDesign, STAGE1_QUADRUPED, SIM_QUADRUPED with masses), limb_model.py (LimbModel interface, Mirror)
   robot/               leg.py (3-joint leg, closed-form IK reference), body.py (legs on a body: frames, posture, per-leg solving),
                        gaits.py (trot, crawl, stability margin), statics.py (static joint torques, mass bound), budget.py (mass budget, printed-link strength), fit.py (servo boxes, electronics packing)
-  learning/            base.py (IKNetBase shared by both backends, reconcile), checkpoints.py (log-spaced steps to save weights at; checkpoint_ladder), reachable_path.py (a tip path every point of which is reachable), error_map.py (tip error over a grid of reachable targets), model.py (IK network, NumPy, Adam),
+  learning/            base.py (IKNetBase shared by both backends, reconcile), checkpoints.py (log-spaced steps to save weights at; checkpoint_ladder), reachable_path.py (a tip path every point of which is reachable), error_map.py (tip error over a grid or a slice of reachable targets), limb_drawing.py (joint positions of the leg or a URDF limb), model.py (IK network, NumPy, Adam),
                        torch_model.py (PyTorch backend), backend.py (make_model, load_model)
   locomotion/          env.py (LocomotionEnv: scripted trot + policy foot offsets, or absolute foot positions; closed-form or network IK), policy.py (NumPy MLP), es.py (evolution strategies), rollout.py, train.py (ES),
                        torch_policy.py (the MLP in PyTorch + value network), vec_env.py (envs in worker processes), ppo.py (PPO, network on CUDA)
@@ -61,7 +61,7 @@ robots/                one folder per robot (quadruped/, hexapod/, planar/), eac
 site/                  website: pages, assets/mojito.js (JS port of leg, body, gaits, statics; constants from the generated data/constants.js), charts, viewer,
                        assets/playground/ (common.js, kinematic.js and replay.js for the two labs, livephys, drive.js (keyboard and gamepad drive mode, also used by scripts/gait/live_gait.html), touchpad.js, browsersim.js (live_sim in the browser on MuJoCo WebAssembly; constants from the generated data/livemeta.js)); data/ and media/ are generated
 scripts/               entry points, one folder per topic
-  learning/            train, evaluate, evaluate_simulation_leg, calibrate, make_demo, train_limb_configurations, checkpoint_ladder, make_training_video, make_error_map_video
+  learning/            train, evaluate, evaluate_simulation_leg, calibrate, make_demo, train_limb_configurations, checkpoint_ladder, make_training_video, make_error_map_video, make_three_dimensional_view
   body/                make_body_demos, make_quadruped_replay (the leg network at each ladder rung on all four legs; results/body/replay/), torque_envelope, mass_budget, fit_check
   stand/               stand_test, sit_to_stand, make_stand_demo
   design/              design_sweep, design_sweep_draws, design_tune, design_sweep_tuned and a plot_ for each sweep (stand and walk 11 designs at three masses: one run, 10 draws, or gaits re-tuned per design; results/design/)
