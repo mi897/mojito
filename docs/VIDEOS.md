@@ -21,7 +21,7 @@ reachable and no simulator is needed; the loss is foot position through forward 
 | Weights at log-spaced steps during training (`--checkpoint-directory`, `mojito/learning/checkpoints.py`) | `posts/stage-0-checkpointing` | done |
 | Limb configurations: five arms (two, three and four links, unequal lengths, a turret with a yaw joint) and the three-joint leg, each trained with checkpoints (`scripts/learning/train_limb_configurations.py`, `robots/arm_*`) | `posts/stage-0-limb-configurations` | code done; trained in full on the GPU (torch, CUDA, 40 000 steps each), results in `results/learning/limbs/limb_configurations.json` |
 | Checkpoint ladder: first checkpoint reaching each median-error level (`scripts/learning/checkpoint_ladder.py`) | `posts/stage-0-checkpoint-ladder` | done |
-| Training video: loss curve growing next to the limb tracking a target | | planned |
+| Training video: loss curve growing next to the limb tracking a target (`scripts/learning/make_training_video.py`) | `posts/stage-0-training-video` | GIFs of the four planar arms done (`results/learning/limbs/training_video_<name>.gif`, 36 s each); the turret and the leg need a 3D view; MP4 export works (tested on `arm_two_link`, not kept) |
 | Error-map evolution per checkpoint | | planned |
 | Quadruped replay at each rung of the ladder | | planned |
 | Narration scripts, captions, MP4 export | | planned |
