@@ -1,0 +1,196 @@
+1
+00:00:00,000 --> 00:00:00,800
+One network.
+
+2
+00:00:00,800 --> 00:00:01,600
+Four legs.
+
+3
+00:00:01,600 --> 00:00:06,400
+It is the leg network from the first post, used four times.
+
+4
+00:00:06,400 --> 00:00:09,200
+No new training, and still no simulator.
+
+5
+00:00:09,200 --> 00:00:12,000
+We replay three scripts of foot targets.
+
+6
+00:00:12,000 --> 00:00:17,200
+In the posture script the body twists and turns with the feet planted.
+
+7
+00:00:17,200 --> 00:00:20,800
+In the trot, diagonal pairs of legs step together.
+
+8
+00:00:20,800 --> 00:00:26,800
+In the crawl, one leg moves at a time, so three feet are always down.
+
+9
+00:00:26,800 --> 00:00:30,400
+The scripts give only where each foot should be.
+
+10
+00:00:30,400 --> 00:00:36,400
+Turning that into joint angles is the network's job, for every leg and every frame.
+
+11
+00:00:36,400 --> 00:00:40,000
+The left legs use the network as it is.
+
+12
+00:00:40,000 --> 00:00:48,800
+A right leg is its mirror image: flip the sideways direction of the target going in, flip the sideways joint coming out.
+
+13
+00:00:48,800 --> 00:00:54,400
+Each leg also has its own link lengths, which the network takes as input.
+
+14
+00:00:54,400 --> 00:00:58,000
+A body script says where each foot should be.
+
+15
+00:00:58,000 --> 00:01:00,800
+The network turns that into joint angles.
+
+16
+00:01:00,800 --> 00:01:04,800
+We draw the legs from those angles through forward kinematics.
+
+17
+00:01:04,800 --> 00:01:11,600
+At step 1, the first checkpoint, the median foot error on the posture script is 35.1 millimetres.
+
+18
+00:01:11,600 --> 00:01:16,000
+At step 41 it is 19.7, and at step 173, 10.5.
+
+19
+00:01:16,000 --> 00:01:18,400
+At step 12722 it is 0.52.
+
+20
+00:01:18,400 --> 00:01:26,000
+The drawn legs are the network's own angles, so each miss is there on screen, next to the target.
+
+21
+00:01:26,000 --> 00:01:30,000
+Now a trot, with diagonal pairs of legs stepping together.
+
+22
+00:01:30,000 --> 00:01:34,000
+At step 1713 the median foot error is 2.47 millimetres.
+
+23
+00:01:34,000 --> 00:01:37,600
+At the last checkpoint, step 40000, it is 0.11.
+
+24
+00:01:37,600 --> 00:01:41,200
+While a foot is planted it should not move.
+
+25
+00:01:41,200 --> 00:01:46,800
+At step 1 the planted feet slide by up to 6.61 millimetres a frame.
+
+26
+00:01:46,800 --> 00:01:48,400
+At step 40000, 0.09.
+
+27
+00:01:48,400 --> 00:01:57,200
+That sliding is a geometric effect: the network's error changes as the body moves, so a foot that should stay put drifts.
+
+28
+00:01:57,200 --> 00:02:00,400
+And a crawl, one leg at a time.
+
+29
+00:02:00,400 --> 00:02:05,600
+The median foot error ends at 0.13 millimetres, from 37.3 at the start.
+
+30
+00:02:05,600 --> 00:02:13,200
+The planted feet drift by up to 0.21 millimetres a frame at the end, against 23.2 at the start.
+
+31
+00:02:13,200 --> 00:02:20,000
+The leg's training log says the median miss on unseen poses went from 96.0 to 0.17 millimetres.
+
+32
+00:02:20,000 --> 00:02:25,600
+The replay numbers fall the same way, but they are not the same numbers.
+
+33
+00:02:25,600 --> 00:02:30,000
+The training poses are sampled over everything the leg can do.
+
+34
+00:02:30,000 --> 00:02:38,400
+A script visits only the foot positions it asks for, so the two medians measure different sets of targets and differ.
+
+35
+00:02:38,400 --> 00:02:45,200
+The table below the video gives the replay medians at every saved rung for all three scripts.
+
+36
+00:02:45,200 --> 00:02:52,800
+For this leg there is an exact formula for the joint angles, and we use it as the reference.
+
+37
+00:02:52,800 --> 00:02:59,200
+At step 1 the largest joint angle differs from it by 27.4 degrees on the trot.
+
+38
+00:02:59,200 --> 00:03:01,200
+At step 40000, by 0.12.
+
+39
+00:03:01,200 --> 00:03:06,400
+So the network is not only close in foot position at the end.
+
+40
+00:03:06,400 --> 00:03:10,000
+Its joint angles are close to the exact ones.
+
+41
+00:03:10,000 --> 00:03:14,000
+Every target stayed inside the joint limits at every checkpoint.
+
+42
+00:03:14,000 --> 00:03:20,800
+That is built into the network's output, so it does not mean the early network was good.
+
+43
+00:03:20,800 --> 00:03:23,600
+This is a replay of foot positions.
+
+44
+00:03:23,600 --> 00:03:28,400
+Nothing here says the robot would stand, balance, or grip the ground.
+
+45
+00:03:28,400 --> 00:03:32,800
+For that we need physics, and that is the next stage.
+
+46
+00:03:32,800 --> 00:03:40,400
+We also say nothing about how the robot would move with real servos: delays, limits on speed, gearbox play.
+
+47
+00:03:40,400 --> 00:03:42,800
+None of that is in here.
+
+48
+00:03:42,800 --> 00:03:44,400
+The dimensions are placeholders.
+
+49
+00:03:44,400 --> 00:03:57,600
+The leg network is one run, one seed, with a logged median of 0.17 millimetres on unseen poses; the replay medians differ because they are measured on the footstep targets of each script.
+

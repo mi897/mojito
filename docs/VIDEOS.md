@@ -25,7 +25,8 @@ reachable and no simulator is needed; the loss is foot position through forward 
 | Error-map evolution per checkpoint (`scripts/learning/make_error_map_video.py`) | `posts/stage-0-error-maps` | GIFs (18 s) and ladder figures for the four planar arms: `results/learning/limbs/error_map_<name>.gif`, `error_map_ladder_<name>.png`; turret and leg: see the 3D view row |
 | 3D view for the turret and the leg: limb tracking a target in 3D, and error maps as two slices of the workspace (`scripts/learning/make_three_dimensional_view.py`) | `posts/stage-0-three-dimensional-view` | GIFs `results/learning/limbs/three_dimensional_{limb,error_map}_<name>.gif` (36 s) and ladder figures `three_dimensional_error_map_ladder_<name>.png` for `arm_turret` and `leg_three_joint` |
 | Quadruped replay at each rung of the ladder (`scripts/body/make_quadruped_replay.py`) | `posts/stage-0-quadruped-replay` | done: metrics for all seven checkpoints and posture, trot and crawl in `results/body/replay/quadruped_replay.json`; GIFs at the 30, 3 and 0.3 mm rungs and the last checkpoint |
-| Narration scripts, captions, MP4 export | | planned |
+| Narration scripts and captions (`scripts/learning/make_narration.py`) | `posts/stage-0-narration` | drafts: `results/learning/narration/post_{1_one_limb_learns,2_one_network_four_legs}.{md,srt}`, every number read from `results/`; read-aloud length is an estimate from word count (4:09 and 3:57), not a recording |
+| MP4 export of the final cut | | planned |
 
 ### Checkpoints
 
