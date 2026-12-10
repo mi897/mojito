@@ -61,7 +61,7 @@ robots/                one folder per robot (quadruped/, hexapod/, planar/), eac
 site/                  website: pages, assets/mojito.js (JS port of leg, body, gaits, statics; constants from the generated data/constants.js), charts, viewer,
                        assets/playground/ (common.js, kinematic.js and replay.js for the two labs, livephys, drive.js (keyboard and gamepad drive mode, also used by scripts/gait/live_gait.html), touchpad.js, browsersim.js (live_sim in the browser on MuJoCo WebAssembly; constants from the generated data/livemeta.js)); data/ and media/ are generated
 scripts/               entry points, one folder per topic
-  learning/            train, evaluate, evaluate_simulation_leg, calibrate, make_demo
+  learning/            train, evaluate, evaluate_simulation_leg, calibrate, make_demo, train_limb_configurations, checkpoint_ladder
   body/                make_body_demos, torque_envelope, mass_budget, fit_check
   stand/               stand_test, sit_to_stand, make_stand_demo
   design/              design_sweep, design_sweep_draws, design_tune, design_sweep_tuned and a plot_ for each sweep (stand and walk 11 designs at three masses: one run, 10 draws, or gaits re-tuned per design; results/design/)

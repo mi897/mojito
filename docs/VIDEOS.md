@@ -20,7 +20,7 @@ reachable and no simulator is needed; the loss is foot position through forward 
 |---|---|---|
 | Weights at log-spaced steps during training (`--checkpoint-directory`, `mojito/learning/checkpoints.py`) | `posts/stage-0-checkpointing` | done |
 | Limb configurations: five arms (two, three and four links, unequal lengths, a turret with a yaw joint) and the three-joint leg, each trained with checkpoints (`scripts/learning/train_limb_configurations.py`, `robots/arm_*`) | `posts/stage-0-limb-configurations` | code done; trained in full on the GPU (torch, CUDA, 40 000 steps each), results in `results/learning/limbs/limb_configurations.json` |
-| Checkpoint ladder: first checkpoint reaching each median-error level | | planned |
+| Checkpoint ladder: first checkpoint reaching each median-error level (`scripts/learning/checkpoint_ladder.py`) | `posts/stage-0-checkpoint-ladder` | done |
 | Training video: loss curve growing next to the limb tracking a target | | planned |
 | Error-map evolution per checkpoint | | planned |
 | Quadruped replay at each rung of the ladder | | planned |
@@ -33,6 +33,25 @@ factor of ten, and the last step (`step_NNNNNN.npz`). The validation error is lo
 (`checkpoint` field of the training log), so a checkpoint's error is known without re-evaluating it. Most of the visible
 change happens in the first few hundred steps, which is why the spacing is logarithmic. The checkpoint folder is gitignored
 (about 0.3 MB per checkpoint); regenerate it with the command above. Each run is a full retraining.
+
+### Checkpoint ladder
+
+`scripts/learning/checkpoint_ladder.py` reads each limb's training log and picks, for each median tip-error level, the first saved
+checkpoint at or below it (`results/learning/limbs/checkpoint_ladder.json`; the error is the one logged at the checkpoint, on 20 000
+unseen poses and lengths, so nothing is re-evaluated). Training step of that checkpoint; `*` means a later checkpoint is above the level
+again (the error is noisy, so the rung is "first reached", not "stayed reached"); `-` means never reached in 40 000 steps.
+
+| Limb | 100 mm | 30 mm | 10 mm | 3 mm | 1 mm | 0.3 mm |
+|---|---|---|---|---|---|---|
+| `arm_two_link` | 3 | 98 | 231 | 1713* | 12722 | 40000 |
+| `arm_three_link` | 3 | 98 | 173 | 726 | 7174* | 30039 |
+| `arm_four_link` | 2 | 31 | 231 | 409* | 2282* | 30039 |
+| `arm_unequal_links` | 3 | 98 | 231 | 2282 | 7174* | 22558 |
+| `arm_turret` | 13 | 173 | 545* | 4046 | 30039 | - |
+| `leg_three_joint` | 1 | 41 | 173 | 1713* | 12722* | 22558* |
+
+Only the saved checkpoints (about 8 per factor of ten of steps) can be rungs, so a step here is the first *saved* one, not the exact
+step the level was crossed. Pure geometry: nothing here says anything about physics.
 
 ### Limb configurations
 
