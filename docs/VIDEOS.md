@@ -23,7 +23,7 @@ reachable and no simulator is needed; the loss is foot position through forward 
 | Checkpoint ladder: first checkpoint reaching each median-error level (`scripts/learning/checkpoint_ladder.py`) | `posts/stage-0-checkpoint-ladder` | done |
 | Training video: loss curve growing next to the limb tracking a target (`scripts/learning/make_training_video.py`) | `posts/stage-0-training-video` | GIFs of the four planar arms done (`results/learning/limbs/training_video_<name>.gif`, 36 s each); the turret and the leg need a 3D view; MP4 export works (tested on `arm_two_link`, not kept) |
 | Error-map evolution per checkpoint (`scripts/learning/make_error_map_video.py`) | `posts/stage-0-error-maps` | GIFs (18 s) and ladder figures for the four planar arms: `results/learning/limbs/error_map_<name>.gif`, `error_map_ladder_<name>.png`; turret and leg need a 3D view |
-| Quadruped replay at each rung of the ladder | | planned |
+| Quadruped replay at each rung of the ladder (`scripts/body/make_quadruped_replay.py`) | `posts/stage-0-quadruped-replay` | done: metrics for all seven checkpoints and posture, trot and crawl in `results/body/replay/quadruped_replay.json`; GIFs at the 30, 3 and 0.3 mm rungs and the last checkpoint |
 | Narration scripts, captions, MP4 export | | planned |
 
 ### Checkpoints
@@ -52,6 +52,17 @@ again (the error is noisy, so the rung is "first reached", not "stayed reached")
 
 Only the saved checkpoints (about 8 per factor of ten of steps) can be rungs, so a step here is the first *saved* one, not the exact
 step the level was crossed. Pure geometry: nothing here says anything about physics.
+
+### Quadruped replay
+
+`scripts/body/make_quadruped_replay.py` drives all four legs of the placeholder quadruped with the leg network (`leg_three_joint`) at each rung
+of its ladder and at the last checkpoint, through the posture, trot and crawl scripts of `make_body_demos.py`. Foot error is the distance from
+the requested foot position to where the network's joint angles put the foot through forward kinematics. The drawn legs are those
+angles, so an early network's misses are visible next to the orange targets. Numbers: `results/body/replay/quadruped_replay.json`.
+The ladder's rungs are the *first* checkpoint at or below a level, and the logged median is on unseen poses, so the replay's median differs
+from it. Pure geometry: nothing here says anything about balance, torque or grip, and the network is not compared with a trained
+policy or physics.
+
 
 ### Limb configurations
 
