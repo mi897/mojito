@@ -26,7 +26,8 @@ reachable and no simulator is needed; the loss is foot position through forward 
 | 3D view for the turret and the leg: limb tracking a target in 3D, and error maps as two slices of the workspace (`scripts/learning/make_three_dimensional_view.py`) | `posts/stage-0-three-dimensional-view` | GIFs `results/learning/limbs/three_dimensional_{limb,error_map}_<name>.gif` (36 s) and ladder figures `three_dimensional_error_map_ladder_<name>.png` for `arm_turret` and `leg_three_joint` |
 | Quadruped replay at each rung of the ladder (`scripts/body/make_quadruped_replay.py`) | `posts/stage-0-quadruped-replay` | done: metrics for all seven checkpoints and posture, trot and crawl in `results/body/replay/quadruped_replay.json`; GIFs at the 30, 3 and 0.3 mm rungs and the last checkpoint |
 | Narration scripts and captions (`scripts/learning/make_narration.py`) | `posts/stage-0-narration` | drafts: `results/learning/narration/post_{1_one_limb_learns,2_one_network_four_legs}.{md,srt}`, every number read from `results/`; read-aloud length is an estimate from word count (4:09 and 3:57), not a recording |
-| MP4 export of the final cut | | planned |
+| Sample video per post: GIFs and cards stitched to the narration timing, captions burned in, no audio (`scripts/learning/make_post_video.py`, needs ffmpeg) | `posts/stage-0-narration` | done; `results/learning/narration/<post>_sample.mp4` is gitignored |
+| Final cut with the recorded narration | | planned (the owner records the voice) |
 
 ### Checkpoints
 

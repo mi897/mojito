@@ -1,0 +1,402 @@
+{
+ "title": "Post 2: one network drives four legs",
+ "words_per_minute": 150,
+ "total_seconds": 237.60000000000002,
+ "scenes": [
+  {
+   "title": "Hook",
+   "start": 0.0,
+   "end": 9.2,
+   "assets": [
+    {
+     "file": "results/body/replay/trot_forward_step_040000.gif"
+    }
+   ]
+  },
+  {
+   "title": "Three scripts",
+   "start": 9.2,
+   "end": 36.400000000000006,
+   "assets": [
+    {
+     "file": "results/body/replay/posture_demo_step_040000.gif"
+    },
+    {
+     "file": "results/body/replay/trot_forward_step_040000.gif"
+    },
+    {
+     "file": "results/body/replay/crawl_forward_step_040000.gif"
+    }
+   ]
+  },
+  {
+   "title": "One network, four legs",
+   "start": 36.400000000000006,
+   "end": 64.80000000000001,
+   "assets": [
+    {
+     "file": "results/body/replay/trot_forward_step_022558.gif"
+    }
+   ]
+  },
+  {
+   "title": "Early in training",
+   "start": 64.80000000000001,
+   "end": 86.00000000000001,
+   "assets": [
+    {
+     "file": "results/body/replay/posture_demo_step_000041.gif"
+    },
+    {
+     "file": "results/body/replay/posture_demo_step_001713.gif"
+    }
+   ]
+  },
+  {
+   "title": "A trot",
+   "start": 86.00000000000001,
+   "end": 117.19999999999999,
+   "assets": [
+    {
+     "file": "results/body/replay/trot_forward_step_001713.gif"
+    },
+    {
+     "file": "results/body/replay/trot_forward_step_040000.gif"
+    }
+   ]
+  },
+  {
+   "title": "A crawl",
+   "start": 117.19999999999999,
+   "end": 133.2,
+   "assets": [
+    {
+     "file": "results/body/replay/crawl_forward_step_001713.gif"
+    },
+    {
+     "file": "results/body/replay/crawl_forward_step_040000.gif"
+    }
+   ]
+  },
+  {
+   "title": "Training number and replay number",
+   "start": 133.2,
+   "end": 165.20000000000002,
+   "assets": [
+    {
+     "card": {
+      "title": "Median foot error (mm) at each saved checkpoint",
+      "lines": [
+       " step  posture  trot  crawl",
+       "    1     35.1  42.8   37.3",
+       "   41     19.7  21.4   21.3",
+       "  173     10.5  11.1   10.7",
+       " 1713     2.72  2.47   2.07",
+       "12722     0.52  0.63   0.46",
+       "22558     0.29  0.31   0.33",
+       "40000     0.11  0.11   0.13"
+      ],
+      "monospace": true
+     }
+    }
+   ]
+  },
+  {
+   "title": "Against the closed-form answer",
+   "start": 165.20000000000002,
+   "end": 200.8,
+   "assets": [
+    {
+     "card": {
+      "title": "Trot: largest joint angle difference from the closed-form IK",
+      "lines": [
+       " step  largest joint difference (deg)",
+       "    1                            27.4",
+       "   41                            27.7",
+       "  173                            8.24",
+       " 1713                            1.51",
+       "12722                            0.42",
+       "22558                            0.23",
+       "40000                            0.12"
+      ],
+      "monospace": true
+     }
+    }
+   ]
+  },
+  {
+   "title": "What this does not show",
+   "start": 200.8,
+   "end": 237.60000000000002,
+   "assets": [
+    {
+     "card": {
+      "title": "What this does not show",
+      "lines": [
+       "A replay of foot positions only",
+       "Nothing about balance, torque or grip",
+       "Placeholder dimensions, one run, one seed"
+      ],
+      "monospace": false
+     }
+    }
+   ]
+  }
+ ],
+ "cues": [
+  {
+   "start": 0.0,
+   "end": 0.8,
+   "text": "One network."
+  },
+  {
+   "start": 0.8,
+   "end": 1.6,
+   "text": "Four legs."
+  },
+  {
+   "start": 1.6,
+   "end": 6.4,
+   "text": "It is the leg network from the first post, used four times."
+  },
+  {
+   "start": 6.4,
+   "end": 9.2,
+   "text": "No new training, and still no simulator."
+  },
+  {
+   "start": 9.2,
+   "end": 12.0,
+   "text": "We replay three scripts of foot targets."
+  },
+  {
+   "start": 12.0,
+   "end": 17.2,
+   "text": "In the posture script the body twists and turns with the feet planted."
+  },
+  {
+   "start": 17.2,
+   "end": 20.8,
+   "text": "In the trot, diagonal pairs of legs step together."
+  },
+  {
+   "start": 20.8,
+   "end": 26.8,
+   "text": "In the crawl, one leg moves at a time, so three feet are always down."
+  },
+  {
+   "start": 26.8,
+   "end": 30.400000000000002,
+   "text": "The scripts give only where each foot should be."
+  },
+  {
+   "start": 30.400000000000002,
+   "end": 36.400000000000006,
+   "text": "Turning that into joint angles is the network's job, for every leg and every frame."
+  },
+  {
+   "start": 36.400000000000006,
+   "end": 40.00000000000001,
+   "text": "The left legs use the network as it is."
+  },
+  {
+   "start": 40.00000000000001,
+   "end": 48.80000000000001,
+   "text": "A right leg is its mirror image: flip the sideways direction of the target going in, flip the sideways joint coming out."
+  },
+  {
+   "start": 48.80000000000001,
+   "end": 54.40000000000001,
+   "text": "Each leg also has its own link lengths, which the network takes as input."
+  },
+  {
+   "start": 54.40000000000001,
+   "end": 58.000000000000014,
+   "text": "A body script says where each foot should be."
+  },
+  {
+   "start": 58.000000000000014,
+   "end": 60.80000000000001,
+   "text": "The network turns that into joint angles."
+  },
+  {
+   "start": 60.80000000000001,
+   "end": 64.80000000000001,
+   "text": "We draw the legs from those angles through forward kinematics."
+  },
+  {
+   "start": 64.80000000000001,
+   "end": 71.60000000000001,
+   "text": "At step 1, the first checkpoint, the median foot error on the posture script is 35.1 millimetres."
+  },
+  {
+   "start": 71.60000000000001,
+   "end": 76.00000000000001,
+   "text": "At step 41 it is 19.7, and at step 173, 10.5."
+  },
+  {
+   "start": 76.00000000000001,
+   "end": 78.40000000000002,
+   "text": "At step 12722 it is 0.52."
+  },
+  {
+   "start": 78.40000000000002,
+   "end": 86.00000000000001,
+   "text": "The drawn legs are the network's own angles, so each miss is there on screen, next to the target."
+  },
+  {
+   "start": 86.00000000000001,
+   "end": 90.00000000000001,
+   "text": "Now a trot, with diagonal pairs of legs stepping together."
+  },
+  {
+   "start": 90.00000000000001,
+   "end": 94.00000000000001,
+   "text": "At step 1713 the median foot error is 2.47 millimetres."
+  },
+  {
+   "start": 94.00000000000001,
+   "end": 97.60000000000001,
+   "text": "At the last checkpoint, step 40000, it is 0.11."
+  },
+  {
+   "start": 97.60000000000001,
+   "end": 101.2,
+   "text": "While a foot is planted it should not move."
+  },
+  {
+   "start": 101.2,
+   "end": 106.8,
+   "text": "At step 1 the planted feet slide by up to 6.61 millimetres a frame."
+  },
+  {
+   "start": 106.8,
+   "end": 108.39999999999999,
+   "text": "At step 40000, 0.09."
+  },
+  {
+   "start": 108.39999999999999,
+   "end": 117.19999999999999,
+   "text": "That sliding is a geometric effect: the network's error changes as the body moves, so a foot that should stay put drifts."
+  },
+  {
+   "start": 117.19999999999999,
+   "end": 120.39999999999999,
+   "text": "And a crawl, one leg at a time."
+  },
+  {
+   "start": 120.39999999999999,
+   "end": 125.6,
+   "text": "The median foot error ends at 0.13 millimetres, from 37.3 at the start."
+  },
+  {
+   "start": 125.6,
+   "end": 133.2,
+   "text": "The planted feet drift by up to 0.21 millimetres a frame at the end, against 23.2 at the start."
+  },
+  {
+   "start": 133.2,
+   "end": 140.0,
+   "text": "The leg's training log says the median miss on unseen poses went from 96.0 to 0.17 millimetres."
+  },
+  {
+   "start": 140.0,
+   "end": 145.6,
+   "text": "The replay numbers fall the same way, but they are not the same numbers."
+  },
+  {
+   "start": 145.6,
+   "end": 150.0,
+   "text": "The training poses are sampled over everything the leg can do."
+  },
+  {
+   "start": 150.0,
+   "end": 158.4,
+   "text": "A script visits only the foot positions it asks for, so the two medians measure different sets of targets and differ."
+  },
+  {
+   "start": 158.4,
+   "end": 165.20000000000002,
+   "text": "The table below the video gives the replay medians at every saved rung for all three scripts."
+  },
+  {
+   "start": 165.20000000000002,
+   "end": 172.8,
+   "text": "For this leg there is an exact formula for the joint angles, and we use it as the reference."
+  },
+  {
+   "start": 172.8,
+   "end": 179.20000000000002,
+   "text": "At step 1 the largest joint angle differs from it by 27.4 degrees on the trot."
+  },
+  {
+   "start": 179.20000000000002,
+   "end": 181.20000000000002,
+   "text": "At step 40000, by 0.12."
+  },
+  {
+   "start": 181.20000000000002,
+   "end": 186.4,
+   "text": "So the network is not only close in foot position at the end."
+  },
+  {
+   "start": 186.4,
+   "end": 190.0,
+   "text": "Its joint angles are close to the exact ones."
+  },
+  {
+   "start": 190.0,
+   "end": 194.0,
+   "text": "Every target stayed inside the joint limits at every checkpoint."
+  },
+  {
+   "start": 194.0,
+   "end": 200.8,
+   "text": "That is built into the network's output, so it does not mean the early network was good."
+  },
+  {
+   "start": 200.8,
+   "end": 203.60000000000002,
+   "text": "This is a replay of foot positions."
+  },
+  {
+   "start": 203.60000000000002,
+   "end": 208.40000000000003,
+   "text": "Nothing here says the robot would stand, balance, or grip the ground."
+  },
+  {
+   "start": 208.40000000000003,
+   "end": 212.80000000000004,
+   "text": "For that we need physics, and that is the next stage."
+  },
+  {
+   "start": 212.80000000000004,
+   "end": 220.40000000000003,
+   "text": "We also say nothing about how the robot would move with real servos: delays, limits on speed, gearbox play."
+  },
+  {
+   "start": 220.40000000000003,
+   "end": 222.80000000000004,
+   "text": "None of that is in here."
+  },
+  {
+   "start": 222.80000000000004,
+   "end": 224.40000000000003,
+   "text": "The dimensions are placeholders."
+  },
+  {
+   "start": 224.40000000000003,
+   "end": 237.60000000000002,
+   "text": "The leg network is one run, one seed, with a logged median of 0.17 millimetres on unseen poses; the replay medians differ because they are measured on the footstep targets of each script."
+  }
+ ],
+ "provenance": {
+  "git_commit": "c975b54fe179ac213763c45fd5872f895726f2f1",
+  "git_dirty": true,
+  "script": "scripts/learning/make_narration.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-11T12:30:10Z"
+ }
+}

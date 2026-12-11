@@ -13,7 +13,7 @@ Pure geometry throughout; the posts say so.
 import json
 import re
 
-from mojito.results import results_path
+from mojito.results import results_path, write_result
 
 WORDS_PER_MINUTE = 150
 TARGET_MINUTES = 4.0
@@ -137,6 +137,73 @@ def post_two(limbs, replay):
     ]
 
 
+def file_asset(*parts):
+    return {"file": "/".join(parts)}
+
+
+def card_asset(title, lines, monospace=False):
+    return {"card": {"title": title, "lines": lines, "monospace": monospace}}
+
+
+def table_lines(header, rows):
+    """Fixed-width text rows for a table card."""
+    widths = [max(len(str(row[column])) for row in [header] + rows) for column in range(len(header))]
+    return ["  ".join(str(cell).rjust(width) for cell, width in zip(row, widths)) for row in [header] + rows]
+
+
+LIMBS_DIRECTORY = ("results", "learning", "limbs")
+REPLAY_DIRECTORY = ("results", "body", "replay")
+
+
+def assets_one(limbs):
+    settings = limbs["settings"]
+    table = table_lines(["limb", "median", "p95", "worst"], [[row["name"], mm(row["median_mm"]), mm(row["p95_mm"]), mm(row["max_mm"])] for row in limbs["configurations"]])
+    return {
+        "Hook": [file_asset(*LIMBS_DIRECTORY, "training_video_arm_two_link.gif")],
+        "The data": [file_asset(*LIMBS_DIRECTORY, "training_video_arm_two_link.gif")],
+        "The network": [card_asset("The network", [
+            "input:  target position + link lengths",
+            f"hidden: {len(settings['hidden'])} layers of {settings['hidden'][0]}",
+            "output: joint angles, squashed into the joint limits",
+            "loss:   tip position through forward kinematics"])],
+        "The loss": [file_asset(*LIMBS_DIRECTORY, "training_video_arm_two_link.gif")],
+        "The model at several loss levels": [file_asset(*LIMBS_DIRECTORY, "error_map_ladder_arm_two_link.png"), file_asset(*LIMBS_DIRECTORY, "error_map_arm_two_link.gif")],
+        "A leg, in three dimensions": [file_asset(*LIMBS_DIRECTORY, "three_dimensional_limb_leg_three_joint.gif"), file_asset(*LIMBS_DIRECTORY, "three_dimensional_error_map_leg_three_joint.gif")],
+        "Other limbs": [file_asset(*LIMBS_DIRECTORY, "training_video_arm_three_link.gif"),
+                        card_asset("Tip error in mm after 40000 steps (20000 unseen poses)", table, monospace=True),
+                        file_asset(*LIMBS_DIRECTORY, "three_dimensional_error_map_arm_turret.gif")],
+        "What this does not show": [card_asset("What this does not show", [
+            "No dynamics: nothing about balance, torque or grip",
+            "Placeholder link lengths and joint limits",
+            "One seed per limb"])],
+    }
+
+
+def assets_two(replay):
+    rungs = replay["rungs"]
+    demos = ("posture_demo", "trot_forward", "crawl_forward")
+    errors = table_lines(["step", "posture", "trot", "crawl"], [[rung["step"]] + [mm(rung["demos"][demo]["foot_error_mm"]["median"]) for demo in demos] for rung in rungs])
+    joints = table_lines(["step", "largest joint difference (deg)"], [[rung["step"], mm(rung["demos"]["trot_forward"]["max_joint_difference_from_exact_deg"])] for rung in rungs])
+
+    def gif(demo, step):
+        return file_asset(*REPLAY_DIRECTORY, f"{demo}_step_{step:06d}.gif")
+
+    return {
+        "Hook": [gif("trot_forward", 40000)],
+        "Three scripts": [gif("posture_demo", 40000), gif("trot_forward", 40000), gif("crawl_forward", 40000)],
+        "One network, four legs": [gif("trot_forward", 22558)],
+        "Early in training": [gif("posture_demo", 41), gif("posture_demo", 1713)],
+        "A trot": [gif("trot_forward", 1713), gif("trot_forward", 40000)],
+        "A crawl": [gif("crawl_forward", 1713), gif("crawl_forward", 40000)],
+        "Training number and replay number": [card_asset("Median foot error (mm) at each saved checkpoint", errors, monospace=True)],
+        "Against the closed-form answer": [card_asset("Trot: largest joint angle difference from the closed-form IK", joints, monospace=True)],
+        "What this does not show": [card_asset("What this does not show", [
+            "A replay of foot positions only",
+            "Nothing about balance, torque or grip",
+            "Placeholder dimensions, one run, one seed"])],
+    }
+
+
 def sentences(text):
     return re.split(r"(?<=[.!?])\s+", text.strip())
 
@@ -160,7 +227,7 @@ def stamp(seconds, comma=","):
     return f"{millis // 3600000:02d}:{millis // 60000 % 60:02d}:{millis // 1000 % 60:02d}{comma}{millis % 1000:03d}"
 
 
-def write(name, title, scenes, extra=""):
+def write(name, title, scenes, assets, extra=""):
     rows, cues = timeline(scenes)
     total = rows[-1][4]
     words = sum(len(p.split()) for _, _, paragraphs in scenes for p in paragraphs)
@@ -175,6 +242,10 @@ def write(name, title, scenes, extra=""):
     with open(results_path("learning", "narration", f"{name}.srt"), "w") as handle:
         for number, (start, end, text) in enumerate(cues, 1):
             handle.write(f"{number}\n{stamp(start)} --> {stamp(end)}\n{text}\n\n")
+    write_result(results_path("learning", "narration", f"{name}.json"), {
+        "title": title, "words_per_minute": WORDS_PER_MINUTE, "total_seconds": total,
+        "scenes": [{"title": scene_title, "start": start, "end": end, "assets": assets[scene_title]} for scene_title, _, _, start, end in rows],
+        "cues": [{"start": start, "end": end, "text": text} for start, end, text in cues]})
     print(f"{name}: {len(cues)} cues, {words} words, {int(total // 60)}:{int(total % 60):02d}")
 
 
@@ -186,11 +257,11 @@ def main():
     for row in limbs["configurations"]:
         rows.append(f"| `{row['name']}` | {row['joints']} | {mm(row['median_mm'])} | {mm(row['p95_mm'])} | {mm(row['max_mm'])} |")
     table = "Tip error through forward kinematics on 20000 unseen poses and lengths, after 40000 steps, one seed (`limb_configurations.json`):\n\n" + "\n".join(rows)
-    write("post_1_one_limb_learns", "Post 1: one limb learns inverse kinematics", post_one(limbs, ladder), table)
+    write("post_1_one_limb_learns", "Post 1: one limb learns inverse kinematics", post_one(limbs, ladder), assets_one(limbs), table)
     steps = ["| Step | Posture median (mm) | Trot median (mm) | Crawl median (mm) |", "|---|---|---|---|"]
     for rung in replay["rungs"]:
         steps.append(f"| {rung['step']} | " + " | ".join(mm(rung["demos"][demo]["foot_error_mm"]["median"]) for demo in ("posture_demo", "trot_forward", "crawl_forward")) + " |")
-    write("post_2_one_network_four_legs", "Post 2: one network drives four legs", post_two(limbs, replay),
+    write("post_2_one_network_four_legs", "Post 2: one network drives four legs", post_two(limbs, replay), assets_two(replay),
           "Foot error of the leg network at each checkpoint (`quadruped_replay.json`):\n\n" + "\n".join(steps))
 
 
