@@ -1453,9 +1453,35 @@ multiplying as stated, log-uniform gain draws, the torque equal to action x stal
 pre-existing GPU tests (37) still pass. The measured holding torques at the stand are 0.04 to 0.28 of stall (largest at the knees); with them as a constant action a world
 stays up and level for 1.5 s, with zero torque it falls and resets (`tests/gpusim/test_env_joint.py`, one world).
 
-*Not done and not shown:* **no policy has been trained** (no GPU here, and a CPU smoke run made about 75 samples/s; the earlier PPO on an RTX 5070 made about 20 000). Whether PPO finds walking
-from scratch with this reward is unknown: standing still earns a large part of the return (about 185 against about 322 for the scripted trot on 8 worlds, one episode each: a rough
-first look, not a result), so a policy may settle for standing. The reward has no gait shaping (no foot air time, no joint-limit or posture terms). No CPU twin of the new
-modes exists, so the CPU `watch_policy` viewer and `scripts/gpusim/evaluate_policy.py` do not load these policies; use `evaluate_joint_policy_gpu.py`. Gain
-multipliers are per episode and shared by the 12 joints, which is a model of an unknown servo, not a measurement of the DS3218. A torque policy transfers to no hardware we have.
+*Trained and measured (RTX 5070, PPO, 4096 worlds, 1500 iterations, 5 seeds per experiment; 13 to 14 minutes a run at 1.6e5 to 1.8e5 samples/s):*
+`results/gpusim/joint_policy/training/*_training_log.json`, `evaluation/seed<N>.json` (512 worlds, nominal and randomised conditions, the same for every policy) and
+`evaluation/joint_policy_seeds_summary.json` (`scripts/gpusim/summarise_joint_policy_seeds.py`). Mean ± sample standard deviation over the 5 seeds
+(the range over seeds is in the JSON):
 
+| experiment | condition | fell | tracking error (m/s) | forward-speed ratio | mean peak torque (share of stall) | abs. roll (deg) | abs. pitch (deg) |
+|---|---|---|---|---|---|---|---|
+| `joint_pd_fixed` | nominal | 0 | 0.028 ± 0.005 | 1.02 ± 0.04 | 0.87 ± 0.02 | 1.3 ± 0.4 | 3.4 ± 1.1 |
+| `joint_pd_randomised` | nominal | 0 | 0.035 ± 0.006 | 1.05 ± 0.10 | 0.85 ± 0.02 | 1.2 ± 0.8 | 3.0 ± 1.6 |
+| `joint_pd_learned` | nominal | 0 | 0.033 ± 0.007 | 1.10 ± 0.08 | 0.73 ± 0.08 | 2.5 ± 0.3 | 3.3 ± 0.8 |
+| `torque` | nominal | 0 | 0.024 ± 0.001 | 1.01 ± 0.05 | 0.52 ± 0.03 | 1.7 ± 1.9 | 10.5 ± 3.7 |
+| `joint_pd_fixed` | randomised | 0.002 ± 0.003 (one seed 0.008) | 0.045 ± 0.003 | 0.93 ± 0.07 | 0.92 ± 0.01 | 1.4 ± 0.3 | 3.3 ± 1.2 |
+| `joint_pd_randomised` | randomised | 0 | 0.042 ± 0.003 | 0.97 ± 0.10 | 0.91 ± 0.01 | 1.2 ± 0.7 | 3.0 ± 1.5 |
+| `joint_pd_learned` | randomised | 0 | 0.034 ± 0.004 | 1.03 ± 0.05 | 0.81 ± 0.06 | 2.4 ± 0.2 | 3.5 ± 0.8 |
+| `torque` | randomised | 0 | 0.028 ± 0.001 | 0.97 ± 0.04 | 0.56 ± 0.03 | 1.5 ± 1.7 | 10.6 ± 3.7 |
+
+Reference rows of seed 0's evaluation (they do not depend on the policy): the scripted trot tracks with 0.078 m/s (nominal) and 0.084 m/s (randomised), forward-speed ratio 0.72 and 0.65;
+standing still scores 0.145 and 0.159 m/s with ratio 0.00 and -0.10.
+Learned gains (nominal, mean over seeds of each seed's mean multiplier, per joint kind): kp abduction 0.46 ± 0.12, hip pitch 0.35 ± 0.07, knee 0.96 ± 0.55 (range over seeds 0.44 to 1.73);
+kd abduction 0.62 ± 0.06, hip pitch 0.79 ± 0.07, knee 0.45 ± 0.06.
+
+*What it shows:* PPO found walking from scratch in all 20 runs (no run settled for standing; no scripted trot, no IK), and every policy tracks the command with less error than the scripted
+trot. The three joint-angle experiments are not separable in nominal conditions (their spreads overlap). With random servo gains the learned-gain policy had the lowest tracking
+error and the lowest peak torque of the three (0.034 against 0.042 and 0.045 m/s; 0.81 against 0.91 and 0.92), about two spreads apart: suggestive at 5 seeds, not established. The torque policy walks with no
+position loop, tracks best and uses the least torque, but its body pitches far more (10.5 ± 3.7 deg against about 3 deg; range over seeds 4.1 to 13.1). The gain choice is consistent across seeds for hip-pitch kp (low) and knee kd (low), not for knee kp.
+
+*What it does not show:* placeholder robot, masses, servo figures and friction, simulation only. The gain multipliers are per episode and shared by the 12 joints, a model of an unknown
+servo, not a measurement of the DS3218, whose gains cannot be set from outside; "learned gains" says what a policy would pick in this model. A torque policy transfers to no hardware we have.
+Returns are not compared across action modes (the smoothness term is on the action). Five seeds give a rough spread. `joint_pd_fixed` seed 0 was resumed from its iteration-150 checkpoint
+after the machine crashed (policy weights only: the value network and optimiser restarted, 1350 more iterations), so that run is not strictly from scratch; the other 19 are. The reward has no gait shaping (no foot air time, no joint-limit or posture terms). Not
+measured: robustness to other speeds, terrain or pushes, and the speed-ratio overshoot of the learned-gain policy (1.10 ± 0.08 nominal) was not investigated. No CPU twin of the new
+modes exists, so the CPU `watch_policy` viewer and `scripts/gpusim/evaluate_policy.py` do not load these policies; use `evaluate_joint_policy_gpu.py`.
