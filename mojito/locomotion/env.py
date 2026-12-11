@@ -63,7 +63,15 @@ ACTION_SCALE = 0.02    # m of foot offset at action = 1 (residual mode)
 # Absolute mode: m of foot travel from standing at action = 1, along x, y, z. Chosen to cover the expert's foot targets
 # (PPO margin seed 0 goes up to 144, 58 and 34 mm from standing: results/locomotion/expert_foot_excursion.json) with margin.
 FOOT_HALF_RANGE = (0.16, 0.07, 0.05)
-ACTION_MODES = ("residual", "absolute")
+# Joint-target mode (`EnvConfig.action_mode == "joint_target"`): rad of joint travel from standing at action = 1, per joint kind
+# (abduction, hip pitch, knee), clamped to the joint limits. The scripted trot moves at most 0.25, 0.83 and 0.42 rad from standing
+# (0.25 m/s forward with a yaw rate of 0.3 rad/s; measured over two periods), so these leave room to spare. A right leg's abduction
+# is mirrored (an action of +1 is the same motion on both sides), as `leg.mirror_angles` does for the IK.
+JOINT_HALF_RANGE = (0.5, 1.0, 0.8)
+# Gain outputs (`EnvConfig.learn_gains`): after the 12 joint actions come 12 kp scales and 12 kd scales, each GAIN_RANGE ** action,
+# so an action of -1 to +1 covers 1/4 to 4 times the servo's gain (log scale).
+GAIN_RANGE = 4.0
+ACTION_MODES = ("residual", "absolute", "joint_target", "torque")
 IK_CHOICES = ("analytic", "network")
 STAND_TIME = 0.5       # s standing before the gait blends in
 RAMP_TIME = 0.5        # s to blend from the standing feet to the trot
@@ -100,6 +108,10 @@ class Randomisation:
     friction: tuple = (0.6, 1.2)         # floor friction coefficient (the placeholder is 1.0)
     torque_scale: tuple = (0.8, 1.0)     # fraction of the listed servo stall torque
     latency: tuple = (0.01, 0.04)        # s
+    # Multipliers on the servo's kp and kd, drawn log-uniformly per episode (one value for all 12 joints). (1, 1) switches them off, and
+    # then no random number is drawn, so every run made before these existed draws what it drew. GPU environment only.
+    kp_scale: tuple = (1.0, 1.0)
+    kd_scale: tuple = (1.0, 1.0)
 
     @classmethod
     def none(cls):
@@ -122,8 +134,17 @@ class EnvConfig:
     action_mode: str = "residual"               # one of ACTION_MODES (module docstring)
     ik: str = "analytic"                        # one of IK_CHOICES
     ik_weights: str = "weights/ik_leg_simulation.npz"   # for ik="network"; relative to the repository root
+    # The policy also sets the servo's gains: 24 more outputs after the 12 actions (GAIN_RANGE). Not with "torque" (no gains there).
+    learn_gains: bool = False
+
+    @property
+    def n_actions(self) -> int:
+        """Outputs of the policy: 12, or 36 with learned gains."""
+        return N_ACTIONS + (2 * N_ACTIONS if self.learn_gains else 0)
 
     def __post_init__(self):
+        if self.learn_gains and self.action_mode == "torque":
+            raise ValueError("learn_gains needs a position servo: a torque command has no kp or kd")
         for name, choices in (("action_mode", ACTION_MODES), ("ik", IK_CHOICES)):
             if getattr(self, name) not in choices:
                 raise ValueError(f"{name} must be one of {choices}, got {getattr(self, name)!r}")
@@ -142,6 +163,10 @@ class LocomotionEnv:
 
     def __init__(self, config: EnvConfig | None = None):
         self.config = config or EnvConfig()
+        if self.config.action_mode in ("joint_target", "torque") or self.config.learn_gains or any(
+                bounds != (1.0, 1.0) for bounds in (self.config.randomisation.kp_scale, self.config.randomisation.kd_scale)):
+            raise NotImplementedError("joint-target and torque actions, learned gains and gain randomisation exist in the GPU environment "
+                                      "only (mojito/gpusim/env.py); this CPU environment has the residual and absolute foot-position modes")
         self.n_physics_steps = int(round(CONTROL_PERIOD / self.config.timestep))
         self.n_episode_steps = int(round(self.config.episode_time / CONTROL_PERIOD))
         self.ik_network = load_model(repo_path(self.config.ik_weights), backend="numpy") if self.config.ik == "network" else None

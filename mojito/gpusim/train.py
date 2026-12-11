@@ -9,6 +9,13 @@ episode end with reward 0, so no advantage flows across it, and it is left out o
 Training can start from a saved policy (`init`), for example the imitation clone. Two settings keep PPO from undoing it:
 `value_warmup_iterations` first fits only the value network on rollouts of the unchanged policy, and `initial_std_mm`
 states the exploration spread in foot space (absolute mode), per action: std = initial_std_mm / (1000 FOOT_HALF_RANGE).
+
+Joint-angle and torque policies (`action_mode` "joint_target" and "torque", optionally with learned gains) start from scratch:
+nothing scripted is in the loop. `initial_std_rad` states the exploration in joint angle (joint_target), per action:
+std = initial_std_rad / JOINT_HALF_RANGE of the joint; `initial_gain_log_std` is that of the gain outputs. `torque_warm_start`
+sets a torque policy's mean output to the torque the position loop measured holding the stand (`stall fraction` per joint), so
+its first action holds the pose instead of letting go; the weights are otherwise random. The policy has `config.n_actions` outputs
+(12, or 36 with learned gains).
 """
 from __future__ import annotations
 
@@ -18,7 +25,7 @@ from dataclasses import dataclass
 
 import torch
 
-from ..locomotion.env import FOOT_HALF_RANGE, N_ACTIONS, N_OBSERVATIONS, EnvConfig
+from ..locomotion.env import FOOT_HALF_RANGE, JOINT_HALF_RANGE, N_ACTIONS, N_OBSERVATIONS, EnvConfig
 from ..locomotion.ppo import clipped_surrogate_loss
 from ..locomotion.rollout import PolicyMismatch
 from ..locomotion.torch_policy import TorchMLPPolicy, ValueNetwork
@@ -43,6 +50,9 @@ class GPUPPOSettings:
     initial_std_mm: float | None = None  # exploration std in mm of foot position (absolute mode only; module docstring)
     value_warmup_iterations: int = 0     # first iterations that fit the value network only; the policy does not change
     hidden: tuple = (64, 64)             # not used with `init`, whose own layers are kept
+    initial_std_rad: float | None = None     # exploration std in rad of joint angle (action_mode joint_target; module docstring)
+    initial_gain_log_std: float = -1.0       # exploration std of the gain outputs, in action units (learned gains)
+    torque_warm_start: bool = False          # a torque policy starts by holding the pose (module docstring)
 
 
 def gae(rewards, values, next_values, terminated, done, gamma: float, gae_lambda: float):
@@ -74,17 +84,19 @@ def hidden_sizes(policy) -> tuple:
     return tuple(weight.shape[1] for weight in policy.weights[:-1])
 
 
-def initial_policy(config: EnvConfig, settings: GPUPPOSettings, seed: int, device: str, init=None) -> TorchMLPPolicy:
+def initial_policy(config: EnvConfig, settings: GPUPPOSettings, seed: int, device: str, init=None, hold_torque=None) -> TorchMLPPolicy:
     """The policy PPO starts from: new (a zero action), or the weights file `init`, which must be of the environment's action
     mode. Its IK becomes the environment's: in either IK an action means the same foot positions, only the solver differs.
     The exploration spread is set from `settings` in both cases."""
     if init is None:
-        policy = TorchMLPPolicy(N_OBSERVATIONS, N_ACTIONS, hidden=settings.hidden, seed=seed, device=device,
+        policy = TorchMLPPolicy(N_OBSERVATIONS, config.n_actions, hidden=settings.hidden, seed=seed, device=device,
                                 action_mode=config.action_mode, ik=config.ik)
     else:
         policy = TorchMLPPolicy.load(init, device=device)
         if policy.action_mode != config.action_mode:
             raise PolicyMismatch(f"{init} has action_mode={policy.action_mode!r}; the environment has {config.action_mode!r}")
+        if policy.weights[-1].shape[1] != config.n_actions:
+            raise PolicyMismatch(f"{init} has {policy.weights[-1].shape[1]} outputs; the environment has {config.n_actions} (learn_gains?)")
         policy.ik = config.ik
     with torch.no_grad():
         if settings.initial_std_mm is None:
@@ -95,18 +107,30 @@ def initial_policy(config: EnvConfig, settings: GPUPPOSettings, seed: int, devic
             half_range_mm = [1000.0 * half_range for half_range in FOOT_HALF_RANGE]
             std = [settings.initial_std_mm / half_range_mm[index % 3] for index in range(N_ACTIONS)]
             policy.log_std.copy_(policy.as_tensor([math.log(value) for value in std]))
+        if settings.initial_std_rad is not None:
+            if config.action_mode != "joint_target":
+                raise ValueError("initial_std_rad is a spread of joint angles: it needs action_mode='joint_target'")
+            std = [settings.initial_std_rad / JOINT_HALF_RANGE[index % 3] for index in range(N_ACTIONS)]
+            log_std = [math.log(value) for value in std] + [settings.initial_gain_log_std] * (config.n_actions - N_ACTIONS)
+            policy.log_std.copy_(policy.as_tensor(log_std))
+        elif config.n_actions > N_ACTIONS:
+            policy.log_std[N_ACTIONS:] = settings.initial_gain_log_std
+        if hold_torque is not None:  # the output layer's bias is the mean action while the weights are small
+            policy.biases[-1].copy_(hold_torque.to(policy.biases[-1].dtype))
     return policy
 
 
 def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = None, iterations: int = 500, seed: int = 0,
-          device: str = "cuda", log=print, on_iteration=None, tracker=None, init=None):
+          device: str = "cuda", log=print, on_iteration=None, tracker=None, init=None, checkpoint=None, checkpoint_every: int = 50):
     """Returns (policy, history), starting from `initial_policy` (`init`: a weights file, or None). history has, per iteration, the episodes that ended in it (count, mean return, falls,
     tracking error, peak torque fraction), losses, exploration std, samples so far and the time spent stepping and updating.
-    `log` gets each iteration's line of text, `on_iteration` (if given) its history row."""
+    `log` gets each iteration's line of text, `on_iteration` (if given) its history row, and `checkpoint(policy, iteration)` is called
+    every `checkpoint_every` iterations (a long run keeps its progress)."""
     settings = settings or GPUPPOSettings()
     torch.manual_seed(seed)
     env = BatchedLocomotionEnv(settings.n_worlds, config, seed=seed, device=device, stagger_first_episodes=True)
-    policy = initial_policy(env.config, settings, seed, device, init)
+    hold_torque = env.stand_torque_fraction() if settings.torque_warm_start else None
+    policy = initial_policy(env.config, settings, seed, device, init, hold_torque)
     value_network = ValueNetwork(N_OBSERVATIONS, hidden=hidden_sizes(policy), seed=seed + 1, device=device)
     parameters = [*policy.parameters(), *value_network.parameters()]
     policy_rate = settings.learning_rate if settings.policy_learning_rate is None else settings.policy_learning_rate
@@ -117,7 +141,7 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
     def buffer(*shape, dtype=torch.float32):
         return torch.zeros((n_steps, n_worlds) + shape, dtype=dtype, device=device)
 
-    observations_buffer, actions_buffer = buffer(N_OBSERVATIONS), buffer(N_ACTIONS)
+    observations_buffer, actions_buffer = buffer(N_OBSERVATIONS), buffer(env.n_actions)
     log_probs, values, next_values, rewards = buffer(), buffer(), buffer(), buffer()
     valid, terminated, done = buffer(dtype=torch.bool), buffer(dtype=torch.bool), buffer(dtype=torch.bool)
     episode_return = torch.zeros(n_worlds, device=device)
@@ -173,7 +197,7 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
         returns = advantages + values
         mask = valid.reshape(-1)
         flat_observations = observations_buffer.reshape(-1, N_OBSERVATIONS)[mask]
-        flat_actions = actions_buffer.reshape(-1, N_ACTIONS)[mask]
+        flat_actions = actions_buffer.reshape(-1, env.n_actions)[mask]
         flat_log_probs, flat_advantages, flat_returns = log_probs.reshape(-1)[mask], advantages.reshape(-1)[mask], returns.reshape(-1)[mask]
         n_samples = flat_observations.shape[0]
         samples += n_samples
@@ -238,5 +262,7 @@ def train(config: EnvConfig | None = None, settings: GPUPPOSettings | None = Non
             f"std {row['action_std']:.3f}  collect {row['collect_seconds']:5.2f} s  update {row['update_seconds']:5.2f} s")
         if on_iteration is not None:
             on_iteration(row)
+        if checkpoint is not None and (iteration + 1) % checkpoint_every == 0:
+            checkpoint(policy, iteration)
     return policy, history
 

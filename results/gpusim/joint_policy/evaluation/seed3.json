@@ -1,0 +1,288 @@
+{
+ "what": "joint-target and torque policies against two baselines on the GPU environment, deterministic actions, one 6 s episode per world, nominal and randomised conditions (the module docstring). Placeholder robot, servo model and friction.",
+ "worlds": 512,
+ "seed": 1000,
+ "gain_range": [
+  0.5,
+  2.0
+ ],
+ "weights": [
+  "weights/joint_policy/joint_pd_fixed_seed3.npz",
+  "weights/joint_policy/joint_pd_randomised_seed3.npz",
+  "weights/joint_policy/joint_pd_learned_seed3.npz",
+  "weights/joint_policy/torque_seed3.npz"
+ ],
+ "results": {
+  "stand_still": {
+   "nominal": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 168.12200927734375,
+    "mean_tracking_error_m_s": 0.14525333046913147,
+    "mean_forward_speed_ratio": 7.233179985632887e-06,
+    "mean_peak_torque_fraction": 0.2827099561691284,
+    "largest_peak_torque_fraction": 0.28271105885505676,
+    "mean_abs_roll_deg": 8.007171459212259e-08,
+    "mean_abs_pitch_deg": 0.14537915587425232
+   },
+   "randomised": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 157.7630615234375,
+    "mean_tracking_error_m_s": 0.15921567380428314,
+    "mean_forward_speed_ratio": -0.09995834529399872,
+    "mean_peak_torque_fraction": 0.3502472937107086,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 0.0026550977490842342,
+    "mean_abs_pitch_deg": 0.1329658031463623
+   }
+  },
+  "scripted_trot": {
+   "nominal": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 312.53948974609375,
+    "mean_tracking_error_m_s": 0.0783967599272728,
+    "mean_forward_speed_ratio": 0.7153615355491638,
+    "mean_peak_torque_fraction": 0.7135012745857239,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 1.7180826663970947,
+    "mean_abs_pitch_deg": 1.598759412765503
+   },
+   "randomised": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 239.6836395263672,
+    "mean_tracking_error_m_s": 0.0844697654247284,
+    "mean_forward_speed_ratio": 0.647264838218689,
+    "mean_peak_torque_fraction": 0.8231956958770752,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 1.800613522529602,
+    "mean_abs_pitch_deg": 1.6604788303375244
+   }
+  },
+  "joint_pd_fixed_seed3": {
+   "nominal": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 363.88482666015625,
+    "mean_tracking_error_m_s": 0.031321752816438675,
+    "mean_forward_speed_ratio": 0.975996196269989,
+    "mean_peak_torque_fraction": 0.8536679744720459,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 1.56281316280365,
+    "mean_abs_pitch_deg": 3.681797981262207
+   },
+   "randomised": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 285.94488525390625,
+    "mean_tracking_error_m_s": 0.04676169902086258,
+    "mean_forward_speed_ratio": 0.9993441104888916,
+    "mean_peak_torque_fraction": 0.9032720327377319,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 1.5526196956634521,
+    "mean_abs_pitch_deg": 3.4320907592773438
+   }
+  },
+  "joint_pd_randomised_seed3": {
+   "nominal": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 353.8701477050781,
+    "mean_tracking_error_m_s": 0.028838271275162697,
+    "mean_forward_speed_ratio": 1.0389050245285034,
+    "mean_peak_torque_fraction": 0.8213711380958557,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 0.6559983491897583,
+    "mean_abs_pitch_deg": 2.5169012546539307
+   },
+   "randomised": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 300.0257568359375,
+    "mean_tracking_error_m_s": 0.03758910670876503,
+    "mean_forward_speed_ratio": 0.9824767112731934,
+    "mean_peak_torque_fraction": 0.900318443775177,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 0.6935998201370239,
+    "mean_abs_pitch_deg": 2.5112967491149902
+   }
+  },
+  "joint_pd_learned_seed3": {
+   "nominal": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 407.928955078125,
+    "mean_tracking_error_m_s": 0.02302355319261551,
+    "mean_forward_speed_ratio": 0.9644842743873596,
+    "mean_peak_torque_fraction": 0.6762821674346924,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 2.3781991004943848,
+    "mean_abs_pitch_deg": 1.9024417400360107,
+    "learned_gain_multipliers": {
+     "kp": {
+      "abduction": {
+       "mean": 0.3709592819213867,
+       "std": 0.21800610423088074,
+       "p05": 0.2507020831108093,
+       "p95": 0.7481209635734558
+      },
+      "hip_pitch": {
+       "mean": 0.31095749139785767,
+       "std": 0.1307448446750641,
+       "p05": 0.250318318605423,
+       "p95": 0.5439281463623047
+      },
+      "knee": {
+       "mean": 0.4352889955043793,
+       "std": 0.37106484174728394,
+       "p05": 0.25191378593444824,
+       "p95": 1.123518705368042
+      }
+     },
+     "kd": {
+      "abduction": {
+       "mean": 0.6916136741638184,
+       "std": 0.3029032349586487,
+       "p05": 0.37973904609680176,
+       "p95": 1.3900303840637207
+      },
+      "hip_pitch": {
+       "mean": 0.8163594603538513,
+       "std": 0.3888269364833832,
+       "p05": 0.40469619631767273,
+       "p95": 1.6480437517166138
+      },
+      "knee": {
+       "mean": 0.549467146396637,
+       "std": 0.19544200599193573,
+       "p05": 0.3340364098548889,
+       "p95": 0.9581730365753174
+      }
+     }
+    },
+    "learned_gain_multiplier_range_allowed": [
+     0.25,
+     4.0
+    ]
+   },
+   "randomised": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 385.25628662109375,
+    "mean_tracking_error_m_s": 0.02816997468471527,
+    "mean_forward_speed_ratio": 0.9468614459037781,
+    "mean_peak_torque_fraction": 0.749376654624939,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 2.327054500579834,
+    "mean_abs_pitch_deg": 2.0476062297821045,
+    "learned_gain_multipliers": {
+     "kp": {
+      "abduction": {
+       "mean": 0.39065930247306824,
+       "std": 0.25191736221313477,
+       "p05": 0.250645250082016,
+       "p95": 0.8637661337852478
+      },
+      "hip_pitch": {
+       "mean": 0.3277241289615631,
+       "std": 0.17194795608520508,
+       "p05": 0.25028303265571594,
+       "p95": 0.6300401091575623
+      },
+      "knee": {
+       "mean": 0.4720993638038635,
+       "std": 0.4491422772407532,
+       "p05": 0.2515759766101837,
+       "p95": 1.3946988582611084
+      }
+     },
+     "kd": {
+      "abduction": {
+       "mean": 0.7010303735733032,
+       "std": 0.33074232935905457,
+       "p05": 0.3696800768375397,
+       "p95": 1.435210943222046
+      },
+      "hip_pitch": {
+       "mean": 0.8405370116233826,
+       "std": 0.4376300275325775,
+       "p05": 0.4033266305923462,
+       "p95": 1.7712836265563965
+      },
+      "knee": {
+       "mean": 0.5664318799972534,
+       "std": 0.22369486093521118,
+       "p05": 0.3282175064086914,
+       "p95": 1.0296672582626343
+      }
+     }
+    },
+    "learned_gain_multiplier_range_allowed": [
+     0.25,
+     4.0
+    ]
+   }
+  },
+  "torque_seed3": {
+   "nominal": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 429.2115478515625,
+    "mean_tracking_error_m_s": 0.0232662633061409,
+    "mean_forward_speed_ratio": 1.0411639213562012,
+    "mean_peak_torque_fraction": 0.4928383231163025,
+    "largest_peak_torque_fraction": 0.8554624319076538,
+    "mean_abs_roll_deg": 0.7221945524215698,
+    "mean_abs_pitch_deg": 12.703733444213867
+   },
+   "randomised": {
+    "worlds": 512,
+    "episode_steps_mean": 300.0,
+    "fell_fraction": 0.0,
+    "mean_return": 420.07305908203125,
+    "mean_tracking_error_m_s": 0.027488498017191887,
+    "mean_forward_speed_ratio": 0.9611881375312805,
+    "mean_peak_torque_fraction": 0.5366759300231934,
+    "largest_peak_torque_fraction": 1.0,
+    "mean_abs_roll_deg": 0.6175751686096191,
+    "mean_abs_pitch_deg": 12.649028778076172
+   }
+  }
+ },
+ "provenance": {
+  "git_commit": "01c2a9cbc63e97e16e01f6d57648b0375b00c278",
+  "git_dirty": false,
+  "script": "scripts/gpusim/evaluate_joint_policy_gpu.py",
+  "argv": [
+   "--weights",
+   "weights/joint_policy/joint_pd_fixed_seed3.npz",
+   "weights/joint_policy/joint_pd_randomised_seed3.npz",
+   "weights/joint_policy/joint_pd_learned_seed3.npz",
+   "weights/joint_policy/torque_seed3.npz",
+   "--worlds",
+   "512",
+   "--name",
+   "seed3"
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-10T22:27:09Z",
+  "mujoco": "3.16.0",
+  "torch": "2.11.0+cu128",
+  "warp": "1.18.0",
+  "mujoco_warp": "3.16.0"
+ }
+}

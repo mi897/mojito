@@ -63,7 +63,7 @@ class BatchedRobot:
                             before the end of a period (`angles_for_sensor`)
 
     Tensors (torch, on the matching device, sharing memory with Warp): qpos (n, nq), qvel (n, nv), qacc (n, nv),
-    ctrl (n, nu), site_xpos (n, nsite, 3), site_xmat (n, nsite, 3, 3), servo targets (n, 12), torque_sum and torque_peak (n, 12, over
+    ctrl (n, nu), kp_scale and kd_scale (n, 12), torque_mode (n,), site_xpos (n, nsite, 3), site_xmat (n, nsite, 3, 3), servo targets (n, 12), torque_sum and torque_peak (n, 12, over
     the last control period), last_torque.
     """
 
@@ -99,6 +99,8 @@ class BatchedRobot:
         self.site_xpos = wp.to_torch(self.data.site_xpos)
         self.site_xmat = wp.to_torch(self.data.site_xmat).reshape(n_worlds, -1, 3, 3)
         self.targets = wp.to_torch(self.servo.targets)
+        self.kp_scale, self.kd_scale = wp.to_torch(self.servo.kp_scale), wp.to_torch(self.servo.kd_scale)  # (n, 12), written by the environment
+        self.torque_mode = wp.to_torch(self.servo.torque_mode)  # (n,) int: 1 where `targets` are torque fractions of stall
         self.torque_sum = wp.to_torch(self.servo.torque_sum)
         self.torque_peak = wp.to_torch(self.servo.torque_peak)
         self.last_torque = wp.to_torch(self.servo.last_torque)
@@ -193,7 +195,7 @@ class BatchedRobot:
     def _state_tensors(self) -> dict:
         tensors = {name: wp.to_torch(getattr(self.data, name)) for name in ("qpos", "qvel", "qacc", "qacc_warmstart", "ctrl", "time")}
         tensors.update(step_index=wp.to_torch(self.servo.step_index), history=wp.to_torch(self.servo.history),
-                       initial_hold=wp.to_torch(self.servo.initial_hold))
+                       initial_hold=wp.to_torch(self.servo.initial_hold), history_kind=wp.to_torch(self.servo.history_kind))
         return tensors
 
     def synchronize(self) -> None:

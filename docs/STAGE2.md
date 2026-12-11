@@ -1424,3 +1424,64 @@ do.
    voltage rating against the 6 V rail, and the IMU model and bus. Battery, ESP32, PCA9685 and
    the one-battery power layout are decided. If the robot must carry more than about 1.5 kg, the legs must be
    shorter.
+
+## Joint-target policy: no scripted gait, no IK, gains and torque (branch `stage-2-joint-target-policy`)
+
+*Question (owner):* can a neural network do the whole job, with no hard-coded trot and no inverse kinematics, and could it improve the
+servo's PD constants or even work without PD? *Why PD at all:* the DS3218 accepts a target angle only; its internal position loop (the `Servo`
+model: kp, kd, a torque-speed line, latency, quantisation) is the servo, not something we chose, and its gains cannot be set from outside. A
+torque command needs a motor with current control (the later DC-motor robot). So in simulation the PD loop is the plant the policy acts
+through; the experiments ask what happens when the policy is also allowed to change it, or to bypass it.
+
+*What was built (everything is in the GPU environment, `mojito/gpusim/env.py`; the CPU environment refuses these settings):*
+`EnvConfig.action_mode` `joint_target` (12 outputs: joint angle = standing + mirror x `JOINT_HALF_RANGE` (0.5, 1.0, 0.8 rad) x action, clamped to the
+limits; a zero action stands) and `torque` (12 outputs: torque as a fraction of the stall torque, no position loop; the first 0.5 s stand is
+held by the position loop, then the policy takes over), `EnvConfig.learn_gains` (24 more outputs: multipliers `GAIN_RANGE ** action`, 1/4 to 4, on kp and kd of every
+joint), and `Randomisation.kp_scale`, `kd_scale` (per-episode log-uniform multipliers, off by default, no random draw when off so earlier runs are unchanged).
+The servo kernel (`mojito/gpusim/servo.py`) takes per-joint gain scales and a per-world torque-command flag; a command keeps its kind
+(angle or torque) through the latency, so a world can switch from standing to torque control cleanly. `actuators.Servo.step(..., torque_command=True)` and
+`Servo.kp_scale/kd_scale` are the NumPy reference. `JOINT_HALF_RANGE` was chosen from the scripted trot's excursions from standing (measured over two
+periods at 0.25 m/s forward with 0.3 rad/s yaw: 0.25 rad abduction, 0.83 hip pitch, 0.42 knee).
+Scripts: `scripts/gpusim/train_joint_policy_gpu.py` (four experiments, from scratch) and `evaluate_joint_policy_gpu.py` (the same conditions for every
+policy, plus "stand still" and "scripted trot" baselines). Handoff for running them on a GPU: `docs/HANDOFF_JOINT_POLICY.md`.
+
+*Checked here (CPU, Warp's CPU device; no GPU in this session):* the kernel's torques match `actuators.Servo` step for step with random per-joint gain
+scales, with torque commands, and with the command kind switching every 7 to 13 steps while commands of both kinds are in the latency queue
+(`tests/gpusim/test_servo.py`); the action-to-target mapping against a NumPy mirror-and-clamp, left/right symmetry, learned and episode gains
+multiplying as stated, log-uniform gain draws, the torque equal to action x stall, and the stand held by the position loop before the policy's torques begin
+(`tests/gpusim/test_env_joint.py`); the PPO loop for a joint-target policy with learned gains and for a torque policy with the warm start, 2 iterations on 4 worlds. The
+pre-existing GPU tests (37) still pass. The measured holding torques at the stand are 0.04 to 0.28 of stall (largest at the knees); with them as a constant action a world
+stays up and level for 1.5 s, with zero torque it falls and resets (`tests/gpusim/test_env_joint.py`, one world).
+
+*Trained and measured (RTX 5070, PPO, 4096 worlds, 1500 iterations, 5 seeds per experiment; 13 to 14 minutes a run at 1.6e5 to 1.8e5 samples/s):*
+`results/gpusim/joint_policy/training/*_training_log.json`, `evaluation/seed<N>.json` (512 worlds, nominal and randomised conditions, the same for every policy) and
+`evaluation/joint_policy_seeds_summary.json` (`scripts/gpusim/summarise_joint_policy_seeds.py`). Mean ± sample standard deviation over the 5 seeds
+(the range over seeds is in the JSON):
+
+| experiment | condition | fell | tracking error (m/s) | forward-speed ratio | mean peak torque (share of stall) | abs. roll (deg) | abs. pitch (deg) |
+|---|---|---|---|---|---|---|---|
+| `joint_pd_fixed` | nominal | 0 | 0.028 ± 0.005 | 1.02 ± 0.04 | 0.87 ± 0.02 | 1.3 ± 0.4 | 3.4 ± 1.1 |
+| `joint_pd_randomised` | nominal | 0 | 0.035 ± 0.006 | 1.05 ± 0.10 | 0.85 ± 0.02 | 1.2 ± 0.8 | 3.0 ± 1.6 |
+| `joint_pd_learned` | nominal | 0 | 0.033 ± 0.007 | 1.10 ± 0.08 | 0.73 ± 0.08 | 2.5 ± 0.3 | 3.3 ± 0.8 |
+| `torque` | nominal | 0 | 0.024 ± 0.001 | 1.01 ± 0.05 | 0.52 ± 0.03 | 1.7 ± 1.9 | 10.5 ± 3.7 |
+| `joint_pd_fixed` | randomised | 0.002 ± 0.003 (one seed 0.008) | 0.045 ± 0.003 | 0.93 ± 0.07 | 0.92 ± 0.01 | 1.4 ± 0.3 | 3.3 ± 1.2 |
+| `joint_pd_randomised` | randomised | 0 | 0.042 ± 0.003 | 0.97 ± 0.10 | 0.91 ± 0.01 | 1.2 ± 0.7 | 3.0 ± 1.5 |
+| `joint_pd_learned` | randomised | 0 | 0.034 ± 0.004 | 1.03 ± 0.05 | 0.81 ± 0.06 | 2.4 ± 0.2 | 3.5 ± 0.8 |
+| `torque` | randomised | 0 | 0.028 ± 0.001 | 0.97 ± 0.04 | 0.56 ± 0.03 | 1.5 ± 1.7 | 10.6 ± 3.7 |
+
+Reference rows of seed 0's evaluation (they do not depend on the policy): the scripted trot tracks with 0.078 m/s (nominal) and 0.084 m/s (randomised), forward-speed ratio 0.72 and 0.65;
+standing still scores 0.145 and 0.159 m/s with ratio 0.00 and -0.10.
+Learned gains (nominal, mean over seeds of each seed's mean multiplier, per joint kind): kp abduction 0.46 ± 0.12, hip pitch 0.35 ± 0.07, knee 0.96 ± 0.55 (range over seeds 0.44 to 1.73);
+kd abduction 0.62 ± 0.06, hip pitch 0.79 ± 0.07, knee 0.45 ± 0.06.
+
+*What it shows:* PPO found walking from scratch in all 20 runs (no run settled for standing; no scripted trot, no IK), and every policy tracks the command with less error than the scripted
+trot. The three joint-angle experiments are not separable in nominal conditions (their spreads overlap). With random servo gains the learned-gain policy had the lowest tracking
+error and the lowest peak torque of the three (0.034 against 0.042 and 0.045 m/s; 0.81 against 0.91 and 0.92), about two spreads apart: suggestive at 5 seeds, not established. The torque policy walks with no
+position loop, tracks best and uses the least torque, but its body pitches far more (10.5 ± 3.7 deg against about 3 deg; range over seeds 4.1 to 13.1). The gain choice is consistent across seeds for hip-pitch kp (low) and knee kd (low), not for knee kp.
+
+*What it does not show:* placeholder robot, masses, servo figures and friction, simulation only. The gain multipliers are per episode and shared by the 12 joints, a model of an unknown
+servo, not a measurement of the DS3218, whose gains cannot be set from outside; "learned gains" says what a policy would pick in this model. A torque policy transfers to no hardware we have.
+Returns are not compared across action modes (the smoothness term is on the action). Five seeds give a rough spread. `joint_pd_fixed` seed 0 was resumed from its iteration-150 checkpoint
+after the machine crashed (policy weights only: the value network and optimiser restarted, 1350 more iterations), so that run is not strictly from scratch; the other 19 are. The reward has no gait shaping (no foot air time, no joint-limit or posture terms). Not
+measured: robustness to other speeds, terrain or pushes, and the speed-ratio overshoot of the learned-gain policy (1.10 ± 0.08 nominal) was not investigated. No CPU twin of the new
+modes exists, so the CPU `watch_policy` viewer and `scripts/gpusim/evaluate_policy.py` do not load these policies; use `evaluate_joint_policy_gpu.py`.

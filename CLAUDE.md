@@ -53,7 +53,7 @@ mojito/                the library, in six subpackages (each holds at most about
                        torch_policy.py (the MLP in PyTorch + value network), vec_env.py (envs in worker processes), ppo.py (PPO, network on CUDA)
   gpusim/              GPU physics (needs --extra gpu-sim): kinematics.py (batched IK and trot, torch; NetworkKinematics: the IK network), servo.py (servo model as a Warp kernel),
                        physics.py (BatchedRobot on MuJoCo Warp: per-world mass and friction, CUDA graph per control period), env.py
-                       (BatchedLocomotionEnv, the CPU env's maths per world), train.py (PPO with rollouts on the GPU), imitation.py (behaviour cloning and DAgger of a foot-position policy from the residual expert)
+                       (BatchedLocomotionEnv, the CPU env's maths per world; also the joint_target and torque action modes, learned gains and gain randomisation, GPU only), train.py (PPO with rollouts on the GPU), imitation.py (behaviour cloning and DAgger of a foot-position policy from the residual expert)
   sim/                 mjcf.py (MuJoCo model from a URDF), actuators.py (servo model), sensors.py (joint sensor, IMU),
                        robot.py (SimRobot: the actuated model, joint lookups, foot loads, pose readouts), stand.py, gait_replay.py, clearance.py (servo-box distances),
                        design_sweep.py, gait_plots.py, live_sim.py (need mujoco, except actuators and sensors)
@@ -69,7 +69,7 @@ scripts/               entry points, one folder per topic
   gait/sweeps/         trot_period_sweep, trot_period_robustness, trot_1p7_parameter_sweep, trot_1p7_one_at_a_time, trot_1p7_kp_kd_grid, trot_1p7_combined
                        and a plot_<name> for each (outputs in results/gait/sweeps/{period,parameters,servo_gains,combined}/)
   locomotion/          train_policy (ES, CPU), train_ppo (PPO, PyTorch, CUDA when available), watch_policy (MuJoCo viewer, dropdown of scripted trot and saved policies), measure_expert_feet
-  gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds), train_imitation_gpu (foot-position policy imitating the expert),
+  gpusim/              benchmark_backends (CPU MuJoCo, MJX, MuJoCo Warp), train_ppo_gpu (PPO on thousands of GPU worlds), train_imitation_gpu (foot-position policy imitating the expert), train_joint_policy_gpu and evaluate_joint_policy_gpu and summarise_joint_policy_seeds (policy that sets the joints, with fixed, random or learned gains, or torques: docs/HANDOFF_JOINT_POLICY.md),
                        evaluate_policy (re-evaluate saved weights), plot_foot_heights (gait picture of several policies), commanded_speed_sweep (scripted trot and a policy at 11 commanded speeds), tracking_breakdown (forward, lateral and turning errors, roll and pitch), attitude_sweep (body roll and pitch at fixed set points; results/gpusim/foot_policy/evaluation/), summarise_seeds (mean and spread over seeds)
   website/             build_site, serve_site, site_sweep, make_og_image, make_favicon
   tracking/            watch_training (+ watch_training.html): the local page for training runs
