@@ -5,15 +5,15 @@ from dataclasses import replace
 
 import numpy as np
 
+from mojito.locomotion import env as locomotion_env
+from mojito.locomotion.env import GAIN_RANGE, JOINT_HALF_RANGE, EnvConfig, Randomisation
+from mojito.robot import body
 from tests.gpusim.common import HAS_GPUSIM, SKIP_REASON, test_device
 
 if HAS_GPUSIM:
     import torch
 
     from mojito.gpusim.env import BatchedLocomotionEnv
-    from mojito.locomotion import env as locomotion_env
-    from mojito.locomotion.env import GAIN_RANGE, JOINT_HALF_RANGE, EnvConfig, Randomisation
-    from mojito.robot import body
 
 
 def make(n_worlds=2, **overrides):
