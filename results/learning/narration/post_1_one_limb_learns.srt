@@ -1,0 +1,184 @@
+1
+00:00:00,000 --> 00:00:06,000
+A robot arm has to turn a place it wants to reach into joint angles.
+
+2
+00:00:06,000 --> 00:00:07,600
+That is inverse kinematics.
+
+3
+00:00:07,600 --> 00:00:13,200
+Here a small neural network learns it, from nothing, and without a physics simulator.
+
+4
+00:00:13,200 --> 00:00:17,200
+The trick is in how the training data is made.
+
+5
+00:00:17,200 --> 00:00:26,800
+We pick joint angles at random, inside the joint limits, and push them forward through the arm's geometry to see where the tip lands.
+
+6
+00:00:26,800 --> 00:00:30,800
+That gives a target and the angles that reach it.
+
+7
+00:00:30,800 --> 00:00:37,200
+Every target is reachable, by construction, so no simulator is needed to say what is possible.
+
+8
+00:00:37,200 --> 00:00:44,000
+The network sees only the target and the link lengths, and has to give back joint angles.
+
+9
+00:00:44,000 --> 00:00:48,000
+The network is small: 3 hidden layers of 128 units.
+
+10
+00:00:48,000 --> 00:00:55,600
+It takes the target position and the link lengths, so one network can serve legs of slightly different sizes.
+
+11
+00:00:55,600 --> 00:01:01,600
+Its output goes through a squashing function that fits each angle inside its joint's range.
+
+12
+00:01:01,600 --> 00:01:10,000
+So whatever it has learned, or has not learned yet, it can never ask a joint to go past its limit.
+
+13
+00:01:10,000 --> 00:01:22,000
+The knee is allowed to bend one way only, and that is what makes the answer unique: for a given target there is one knee angle that works, not two.
+
+14
+00:01:22,000 --> 00:01:25,600
+And it is not scored on matching our angles.
+
+15
+00:01:25,600 --> 00:01:31,600
+It is scored on where its angles put the tip, through the same forward kinematics.
+
+16
+00:01:31,600 --> 00:01:41,600
+For the two-link arm there is an exact formula for the angles, so this is a case where we could check the answer another way.
+
+17
+00:01:41,600 --> 00:01:46,000
+The score we use works for any limb, formula or not.
+
+18
+00:01:46,000 --> 00:01:55,600
+On the two-link arm the median miss on poses it has never seen starts at 136.8 millimetres, and after 40000 steps it is 0.18.
+
+19
+00:01:55,600 --> 00:02:01,600
+The ninety-fifth percentile is 1.04 millimetres and the worst of twenty thousand poses is 4.02.
+
+20
+00:02:01,600 --> 00:02:08,000
+We saved the network along the way, so we can ask what a half-trained one does.
+
+21
+00:02:08,000 --> 00:02:12,400
+The first checkpoint under thirty millimetres median error is step 98.
+
+22
+00:02:12,400 --> 00:02:14,400
+Under three is step 1713.
+
+23
+00:02:14,400 --> 00:02:16,400
+Under one is step 12722.
+
+24
+00:02:16,400 --> 00:02:20,800
+The map shows where the tip misses across the arm's workspace.
+
+25
+00:02:20,800 --> 00:02:27,200
+Dark is a big miss, light is a small one, on one scale for every checkpoint.
+
+26
+00:02:27,200 --> 00:02:30,000
+You can watch the whole map lighten.
+
+27
+00:02:30,000 --> 00:02:36,800
+Now the same recipe on the quadruped's leg, which has three joints and moves in three dimensions.
+
+28
+00:02:36,800 --> 00:02:40,000
+Same network size, same 40000 steps, same seed.
+
+29
+00:02:40,000 --> 00:02:44,400
+Median miss from 96.0 down to 0.17 millimetres, worst case 3.44.
+
+30
+00:02:44,400 --> 00:02:50,000
+The slices of the workspace go from dark to light in the same way.
+
+31
+00:02:50,000 --> 00:02:57,600
+A planar arm with three or four links has more joints than the tip has directions to move in.
+
+32
+00:02:57,600 --> 00:03:03,200
+Many joint settings reach the same point, and the score accepts any of them.
+
+33
+00:03:03,200 --> 00:03:08,800
+So the network learns a solution, and nothing makes neighbouring targets get neighbouring solutions.
+
+34
+00:03:08,800 --> 00:03:17,200
+We also trained arms with three and four links, an arm with two unequal links, and one with a turning base.
+
+35
+00:03:17,200 --> 00:03:18,800
+Same recipe each time.
+
+36
+00:03:18,800 --> 00:03:22,000
+Median misses end between 0.11 and 0.49 millimetres.
+
+37
+00:03:22,000 --> 00:03:24,800
+The turret is the highest, at 0.49.
+
+38
+00:03:24,800 --> 00:03:34,000
+The redundant arms have a long tail: the worst case on arm three link is 19.8 millimetres, far above its median of 0.13.
+
+39
+00:03:34,000 --> 00:03:36,400
+We have not looked into why.
+
+40
+00:03:36,400 --> 00:03:44,000
+On the turret's slice, a band near the centre line stays darker than the rest even at the end.
+
+41
+00:03:44,000 --> 00:03:46,000
+All of this is geometry.
+
+42
+00:03:46,000 --> 00:03:51,200
+There is no gravity, no torque, no balance and no grip in it.
+
+43
+00:03:51,200 --> 00:03:56,000
+The link lengths and joint limits are placeholders, not a real robot's.
+
+44
+00:03:56,000 --> 00:03:59,600
+And the numbers are from one seed per limb.
+
+45
+00:03:59,600 --> 00:04:07,200
+What it does show is that a network can learn to point a limb without ever meeting a simulator.
+
+46
+00:04:07,200 --> 00:04:09,600
+Next, four legs on one body.
+

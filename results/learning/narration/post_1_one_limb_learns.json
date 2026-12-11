@@ -1,0 +1,369 @@
+{
+ "title": "Post 1: one limb learns inverse kinematics",
+ "words_per_minute": 150,
+ "total_seconds": 249.6,
+ "scenes": [
+  {
+   "title": "Hook",
+   "start": 0.0,
+   "end": 13.2,
+   "assets": [
+    {
+     "file": "results/learning/limbs/training_video_arm_two_link.gif"
+    }
+   ]
+  },
+  {
+   "title": "The data",
+   "start": 13.2,
+   "end": 43.99999999999999,
+   "assets": [
+    {
+     "file": "results/learning/limbs/training_video_arm_two_link.gif"
+    }
+   ]
+  },
+  {
+   "title": "The network",
+   "start": 43.99999999999999,
+   "end": 82.0,
+   "assets": [
+    {
+     "card": {
+      "title": "The network",
+      "lines": [
+       "input:  target position + link lengths",
+       "hidden: 3 layers of 128",
+       "output: joint angles, squashed into the joint limits",
+       "loss:   tip position through forward kinematics"
+      ],
+      "monospace": false
+     }
+    }
+   ]
+  },
+  {
+   "title": "The loss",
+   "start": 82.0,
+   "end": 121.6,
+   "assets": [
+    {
+     "file": "results/learning/limbs/training_video_arm_two_link.gif"
+    }
+   ]
+  },
+  {
+   "title": "The model at several loss levels",
+   "start": 121.6,
+   "end": 150.00000000000003,
+   "assets": [
+    {
+     "file": "results/learning/limbs/error_map_ladder_arm_two_link.png"
+    },
+    {
+     "file": "results/learning/limbs/error_map_arm_two_link.gif"
+    }
+   ]
+  },
+  {
+   "title": "A leg, in three dimensions",
+   "start": 150.00000000000003,
+   "end": 170.00000000000003,
+   "assets": [
+    {
+     "file": "results/learning/limbs/three_dimensional_limb_leg_three_joint.gif"
+    },
+    {
+     "file": "results/learning/limbs/three_dimensional_error_map_leg_three_joint.gif"
+    }
+   ]
+  },
+  {
+   "title": "Other limbs",
+   "start": 170.00000000000003,
+   "end": 224.0,
+   "assets": [
+    {
+     "file": "results/learning/limbs/training_video_arm_three_link.gif"
+    },
+    {
+     "card": {
+      "title": "Tip error in mm after 40000 steps (20000 unseen poses)",
+      "lines": [
+       "             limb  median   p95  worst",
+       "     arm_two_link    0.18  1.04   4.02",
+       "   arm_three_link    0.13  0.47   19.8",
+       "    arm_four_link    0.11  0.35   18.0",
+       "arm_unequal_links    0.12  0.73   2.99",
+       "       arm_turret    0.49  2.18   12.5",
+       "  leg_three_joint    0.17  0.87   3.44"
+      ],
+      "monospace": true
+     }
+    },
+    {
+     "file": "results/learning/limbs/three_dimensional_error_map_arm_turret.gif"
+    }
+   ]
+  },
+  {
+   "title": "What this does not show",
+   "start": 224.0,
+   "end": 249.6,
+   "assets": [
+    {
+     "card": {
+      "title": "What this does not show",
+      "lines": [
+       "No dynamics: nothing about balance, torque or grip",
+       "Placeholder link lengths and joint limits",
+       "One seed per limb"
+      ],
+      "monospace": false
+     }
+    }
+   ]
+  }
+ ],
+ "cues": [
+  {
+   "start": 0.0,
+   "end": 6.0,
+   "text": "A robot arm has to turn a place it wants to reach into joint angles."
+  },
+  {
+   "start": 6.0,
+   "end": 7.6,
+   "text": "That is inverse kinematics."
+  },
+  {
+   "start": 7.6,
+   "end": 13.2,
+   "text": "Here a small neural network learns it, from nothing, and without a physics simulator."
+  },
+  {
+   "start": 13.2,
+   "end": 17.2,
+   "text": "The trick is in how the training data is made."
+  },
+  {
+   "start": 17.2,
+   "end": 26.799999999999997,
+   "text": "We pick joint angles at random, inside the joint limits, and push them forward through the arm's geometry to see where the tip lands."
+  },
+  {
+   "start": 26.799999999999997,
+   "end": 30.799999999999997,
+   "text": "That gives a target and the angles that reach it."
+  },
+  {
+   "start": 30.799999999999997,
+   "end": 37.199999999999996,
+   "text": "Every target is reachable, by construction, so no simulator is needed to say what is possible."
+  },
+  {
+   "start": 37.199999999999996,
+   "end": 43.99999999999999,
+   "text": "The network sees only the target and the link lengths, and has to give back joint angles."
+  },
+  {
+   "start": 43.99999999999999,
+   "end": 47.99999999999999,
+   "text": "The network is small: 3 hidden layers of 128 units."
+  },
+  {
+   "start": 47.99999999999999,
+   "end": 55.599999999999994,
+   "text": "It takes the target position and the link lengths, so one network can serve legs of slightly different sizes."
+  },
+  {
+   "start": 55.599999999999994,
+   "end": 61.599999999999994,
+   "text": "Its output goes through a squashing function that fits each angle inside its joint's range."
+  },
+  {
+   "start": 61.599999999999994,
+   "end": 70.0,
+   "text": "So whatever it has learned, or has not learned yet, it can never ask a joint to go past its limit."
+  },
+  {
+   "start": 70.0,
+   "end": 82.0,
+   "text": "The knee is allowed to bend one way only, and that is what makes the answer unique: for a given target there is one knee angle that works, not two."
+  },
+  {
+   "start": 82.0,
+   "end": 85.6,
+   "text": "And it is not scored on matching our angles."
+  },
+  {
+   "start": 85.6,
+   "end": 91.6,
+   "text": "It is scored on where its angles put the tip, through the same forward kinematics."
+  },
+  {
+   "start": 91.6,
+   "end": 101.6,
+   "text": "For the two-link arm there is an exact formula for the angles, so this is a case where we could check the answer another way."
+  },
+  {
+   "start": 101.6,
+   "end": 106.0,
+   "text": "The score we use works for any limb, formula or not."
+  },
+  {
+   "start": 106.0,
+   "end": 115.6,
+   "text": "On the two-link arm the median miss on poses it has never seen starts at 136.8 millimetres, and after 40000 steps it is 0.18."
+  },
+  {
+   "start": 115.6,
+   "end": 121.6,
+   "text": "The ninety-fifth percentile is 1.04 millimetres and the worst of twenty thousand poses is 4.02."
+  },
+  {
+   "start": 121.6,
+   "end": 128.0,
+   "text": "We saved the network along the way, so we can ask what a half-trained one does."
+  },
+  {
+   "start": 128.0,
+   "end": 132.4,
+   "text": "The first checkpoint under thirty millimetres median error is step 98."
+  },
+  {
+   "start": 132.4,
+   "end": 134.4,
+   "text": "Under three is step 1713."
+  },
+  {
+   "start": 134.4,
+   "end": 136.4,
+   "text": "Under one is step 12722."
+  },
+  {
+   "start": 136.4,
+   "end": 140.8,
+   "text": "The map shows where the tip misses across the arm's workspace."
+  },
+  {
+   "start": 140.8,
+   "end": 147.20000000000002,
+   "text": "Dark is a big miss, light is a small one, on one scale for every checkpoint."
+  },
+  {
+   "start": 147.20000000000002,
+   "end": 150.00000000000003,
+   "text": "You can watch the whole map lighten."
+  },
+  {
+   "start": 150.00000000000003,
+   "end": 156.80000000000004,
+   "text": "Now the same recipe on the quadruped's leg, which has three joints and moves in three dimensions."
+  },
+  {
+   "start": 156.80000000000004,
+   "end": 160.00000000000003,
+   "text": "Same network size, same 40000 steps, same seed."
+  },
+  {
+   "start": 160.00000000000003,
+   "end": 164.40000000000003,
+   "text": "Median miss from 96.0 down to 0.17 millimetres, worst case 3.44."
+  },
+  {
+   "start": 164.40000000000003,
+   "end": 170.00000000000003,
+   "text": "The slices of the workspace go from dark to light in the same way."
+  },
+  {
+   "start": 170.00000000000003,
+   "end": 177.60000000000002,
+   "text": "A planar arm with three or four links has more joints than the tip has directions to move in."
+  },
+  {
+   "start": 177.60000000000002,
+   "end": 183.20000000000002,
+   "text": "Many joint settings reach the same point, and the score accepts any of them."
+  },
+  {
+   "start": 183.20000000000002,
+   "end": 188.8,
+   "text": "So the network learns a solution, and nothing makes neighbouring targets get neighbouring solutions."
+  },
+  {
+   "start": 188.8,
+   "end": 197.20000000000002,
+   "text": "We also trained arms with three and four links, an arm with two unequal links, and one with a turning base."
+  },
+  {
+   "start": 197.20000000000002,
+   "end": 198.8,
+   "text": "Same recipe each time."
+  },
+  {
+   "start": 198.8,
+   "end": 202.0,
+   "text": "Median misses end between 0.11 and 0.49 millimetres."
+  },
+  {
+   "start": 202.0,
+   "end": 204.8,
+   "text": "The turret is the highest, at 0.49."
+  },
+  {
+   "start": 204.8,
+   "end": 214.0,
+   "text": "The redundant arms have a long tail: the worst case on arm three link is 19.8 millimetres, far above its median of 0.13."
+  },
+  {
+   "start": 214.0,
+   "end": 216.4,
+   "text": "We have not looked into why."
+  },
+  {
+   "start": 216.4,
+   "end": 224.0,
+   "text": "On the turret's slice, a band near the centre line stays darker than the rest even at the end."
+  },
+  {
+   "start": 224.0,
+   "end": 226.0,
+   "text": "All of this is geometry."
+  },
+  {
+   "start": 226.0,
+   "end": 231.2,
+   "text": "There is no gravity, no torque, no balance and no grip in it."
+  },
+  {
+   "start": 231.2,
+   "end": 236.0,
+   "text": "The link lengths and joint limits are placeholders, not a real robot's."
+  },
+  {
+   "start": 236.0,
+   "end": 239.6,
+   "text": "And the numbers are from one seed per limb."
+  },
+  {
+   "start": 239.6,
+   "end": 247.2,
+   "text": "What it does show is that a network can learn to point a limb without ever meeting a simulator."
+  },
+  {
+   "start": 247.2,
+   "end": 249.6,
+   "text": "Next, four legs on one body."
+  }
+ ],
+ "provenance": {
+  "git_commit": "c975b54fe179ac213763c45fd5872f895726f2f1",
+  "git_dirty": true,
+  "script": "scripts/learning/make_narration.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-11T12:30:10Z"
+ }
+}

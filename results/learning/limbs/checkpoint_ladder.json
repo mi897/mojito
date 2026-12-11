@@ -1,0 +1,352 @@
+{
+ "levels_mm": [
+  100.0,
+  30.0,
+  10.0,
+  3.0,
+  1.0,
+  0.3
+ ],
+ "note": "First checkpoint whose median tip error (through forward kinematics, on unseen poses and lengths) is at or below each level; pure geometry. exceeded_later: a later checkpoint is above the level again.",
+ "limbs": {
+  "arm_two_link": {
+   "first_median_mm": 136.81794035597977,
+   "final_median_mm": 0.18225431057355446,
+   "final_step": 40000,
+   "rungs": [
+    {
+     "level_mm": 100.0,
+     "step": 3,
+     "checkpoint": "step_000003.npz",
+     "median_mm": 80.7205820180665,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 30.0,
+     "step": 98,
+     "checkpoint": "step_000098.npz",
+     "median_mm": 27.382749921225358,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 10.0,
+     "step": 231,
+     "checkpoint": "step_000231.npz",
+     "median_mm": 9.801120596884628,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 3.0,
+     "step": 1713,
+     "checkpoint": "step_001713.npz",
+     "median_mm": 2.842128739591031,
+     "exceeded_later": true,
+     "file_present": true
+    },
+    {
+     "level_mm": 1.0,
+     "step": 12722,
+     "checkpoint": "step_012722.npz",
+     "median_mm": 0.5807042038451495,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 0.3,
+     "step": 40000,
+     "checkpoint": "step_040000.npz",
+     "median_mm": 0.18225431057355446,
+     "exceeded_later": false,
+     "file_present": true
+    }
+   ]
+  },
+  "arm_three_link": {
+   "first_median_mm": 124.371605160352,
+   "final_median_mm": 0.1342616773735033,
+   "final_step": 40000,
+   "rungs": [
+    {
+     "level_mm": 100.0,
+     "step": 3,
+     "checkpoint": "step_000003.npz",
+     "median_mm": 84.51908809518983,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 30.0,
+     "step": 98,
+     "checkpoint": "step_000098.npz",
+     "median_mm": 17.44438371299306,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 10.0,
+     "step": 173,
+     "checkpoint": "step_000173.npz",
+     "median_mm": 7.538733886441362,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 3.0,
+     "step": 726,
+     "checkpoint": "step_000726.npz",
+     "median_mm": 2.339499960742626,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 1.0,
+     "step": 7174,
+     "checkpoint": "step_007174.npz",
+     "median_mm": 0.5778232533184834,
+     "exceeded_later": true,
+     "file_present": true
+    },
+    {
+     "level_mm": 0.3,
+     "step": 30039,
+     "checkpoint": "step_030039.npz",
+     "median_mm": 0.17504148246164786,
+     "exceeded_later": false,
+     "file_present": true
+    }
+   ]
+  },
+  "arm_four_link": {
+   "first_median_mm": 100.35333799907835,
+   "final_median_mm": 0.10856759071719443,
+   "final_step": 40000,
+   "rungs": [
+    {
+     "level_mm": 100.0,
+     "step": 2,
+     "checkpoint": "step_000002.npz",
+     "median_mm": 92.58738384856485,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 30.0,
+     "step": 31,
+     "checkpoint": "step_000031.npz",
+     "median_mm": 27.733181661884437,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 10.0,
+     "step": 231,
+     "checkpoint": "step_000231.npz",
+     "median_mm": 7.655143426795329,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 3.0,
+     "step": 409,
+     "checkpoint": "step_000409.npz",
+     "median_mm": 2.9389556147547182,
+     "exceeded_later": true,
+     "file_present": true
+    },
+    {
+     "level_mm": 1.0,
+     "step": 2282,
+     "checkpoint": "step_002282.npz",
+     "median_mm": 0.8630518663750486,
+     "exceeded_later": true,
+     "file_present": true
+    },
+    {
+     "level_mm": 0.3,
+     "step": 30039,
+     "checkpoint": "step_030039.npz",
+     "median_mm": 0.1807462224826198,
+     "exceeded_later": false,
+     "file_present": true
+    }
+   ]
+  },
+  "arm_unequal_links": {
+   "first_median_mm": 139.63709828055812,
+   "final_median_mm": 0.12152823627795104,
+   "final_step": 40000,
+   "rungs": [
+    {
+     "level_mm": 100.0,
+     "step": 3,
+     "checkpoint": "step_000003.npz",
+     "median_mm": 80.82107487562988,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 30.0,
+     "step": 98,
+     "checkpoint": "step_000098.npz",
+     "median_mm": 28.14266532914942,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 10.0,
+     "step": 231,
+     "checkpoint": "step_000231.npz",
+     "median_mm": 9.60027766872296,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 3.0,
+     "step": 2282,
+     "checkpoint": "step_002282.npz",
+     "median_mm": 2.4413220845559165,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 1.0,
+     "step": 7174,
+     "checkpoint": "step_007174.npz",
+     "median_mm": 0.7442780590752935,
+     "exceeded_later": true,
+     "file_present": true
+    },
+    {
+     "level_mm": 0.3,
+     "step": 22558,
+     "checkpoint": "step_022558.npz",
+     "median_mm": 0.21063805391670515,
+     "exceeded_later": false,
+     "file_present": true
+    }
+   ]
+  },
+  "arm_turret": {
+   "first_median_mm": 191.21783079877787,
+   "final_median_mm": 0.49223847347763316,
+   "final_step": 40000,
+   "rungs": [
+    {
+     "level_mm": 100.0,
+     "step": 13,
+     "checkpoint": "step_000013.npz",
+     "median_mm": 97.93438401103172,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 30.0,
+     "step": 173,
+     "checkpoint": "step_000173.npz",
+     "median_mm": 19.962948910984267,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 10.0,
+     "step": 545,
+     "checkpoint": "step_000545.npz",
+     "median_mm": 8.818749810456445,
+     "exceeded_later": true,
+     "file_present": true
+    },
+    {
+     "level_mm": 3.0,
+     "step": 4046,
+     "checkpoint": "step_004046.npz",
+     "median_mm": 2.562995245151054,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 1.0,
+     "step": 30039,
+     "checkpoint": "step_030039.npz",
+     "median_mm": 0.6100772681065223,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 0.3,
+     "step": null,
+     "checkpoint": null,
+     "median_mm": null,
+     "exceeded_later": null,
+     "file_present": null
+    }
+   ]
+  },
+  "leg_three_joint": {
+   "first_median_mm": 96.00072677210238,
+   "final_median_mm": 0.17066936050358297,
+   "final_step": 40000,
+   "rungs": [
+    {
+     "level_mm": 100.0,
+     "step": 1,
+     "checkpoint": "step_000001.npz",
+     "median_mm": 96.00072677210238,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 30.0,
+     "step": 41,
+     "checkpoint": "step_000041.npz",
+     "median_mm": 27.28235143351968,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 10.0,
+     "step": 173,
+     "checkpoint": "step_000173.npz",
+     "median_mm": 8.981655247118397,
+     "exceeded_later": false,
+     "file_present": true
+    },
+    {
+     "level_mm": 3.0,
+     "step": 1713,
+     "checkpoint": "step_001713.npz",
+     "median_mm": 2.730568641958204,
+     "exceeded_later": true,
+     "file_present": true
+    },
+    {
+     "level_mm": 1.0,
+     "step": 12722,
+     "checkpoint": "step_012722.npz",
+     "median_mm": 0.6637233534018203,
+     "exceeded_later": true,
+     "file_present": true
+    },
+    {
+     "level_mm": 0.3,
+     "step": 22558,
+     "checkpoint": "step_022558.npz",
+     "median_mm": 0.29523703714831334,
+     "exceeded_later": true,
+     "file_present": true
+    }
+   ]
+  }
+ },
+ "provenance": {
+  "git_commit": "93d6d6430cfc11bf18d983cd082a4c66a57245fb",
+  "git_dirty": true,
+  "script": "scripts/learning/checkpoint_ladder.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-10T17:33:22Z"
+ }
+}

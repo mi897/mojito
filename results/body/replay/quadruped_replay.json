@@ -1,0 +1,455 @@
+{
+ "note": "The leg network at each checkpoint-ladder rung drives all four legs of the placeholder quadruped; pure geometry, no physics. Foot error is the distance from the requested foot position to where the network's joint angles put the foot, through forward kinematics.",
+ "rungs": [
+  {
+   "level_mm": 100.0,
+   "step": 1,
+   "checkpoint": "step_000001.npz",
+   "logged_median_mm": 96.00072677210238,
+   "demos": {
+    "posture_demo": {
+     "frames": 180,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 35.059707151473106,
+      "p95": 63.424842531923666,
+      "max": 69.92187508373536
+     },
+     "joint_limit_margin_deg": 32.00488604677516,
+     "max_joint_difference_from_exact_deg": 32.707334334673604
+    },
+    "trot_forward": {
+     "frames": 68,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 42.808331772734206,
+      "p95": 73.74449196323219,
+      "max": 73.75103477570022
+     },
+     "joint_limit_margin_deg": 33.22871030135806,
+     "max_joint_difference_from_exact_deg": 27.380163638245314,
+     "gait": "trot",
+     "period_s": 1.7,
+     "duty": 0.5,
+     "velocity_m_s": [
+      0.15,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 2,
+     "stance_foot_drift_mm_per_frame_max": 6.606338957418011,
+     "body_centre_inside_support_mm_min": -38.25
+    },
+    "crawl_forward": {
+     "frames": 80,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 37.29839157839096,
+      "p95": 63.90110790074816,
+      "max": 72.26006464598177
+     },
+     "joint_limit_margin_deg": 32.58190392633485,
+     "max_joint_difference_from_exact_deg": 26.010402719845104,
+     "gait": "crawl",
+     "period_s": 2.0,
+     "duty": 0.85,
+     "velocity_m_s": [
+      0.04,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 3,
+     "stance_foot_drift_mm_per_frame_max": 23.24083356476334,
+     "body_centre_inside_support_mm_min": 37.71282839754364
+    }
+   }
+  },
+  {
+   "level_mm": 30.0,
+   "step": 41,
+   "checkpoint": "step_000041.npz",
+   "logged_median_mm": 27.28235143351968,
+   "demos": {
+    "posture_demo": {
+     "frames": 180,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 19.701256289554067,
+      "p95": 42.782259885992225,
+      "max": 52.46031896834423
+     },
+     "joint_limit_margin_deg": 11.701604498715307,
+     "max_joint_difference_from_exact_deg": 36.46108616851009
+    },
+    "trot_forward": {
+     "frames": 68,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 21.3815743202877,
+      "p95": 38.52516558547526,
+      "max": 39.40750012011954
+     },
+     "joint_limit_margin_deg": 20.541920868506377,
+     "max_joint_difference_from_exact_deg": 27.698661035691746,
+     "gait": "trot",
+     "period_s": 1.7,
+     "duty": 0.5,
+     "velocity_m_s": [
+      0.15,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 2,
+     "stance_foot_drift_mm_per_frame_max": 4.864653387886391,
+     "body_centre_inside_support_mm_min": -38.25
+    },
+    "crawl_forward": {
+     "frames": 80,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 21.345298769547938,
+      "p95": 30.62954935682355,
+      "max": 38.52695020814983
+     },
+     "joint_limit_margin_deg": 18.85092224688536,
+     "max_joint_difference_from_exact_deg": 26.36798275732233,
+     "gait": "crawl",
+     "period_s": 2.0,
+     "duty": 0.85,
+     "velocity_m_s": [
+      0.04,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 3,
+     "stance_foot_drift_mm_per_frame_max": 18.19766352727465,
+     "body_centre_inside_support_mm_min": 37.71282839754364
+    }
+   }
+  },
+  {
+   "level_mm": 10.0,
+   "step": 173,
+   "checkpoint": "step_000173.npz",
+   "logged_median_mm": 8.981655247118397,
+   "demos": {
+    "posture_demo": {
+     "frames": 180,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 10.518533578700879,
+      "p95": 11.77208088643513,
+      "max": 13.036598107887958
+     },
+     "joint_limit_margin_deg": 12.78252302243149,
+     "max_joint_difference_from_exact_deg": 8.65775575508938
+    },
+    "trot_forward": {
+     "frames": 68,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 11.122108621129492,
+      "p95": 13.601810724428416,
+      "max": 13.657827645431142
+     },
+     "joint_limit_margin_deg": 15.356967275857157,
+     "max_joint_difference_from_exact_deg": 8.236885002373668,
+     "gait": "trot",
+     "period_s": 1.7,
+     "duty": 0.5,
+     "velocity_m_s": [
+      0.15,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 2,
+     "stance_foot_drift_mm_per_frame_max": 1.785675880665538,
+     "body_centre_inside_support_mm_min": -38.25
+    },
+    "crawl_forward": {
+     "frames": 80,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 10.686389758126209,
+      "p95": 12.625881713636844,
+      "max": 15.10039507831888
+     },
+     "joint_limit_margin_deg": 15.635655867198158,
+     "max_joint_difference_from_exact_deg": 8.63709332965437,
+     "gait": "crawl",
+     "period_s": 2.0,
+     "duty": 0.85,
+     "velocity_m_s": [
+      0.04,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 3,
+     "stance_foot_drift_mm_per_frame_max": 4.99720155134198,
+     "body_centre_inside_support_mm_min": 37.71282839754364
+    }
+   }
+  },
+  {
+   "level_mm": 3.0,
+   "step": 1713,
+   "checkpoint": "step_001713.npz",
+   "logged_median_mm": 2.730568641958204,
+   "demos": {
+    "posture_demo": {
+     "frames": 180,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 2.723509373681807,
+      "p95": 3.652650894917133,
+      "max": 4.200193057333432
+     },
+     "joint_limit_margin_deg": 15.20548594464393,
+     "max_joint_difference_from_exact_deg": 1.50145583286901
+    },
+    "trot_forward": {
+     "frames": 68,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 2.4726617090836527,
+      "p95": 3.410669252579312,
+      "max": 3.6153429870152753
+     },
+     "joint_limit_margin_deg": 20.25624676490228,
+     "max_joint_difference_from_exact_deg": 1.5132940556336438,
+     "gait": "trot",
+     "period_s": 1.7,
+     "duty": 0.5,
+     "velocity_m_s": [
+      0.15,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 2,
+     "stance_foot_drift_mm_per_frame_max": 0.824828798454676,
+     "body_centre_inside_support_mm_min": -38.25
+    },
+    "crawl_forward": {
+     "frames": 80,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 2.065413479914812,
+      "p95": 3.659427635399081,
+      "max": 4.226305596085389
+     },
+     "joint_limit_margin_deg": 20.125967690328736,
+     "max_joint_difference_from_exact_deg": 1.5809433430339908,
+     "gait": "crawl",
+     "period_s": 2.0,
+     "duty": 0.85,
+     "velocity_m_s": [
+      0.04,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 3,
+     "stance_foot_drift_mm_per_frame_max": 2.024161213229416,
+     "body_centre_inside_support_mm_min": 37.71282839754364
+    }
+   }
+  },
+  {
+   "level_mm": 1.0,
+   "step": 12722,
+   "checkpoint": "step_012722.npz",
+   "logged_median_mm": 0.6637233534018203,
+   "demos": {
+    "posture_demo": {
+     "frames": 180,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 0.5223142749579696,
+      "p95": 0.7975228512436806,
+      "max": 1.061354831775238
+     },
+     "joint_limit_margin_deg": 15.661724725525819,
+     "max_joint_difference_from_exact_deg": 0.4728599577540099
+    },
+    "trot_forward": {
+     "frames": 68,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 0.6256633752848784,
+      "p95": 0.9172203409115203,
+      "max": 0.9469534449418697
+     },
+     "joint_limit_margin_deg": 20.46651088914195,
+     "max_joint_difference_from_exact_deg": 0.4213312265016828,
+     "gait": "trot",
+     "period_s": 1.7,
+     "duty": 0.5,
+     "velocity_m_s": [
+      0.15,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 2,
+     "stance_foot_drift_mm_per_frame_max": 0.21366725084313934,
+     "body_centre_inside_support_mm_min": -38.25
+    },
+    "crawl_forward": {
+     "frames": 80,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 0.4612770876584337,
+      "p95": 0.7230414689942734,
+      "max": 0.9572555027850284
+     },
+     "joint_limit_margin_deg": 20.50382976346927,
+     "max_joint_difference_from_exact_deg": 0.3334889060386955,
+     "gait": "crawl",
+     "period_s": 2.0,
+     "duty": 0.85,
+     "velocity_m_s": [
+      0.04,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 3,
+     "stance_foot_drift_mm_per_frame_max": 0.47826501182061154,
+     "body_centre_inside_support_mm_min": 37.71282839754364
+    }
+   }
+  },
+  {
+   "level_mm": 0.3,
+   "step": 22558,
+   "checkpoint": "step_022558.npz",
+   "logged_median_mm": 0.29523703714831334,
+   "demos": {
+    "posture_demo": {
+     "frames": 180,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 0.29008509530473725,
+      "p95": 0.43723907262856565,
+      "max": 0.4868268963951513
+     },
+     "joint_limit_margin_deg": 15.577977573966834,
+     "max_joint_difference_from_exact_deg": 0.33452317641837237
+    },
+    "trot_forward": {
+     "frames": 68,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 0.306030060262269,
+      "p95": 0.46453261265794077,
+      "max": 0.49231556395533316
+     },
+     "joint_limit_margin_deg": 20.269033549945288,
+     "max_joint_difference_from_exact_deg": 0.22942370006339946,
+     "gait": "trot",
+     "period_s": 1.7,
+     "duty": 0.5,
+     "velocity_m_s": [
+      0.15,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 2,
+     "stance_foot_drift_mm_per_frame_max": 0.12152156017221212,
+     "body_centre_inside_support_mm_min": -38.25
+    },
+    "crawl_forward": {
+     "frames": 80,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 0.3269752792004179,
+      "p95": 0.3815864448078337,
+      "max": 0.4780522877583415
+     },
+     "joint_limit_margin_deg": 20.389621064000792,
+     "max_joint_difference_from_exact_deg": 0.24285690692986808,
+     "gait": "crawl",
+     "period_s": 2.0,
+     "duty": 0.85,
+     "velocity_m_s": [
+      0.04,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 3,
+     "stance_foot_drift_mm_per_frame_max": 0.34470260013912907,
+     "body_centre_inside_support_mm_min": 37.71282839754364
+    }
+   }
+  },
+  {
+   "level_mm": null,
+   "step": 40000,
+   "checkpoint": "step_040000.npz",
+   "logged_median_mm": 0.17066936050358297,
+   "demos": {
+    "posture_demo": {
+     "frames": 180,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 0.10752560500386596,
+      "p95": 0.18224898233673484,
+      "max": 0.21292403005822663
+     },
+     "joint_limit_margin_deg": 15.577637177608054,
+     "max_joint_difference_from_exact_deg": 0.12792356054119677
+    },
+    "trot_forward": {
+     "frames": 68,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 0.11441292792391347,
+      "p95": 0.2532955951683685,
+      "max": 0.2684734943585462
+     },
+     "joint_limit_margin_deg": 20.26880231935292,
+     "max_joint_difference_from_exact_deg": 0.1180456832714099,
+     "gait": "trot",
+     "period_s": 1.7,
+     "duty": 0.5,
+     "velocity_m_s": [
+      0.15,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 2,
+     "stance_foot_drift_mm_per_frame_max": 0.08681853931894892,
+     "body_centre_inside_support_mm_min": -38.25
+    },
+    "crawl_forward": {
+     "frames": 80,
+     "all_targets_within_joint_limits": true,
+     "foot_error_mm": {
+      "median": 0.12554074663661602,
+      "p95": 0.17087284819339393,
+      "max": 0.2670188567840915
+     },
+     "joint_limit_margin_deg": 20.40961904157239,
+     "max_joint_difference_from_exact_deg": 0.11549332969614129,
+     "gait": "crawl",
+     "period_s": 2.0,
+     "duty": 0.85,
+     "velocity_m_s": [
+      0.04,
+      0.0
+     ],
+     "yaw_rate_rad_s": 0.0,
+     "feet_down_min": 3,
+     "stance_foot_drift_mm_per_frame_max": 0.21481907012456217,
+     "body_centre_inside_support_mm_min": 37.71282839754364
+    }
+   }
+  }
+ ],
+ "provenance": {
+  "git_commit": "6db3153d0dfb9925005883c6a07d9620c8dd8c77",
+  "git_dirty": true,
+  "script": "scripts/body/make_quadruped_replay.py",
+  "argv": [],
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "utc": "2026-12-10T19:35:50Z"
+ }
+}
